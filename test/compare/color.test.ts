@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_TOLERANCES } from "../../src/config/defaults.js";
+import { backgroundRule, textColorRule } from "../../src/compare/rules/color.js";
+import type { Match, RGBA } from "../../src/types.js";
+import { designNode, element } from "../helpers/page.js";
+
+const ctx = { tolerances: DEFAULT_TOLERANCES };
+const rgb = (r: number, g: number, b: number, a = 1): RGBA => ({ r, g, b, a });
+
+function textPair(want: RGBA, got: RGBA, opacity?: { design?: number; page?: number }): Match {
+  return {
+    design: designNode({ type: "text", text: "x", color: want, opacity: opacity?.design }),
+    element: element({ text: "x", color: got, opacity: opacity?.page }),
+    score: 1,
+    method: "text",
+  };
+}
+
+describe("textColorRule", () => {
+  it("is silent for equal colors", () => {
+    expect(textColorRule(textPair(rgb(75, 85, 99), rgb(75, 85, 99)), ctx)).toEqual([]);
+  });
+
+  it("flags a gray that drifted", () => {
+    const [issue] = textColorRule(textPair(rgb(75, 85, 99), rgb(107, 114, 128)), ctx);
+    expect(issue).toMatchObject({ kind: "color", severity: "error", expected: "#4B5563", actual: "#6B7280" });
+    expect(issue?.message).toMatch(/Text color is #6B7280, design uses #4B5563 \(ΔE \d+\.\d\)\./);
+  });
+
+  it("accounts for layer opacity on both sides", () => {
+    expect(textColorRule(textPair(rgb(0, 0, 0), rgb(0, 0, 0), { design: 0.5, page: 0.5 }), ctx)).toEqual([]);
+    expect(textColorRule(textPair(rgb(0, 0, 0), rgb(0, 0, 0), { design: 0.5 }), ctx)).toHaveLength(1);
+  });
+
+  it("skips pairs without a color", () => {
+    expect(textColorRule(textPair(rgb(0, 0, 0), undefined as never), ctx)).toEqual([]);
+  });
+});
+
+describe("backgroundRule", () => {
+  const boxPair = (want: RGBA | undefined, got: RGBA | undefined): Match => ({
+    design: designNode({ type: "frame", background: want }),
+    element: element({ background: got }),
+    score: 1,
+    method: "geometry",
+  });
+
+  it("flags a different fill", () => {
+    expect(backgroundRule(boxPair(rgb(37, 99, 235), rgb(29, 78, 216)), ctx)[0]).toMatchObject({ kind: "background" });
+  });
+
+  it("flags a missing fill but not a nearly invisible one", () => {
+    expect(backgroundRule(boxPair(rgb(255, 255, 255), undefined), ctx)[0]).toMatchObject({ actual: "transparent", severity: "warning" });
+    expect(backgroundRule(boxPair(rgb(0, 0, 0, 0.02), undefined), ctx)).toEqual([]);
+  });
+
+  it("is silent when the design has no fill or colors match", () => {
+    expect(backgroundRule(boxPair(undefined, rgb(1, 2, 3)), ctx)).toEqual([]);
+    expect(backgroundRule(boxPair(rgb(1, 2, 3), rgb(1, 2, 3)), ctx)).toEqual([]);
+  });
+});
