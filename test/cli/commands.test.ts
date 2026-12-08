@@ -1,0 +1,64 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { main } from "../../src/cli/main.js";
+import { normalizeFrame } from "../../src/figma/normalize.js";
+import { loadSnapshot } from "../../src/figma/snapshot.js";
+import { memoryIO } from "../helpers/cli.js";
+import { landingFrame } from "../helpers/fixtures.js";
+
+const dir = mkdtempSync(join(tmpdir(), "pixelcheck-cmd-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const link = "https://www.figma.com/design/AbC123/Site?node-id=1-2";
+
+describe("snapshot", () => {
+  const fetch = vi.fn(async () => ({
+    version: 1,
+    source: { fileKey: "AbC123", nodeId: "1:2", fetchedAt: "2026-12-08T00:00:00.000Z" },
+    frame: { name: "Landing", width: 1280, height: 720 },
+    nodes: normalizeFrame(landingFrame()),
+    image: "iVBORw0KGgo=",
+  }));
+
+  it("saves the frame without ignored layers", async () => {
+    const io = memoryIO(dir, { FIGMA_TOKEN: "figd_test" });
+    const code = await main(["snapshot", "--figma", link, "--out", "designs/home.json", "--ignore-layer", "Decoration*"], io, { fetch });
+    expect(code).toBe(0);
+    expect(fetch).toHaveBeenCalledWith(link, expect.objectContaining({ token: "figd_test", withImage: true }));
+    const saved = loadSnapshot(join(dir, "designs", "home.json"));
+    expect(saved.nodes.some((n) => n.name.startsWith("Decoration"))).toBe(false);
+    expect(io.out()).toContain(`Saved "Landing"`);
+    expect(io.out()).toContain("with render");
+  });
+
+  it("needs a link, an output file and a token", async () => {
+    for (const args of [["snapshot", "--out", "x.json"], ["snapshot", "--figma", link]]) {
+      expect(await main(args, memoryIO(dir, { FIGMA_TOKEN: "t" }), { fetch })).toBe(2);
+    }
+    const io = memoryIO(dir);
+    expect(await main(["snapshot", "--figma", link, "--out", "x.json"], io, { fetch })).toBe(2);
+    expect(io.err()).toContain("No Figma token");
+  });
+});
+
+describe("init", () => {
+  it("writes a starter config and refuses to overwrite it", async () => {
+    const io = memoryIO(dir);
+    expect(await main(["init"], io)).toBe(0);
+    const config = JSON.parse(readFileSync(join(dir, "pixelcheck.config.json"), "utf8"));
+    expect(config.checks[0].figma).toContain("node-id=");
+    expect(await main(["init"], memoryIO(dir))).toBe(2);
+    writeFileSync(join(dir, "pixelcheck.config.json"), "{}");
+    expect(await main(["init", "--force"], memoryIO(dir))).toBe(0);
+    expect(readFileSync(join(dir, "pixelcheck.config.json"), "utf8")).toContain('"checks"');
+  });
+
+  it("shows help for each command", async () => {
+    for (const cmd of ["compare", "snapshot", "init"]) {
+      const io = memoryIO(dir);
+      expect(await main([cmd, "--help"], io)).toBe(0);
+      expect(io.out()).toContain(`pixelcheck ${cmd}`);
+    }
+  });
+});
