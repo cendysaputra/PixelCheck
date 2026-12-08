@@ -27,7 +27,8 @@ Tailwind, dan perlu cara cepat buat QA "sudah pixel perfect belum?".
 | Tes | Vitest | Cepat, dukung TypeScript langsung. |
 | CI | GitHub Actions | Typecheck, unit test di 3 OS, e2e dengan Chromium. |
 
-Parser argumen CLI dibuat sendiri supaya dependency tetap sedikit.
+Parser argumen CLI memakai `node:util` `parseArgs` bawaan Node, jadi tidak
+menambah dependency.
 
 ## Alur kerja
 
@@ -55,6 +56,7 @@ Parser argumen CLI dibuat sendiri supaya dependency tetap sedikit.
 src/
   cli/        parser argumen, perintah compare/snapshot/init
   config/     muat dan gabungkan config
+  run/        orkestrasi: muat desain, capture, bandingkan, susun laporan
   util/       warna, geometri, teks, unit
   figma/      URL, client REST, normalisasi node, cache, snapshot
   capture/    Playwright, skrip ekstraksi DOM
@@ -62,7 +64,9 @@ src/
   compare/    aturan perbandingan, engine, diff visual
   report/     HTML, JSON, Markdown, JUnit, console
 test/         unit test + fixture
-examples/     contoh config dan halaman
+docs/         dokumentasi (config, pencocokan, CI, WordPress, panduan ID)
+examples/     contoh config, workflow GitHub Actions, pemakaian API
+scripts/      demo tanpa akun Figma (`npm run demo`)
 ```
 
 ## Toleransi bawaan
@@ -81,15 +85,24 @@ Semua bisa diubah lewat `pixelcheck.config.json`.
 
 ## Tahapan
 
-1. Fondasi: lisensi, rencana, tooling, utilitas warna/geometri/teks + tes.
-2. Lapisan Figma: parser URL, client dengan retry, normalisasi, cache, snapshot.
-3. Lapisan capture: Playwright, ekstraksi DOM, opsi tunggu dan sembunyikan.
-4. Pencocokan desain ↔ DOM.
-5. Aturan perbandingan dan engine.
-6. Diff visual.
-7. Laporan.
-8. CLI dan config.
-9. CI, e2e, dokumentasi, contoh.
+Semua tahap di bawah sudah selesai untuk versi 0.1.0.
+
+1. ✅ Fondasi: lisensi, rencana, tooling, utilitas warna/geometri/teks + tes.
+2. ✅ Lapisan Figma: parser URL, client dengan retry, normalisasi, cache, snapshot (PR #1).
+3. ✅ Lapisan capture: Playwright, ekstraksi DOM, opsi tunggu dan sembunyikan (PR #2).
+4. ✅ Pencocokan desain ↔ DOM (PR #2).
+5. ✅ Aturan perbandingan dan engine (PR #3).
+6. ✅ Diff visual (PR #4).
+7. ✅ Laporan HTML, JSON, Markdown, JUnit, terminal (PR #4).
+8. ✅ CLI, config, opsi `root` untuk satu bagian halaman (PR #5).
+9. ✅ CI, e2e, dokumentasi, contoh, demo (PR #5 dan #6).
+
+## Berikutnya
+
+- Cek beberapa breakpoint dalam satu check (satu URL, beberapa frame).
+- Baca Figma variables/styles supaya laporan menyebut nama token
+  (`color/primary/600`), bukan cuma hex.
+- Mode watch untuk dev server: cek ulang otomatis setiap file disimpan.
 
 ## Batasan yang disadari
 
