@@ -38,6 +38,11 @@ export interface CheckConfig {
   figma?: string;
   /** Path to a design snapshot made with `pixelcheck snapshot`, used instead of the Figma API. */
   design?: string;
+  /**
+   * CSS selector of the element that matches the Figma frame, when the frame is one
+   * section of the page (a header, a card, a pricing table). Defaults to the whole page.
+   */
+  root?: string;
   /** Defaults to the Figma frame width and 900px height. */
   viewport?: Viewport;
   /** CSS selectors hidden before capture (cookie banners, chat widgets). */
