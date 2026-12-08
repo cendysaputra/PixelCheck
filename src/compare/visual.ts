@@ -49,3 +49,21 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
     page: writePng(page),
   };
 }
+
+/**
+ * Turn a pixel diff into an issue when too much of the frame differs.
+ * Above the limit is a warning, above twice the limit an error.
+ */
+export function visualIssue(result: Pick<VisualResult, "diffPercent" | "width" | "height">, maxDiffPercent: number) {
+  const p = result.diffPercent;
+  if (p <= maxDiffPercent) return null;
+  return {
+    kind: "visual" as const,
+    severity: p > maxDiffPercent * 2 ? ("error" as const) : ("warning" as const),
+    message: `${p}% of the frame differs from the design (limit ${maxDiffPercent}%).`,
+    expected: `≤ ${maxDiffPercent}%`,
+    actual: `${p}%`,
+    delta: p,
+    box: { x: 0, y: 0, width: result.width, height: result.height },
+  };
+}
