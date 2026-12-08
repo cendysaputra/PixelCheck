@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { escapeHtml, escapeMarkdownCell, escapeXml, slugify } from "../../src/report/escape.js";
+
+describe("escape helpers", () => {
+  it("escapes HTML", () => {
+    expect(escapeHtml(`<a href="x">Tom & 'Jerry'</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jerry&#39;&lt;/a&gt;");
+    expect(escapeHtml(undefined)).toBe("");
+    expect(escapeHtml(12)).toBe("12");
+  });
+
+  it("escapes XML and drops control characters", () => {
+    expect(escapeXml("it's\u0007 <ok>")).toBe("it&apos;s &lt;ok&gt;");
+  });
+
+  it("escapes Markdown table cells", () => {
+    expect(escapeMarkdownCell("a | b\nc <div>")).toBe("a \\| b c &lt;div>");
+  });
+
+  it("slugifies names", () => {
+    expect(slugify("Beranda — Hero (Desktop)")).toBe("beranda-hero-desktop");
+    expect(slugify("Café Menu")).toBe("cafe-menu");
+    expect(slugify("***")).toBe("check");
+  });
+});
