@@ -10,6 +10,14 @@
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./pixelcheck.schema.json": "./pixelcheck.schema.json"
+  },
   "files": [
     "dist",
     "pixelcheck.schema.json",
