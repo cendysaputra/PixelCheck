@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { parseElement, parseElements, parseTextStyle } from "../../src/capture/parse.js";
+import { BASE_STYLES, rawElement } from "../helpers/raw.js";
+
+describe("parseTextStyle", () => {
+  it("reads computed font values", () => {
+    expect(
+      parseTextStyle({ ...BASE_STYLES, fontSize: "18px", fontWeight: "600", lineHeight: "normal", letterSpacing: "-1px" }),
+    ).toEqual({
+      fontFamily: "Inter",
+      fontSize: 18,
+      fontWeight: 600,
+      lineHeight: null,
+      letterSpacing: -1,
+      textAlign: "left",
+      textTransform: "none",
+      italic: false,
+    });
+  });
+
+  it("maps alignment, transform and italic", () => {
+    const s = parseTextStyle({ ...BASE_STYLES, textAlign: "center", textTransform: "uppercase", fontStyle: "italic" });
+    expect(s).toMatchObject({ textAlign: "center", textTransform: "uppercase", italic: true });
+  });
+});
+
+describe("parseElement", () => {
+  it("adds text style and color only for elements with text", () => {
+    const withText = parseElement(rawElement({ text: "Hi", textBox: { x: 1, y: 2, width: 3, height: 4 } }));
+    expect(withText.textStyle?.fontSize).toBe(16);
+    expect(withText.color).toEqual({ r: 17, g: 24, b: 39, a: 1 });
+    expect(withText.textBox).toEqual({ x: 1, y: 2, width: 3, height: 4 });
+    const empty = parseElement(rawElement());
+    expect(empty.textStyle).toBeUndefined();
+    expect(empty.color).toBeUndefined();
+  });
+
+  it("skips transparent backgrounds and keeps real ones", () => {
+    expect(parseElement(rawElement()).background).toBeUndefined();
+    expect(parseElement(rawElement({ styles: { backgroundColor: "rgb(37, 99, 235)" } })).background).toEqual({
+      r: 37,
+      g: 99,
+      b: 235,
+      a: 1,
+    });
+  });
+
+  it("reads radius, border and padding", () => {
+    const el = parseElement(
+      rawElement({
+        styles: {
+          borderTopLeftRadius: "8px",
+          borderTopWidth: "1px",
+          borderTopStyle: "solid",
+          borderTopColor: "rgb(229, 231, 235)",
+          paddingTop: "14px",
+          paddingLeft: "24px",
+        },
+      }),
+    );
+    expect(el.borderRadius).toBe(8);
+    expect(el.borderWidth).toBe(1);
+    expect(el.padding).toEqual({ top: 14, right: 0, bottom: 0, left: 24 });
+  });
+
+  it("ignores borders with style none", () => {
+    expect(parseElement(rawElement({ styles: { borderTopWidth: "2px" } })).borderWidth).toBeUndefined();
+  });
+
+  it("reads flex gap on the main axis", () => {
+    const row = parseElement(rawElement({ styles: { display: "flex", columnGap: "32px", rowGap: "8px" } }));
+    expect(row.gap).toBe(32);
+    const col = parseElement(rawElement({ styles: { display: "flex", flexDirection: "column", columnGap: "32px", rowGap: "8px" } }));
+    expect(col.gap).toBe(8);
+    expect(parseElement(rawElement({ styles: { columnGap: "32px" } })).gap).toBeUndefined();
+  });
+
+  it("keeps opacity and the data-figma hint", () => {
+    const el = parseElement(rawElement({ figmaHint: "Hero Title", styles: { opacity: "0.5" } }));
+    expect(el.opacity).toBe(0.5);
+    expect(el.figmaHint).toBe("Hero Title");
+  });
+
+  it("parses lists", () => {
+    expect(parseElements([rawElement({ id: "a" }), rawElement({ id: "b" })]).map((e) => e.id)).toEqual(["a", "b"]);
+  });
+});
