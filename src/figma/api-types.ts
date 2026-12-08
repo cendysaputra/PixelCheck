@@ -1,0 +1,74 @@
+/**
+ * The subset of the Figma REST API response shapes PixelCheck reads.
+ * See https://www.figma.com/developers/api#node-types
+ */
+
+export interface FigmaColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
+export interface FigmaPaint {
+  type: "SOLID" | "GRADIENT_LINEAR" | "GRADIENT_RADIAL" | "GRADIENT_ANGULAR" | "GRADIENT_DIAMOND" | "IMAGE" | "EMOJI" | "VIDEO";
+  visible?: boolean;
+  opacity?: number;
+  color?: FigmaColor;
+}
+
+export interface FigmaTypeStyle {
+  fontFamily?: string;
+  fontWeight?: number;
+  fontSize?: number;
+  italic?: boolean;
+  textAlignHorizontal?: "LEFT" | "RIGHT" | "CENTER" | "JUSTIFIED";
+  letterSpacing?: number;
+  lineHeightPx?: number;
+  lineHeightUnit?: "PIXELS" | "FONT_SIZE_%" | "INTRINSIC_%";
+  textCase?: "ORIGINAL" | "UPPER" | "LOWER" | "TITLE" | "SMALL_CAPS" | "SMALL_CAPS_FORCED";
+}
+
+export interface FigmaBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface FigmaNode {
+  id: string;
+  name: string;
+  type: string;
+  visible?: boolean;
+  opacity?: number;
+  children?: FigmaNode[];
+  absoluteBoundingBox?: FigmaBox | null;
+  absoluteRenderBounds?: FigmaBox | null;
+  fills?: FigmaPaint[];
+  strokes?: FigmaPaint[];
+  strokeWeight?: number;
+  cornerRadius?: number;
+  rectangleCornerRadii?: [number, number, number, number];
+  characters?: string;
+  style?: FigmaTypeStyle;
+  layoutMode?: "NONE" | "HORIZONTAL" | "VERTICAL" | "GRID";
+  itemSpacing?: number;
+  paddingLeft?: number;
+  paddingRight?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
+  isMask?: boolean;
+}
+
+export interface FigmaNodesResponse {
+  name: string;
+  lastModified: string;
+  version: string;
+  nodes: Record<string, { document: FigmaNode } | null>;
+}
+
+export interface FigmaImagesResponse {
+  err: string | null;
+  images: Record<string, string | null>;
+}
