@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_TOLERANCES } from "../../src/config/defaults.js";
+import { siblingSpacingIssues } from "../../src/compare/rules/spacing.js";
+import type { Match, Rect } from "../../src/types.js";
+import { designNode, element } from "../helpers/page.js";
+
+const box = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
+
+function m(name: string, designBox: Rect, pageBox: Rect, parentId = "p"): Match {
+  return {
+    design: designNode({ name, box: designBox, parentId }),
+    element: element({ box: pageBox }),
+    score: 1,
+    method: "geometry",
+  };
+}
+
+describe("siblingSpacingIssues", () => {
+  it("is silent when the stack keeps its rhythm", () => {
+    const matches = [m("Title", box(0, 0, 300, 40), box(0, 10, 300, 40)), m("Copy", box(0, 64, 300, 40), box(0, 74, 300, 40))];
+    expect(siblingSpacingIssues(matches, DEFAULT_TOLERANCES)).toEqual([]);
+  });
+
+  it("flags a vertical gap that drifted", () => {
+    const matches = [m("Title", box(0, 0, 300, 40), box(0, 0, 300, 40)), m("Copy", box(0, 64, 300, 40), box(0, 56, 300, 40))];
+    const [issue] = siblingSpacingIssues(matches, DEFAULT_TOLERANCES);
+    expect(issue).toMatchObject({ kind: "spacing", severity: "error", expected: 24, actual: 16, designNodeName: "Copy" });
+    expect(issue?.message).toBe('Space below "Title" is 16px, design says 24px.');
+  });
+
+  it("flags a horizontal gap in a row", () => {
+    const matches = [m("Primary", box(0, 0, 100, 40), box(0, 0, 100, 40)), m("Secondary", box(116, 0, 100, 40), box(112, 0, 100, 40))];
+    const [issue] = siblingSpacingIssues(matches, DEFAULT_TOLERANCES);
+    expect(issue?.message).toBe('Space after "Primary" is 12px, design says 16px.');
+  });
+
+  it("only compares layers that share a parent", () => {
+    const matches = [m("A", box(0, 0, 100, 40), box(0, 0, 100, 40), "p1"), m("B", box(0, 64, 100, 40), box(0, 50, 100, 40), "p2")];
+    expect(siblingSpacingIssues(matches, DEFAULT_TOLERANCES)).toEqual([]);
+  });
+
+  it("skips pairs that are the same element", () => {
+    const shared = element({ box: box(0, 0, 100, 100) });
+    const matches: Match[] = [
+      { design: designNode({ name: "A", box: box(0, 0, 100, 40), parentId: "p" }), element: shared, score: 1, method: "text" },
+      { design: designNode({ name: "B", box: box(0, 60, 100, 40), parentId: "p" }), element: shared, score: 1, method: "text" },
+    ];
+    expect(siblingSpacingIssues(matches, DEFAULT_TOLERANCES)).toEqual([]);
+  });
+});
