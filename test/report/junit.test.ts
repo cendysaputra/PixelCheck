@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { toJunit } from "../../src/report/junit.js";
+import { buildRunReport } from "../../src/report/totals.js";
+import { sampleCheck } from "../helpers/report.js";
+
+describe("toJunit", () => {
+  it("turns issues at failOn into failures", () => {
+    const xml = toJunit(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(xml).toMatch(/^<\?xml version="1.0"/);
+    expect(xml).toContain('<testsuites name="pixelcheck" tests="10" failures="1">');
+    expect(xml).toContain('<testcase classname="landing" name="Hero Copy">');
+    expect(xml).toContain('<failure type="color"');
+    expect(xml).toContain('name="CTA &lt;primary&gt;"');
+    expect(xml).toContain("<system-out>warning: Corner radius is 6px, design has 8px.</system-out>");
+    expect(xml).toContain('name="7 matching layers"');
+  });
+
+  it("reports a clean check as one passing case", () => {
+    const xml = toJunit(buildRunReport([sampleCheck({ issues: [] })], "warning", "0.1.0"));
+    expect(xml).not.toContain("<failure");
+    expect(xml).toContain('name="10 matching layers"');
+  });
+
+  it("never fails with failOn never", () => {
+    expect(toJunit(buildRunReport([sampleCheck()], "never", "0.1.0"))).toContain('failures="0"');
+  });
+});

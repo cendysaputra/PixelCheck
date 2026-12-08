@@ -1,0 +1,81 @@
+/** Styles for the HTML report. Kept plain so the file works offline and prints well. */
+export const REPORT_CSS = `
+:root { --bg:#f8fafc; --panel:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --error:#dc2626; --warning:#d97706; --info:#64748b; --ok:#16a34a; --accent:#2563eb; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0b1120; --panel:#111827; --text:#e5e7eb; --muted:#94a3b8; --line:#1f2937; }
+}
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+header.run { padding:24px 32px; border-bottom:1px solid var(--line); background:var(--panel); }
+header.run h1 { margin:0 0 4px; font-size:20px; }
+.muted { color:var(--muted); }
+main { padding:24px 32px; display:grid; gap:32px; }
+section.check { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.check-head { padding:16px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+.check-head h2 { margin:0; font-size:17px; }
+.score { font-weight:700; font-size:22px; min-width:56px; text-align:center; padding:4px 10px; border-radius:8px; color:#fff; }
+.score.good { background:var(--ok); } .score.mid { background:var(--warning); } .score.bad { background:var(--error); }
+.pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; color:#fff; }
+.pill.error { background:var(--error); } .pill.warning { background:var(--warning); } .pill.info { background:var(--info); }
+.notes { margin:0; padding:10px 20px; background:rgba(217,119,6,.08); border-bottom:1px solid var(--line); }
+.body { display:grid; grid-template-columns:minmax(0,3fr) minmax(320px,2fr); }
+@media (max-width: 1100px) { .body { grid-template-columns:1fr; } }
+.viewer { padding:16px; border-right:1px solid var(--line); }
+.tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.tabs button, .filters button { border:1px solid var(--line); background:transparent; color:inherit; padding:4px 10px; border-radius:6px; cursor:pointer; font:inherit; }
+.tabs button[aria-pressed="true"], .filters button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+.stage { position:relative; max-height:80vh; overflow:auto; border:1px solid var(--line); border-radius:8px; background:repeating-conic-gradient(#cbd5e1 0 25%, transparent 0 50%) 0 0/16px 16px; }
+.stage .frame { position:relative; width:100%; }
+.stage img { display:block; width:100%; height:auto; }
+.stage img[hidden] { display:none; }
+.box { position:absolute; border:2px solid var(--warning); background:rgba(217,119,6,.08); pointer-events:none; }
+.box.error { border-color:var(--error); background:rgba(220,38,38,.08); }
+.box.info { border-color:var(--info); background:transparent; border-style:dashed; }
+.box.active { outline:3px solid var(--accent); outline-offset:2px; z-index:2; }
+.boxes[hidden] { display:none; }
+.issues { padding:16px; max-height:85vh; overflow:auto; }
+.filters { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+tr.issue { cursor:pointer; } tr.issue:hover, tr.issue.active { background:rgba(37,99,235,.08); }
+tr.issue[hidden] { display:none; }
+code { font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.swatch { display:inline-block; width:10px; height:10px; border-radius:2px; border:1px solid var(--line); vertical-align:middle; margin-right:4px; }
+details { padding:0 20px 16px; } summary { cursor:pointer; padding:10px 0; color:var(--muted); }
+footer { padding:16px 32px 32px; color:var(--muted); font-size:12px; }
+@media print { .tabs, .filters { display:none; } .stage { max-height:none; } }
+`;
+
+/** Tabs, filters and row-to-box highlighting. No dependencies. */
+export const REPORT_JS = `
+document.querySelectorAll("section.check").forEach(function (sec) {
+  var imgs = sec.querySelectorAll(".stage img");
+  var boxes = sec.querySelector(".boxes");
+  sec.querySelectorAll(".tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      sec.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      imgs.forEach(function (img) { img.hidden = img.dataset.view !== btn.dataset.view; });
+      if (boxes) boxes.hidden = btn.dataset.view === "diff";
+    });
+  });
+  var rows = sec.querySelectorAll("tr.issue");
+  sec.querySelectorAll(".filters button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      sec.querySelectorAll(".filters button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      var f = btn.dataset.filter;
+      rows.forEach(function (r) { r.hidden = f !== "all" && r.dataset.severity !== f; });
+      sec.querySelectorAll(".box").forEach(function (b) { b.hidden = f !== "all" && !b.classList.contains(f); });
+    });
+  });
+  rows.forEach(function (row) {
+    row.addEventListener("click", function () {
+      rows.forEach(function (r) { r.classList.toggle("active", r === row); });
+      sec.querySelectorAll(".box").forEach(function (b) { b.classList.toggle("active", b.dataset.issue === row.dataset.issue); });
+      var box = sec.querySelector('.box[data-issue="' + row.dataset.issue + '"]');
+      if (box) box.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  });
+});
+`;
