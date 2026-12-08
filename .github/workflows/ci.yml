@@ -49,3 +49,10 @@ jobs:
         run: npx vitest run test/e2e
         env:
           PIXELCHECK_REQUIRE_BROWSER: "1"
+      - name: Build the demo report
+        run: npm run demo
+      - name: Keep the demo report
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-report
+          path: demo-report/
