@@ -47,6 +47,14 @@ describe.skipIf(!hasChromium())("capturePage (Chromium)", () => {
     expect(PNG.sync.read(result.screenshot).width).toBe(600);
   });
 
+  it("turns config selectors into data-figma hints", async () => {
+    const result = await capturePage(landing, {
+      viewport: { width: 1280, height: 720 },
+      selectors: { "Hero Copy": ".copy", Ghost: ".does-not-exist" },
+    });
+    expect(result.elements.find((e) => e.tag === "p")?.figmaHint).toBe("Hero Copy");
+  });
+
   it("fails clearly for a missing root", async () => {
     await expect(capturePage(landing, { viewport: { width: 1280, height: 720 }, root: "#nope" })).rejects.toThrow(
       /matched nothing visible/,
