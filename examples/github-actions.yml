@@ -1,0 +1,41 @@
+# Copy to .github/workflows/pixelcheck.yml in your site's repository.
+# It builds the site, serves it, compares it with committed design snapshots,
+# and puts the Markdown report in the job summary.
+name: PixelCheck
+
+on:
+  pull_request:
+
+jobs:
+  design-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # Your site's own build and server; adjust to your stack.
+      - run: npm run build
+      - run: npx serve -l 3000 dist &
+      - run: npx wait-on http://localhost:3000
+
+      # Snapshots in designs/ were made with `pixelcheck snapshot`, so no Figma token is needed here.
+      - name: Compare with the design
+        run: npx pixelcheck compare --format html,markdown,junit
+        env:
+          SITE_URL: http://localhost:3000
+
+      - name: Add the report to the job summary
+        if: always()
+        run: cat pixelcheck-report/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixelcheck-report
+          path: pixelcheck-report/
