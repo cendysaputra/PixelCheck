@@ -1,0 +1,123 @@
+import type { Issue } from "../types.js";
+import { escapeHtml as h } from "./escape.js";
+import { REPORT_CSS, REPORT_JS } from "./html-assets.js";
+import { checkFailed } from "./totals.js";
+import type { CheckImages, CheckReport, RunReport } from "./types.js";
+
+const VIEWS: Array<{ key: keyof CheckImages; label: string }> = [
+  { key: "page", label: "Page" },
+  { key: "design", label: "Design" },
+  { key: "overlay", label: "Overlay" },
+  { key: "diff", label: "Pixel diff" },
+];
+
+function dataUri(png: Buffer): string {
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
+/** Width and height from a PNG header, so boxes line up with the image they sit on. */
+export function pngSize(png: Buffer): { width: number; height: number } {
+  if (png.length < 24 || png.toString("ascii", 12, 16) !== "IHDR") return { width: 0, height: 0 };
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+function scoreClass(score: number): string {
+  return score >= 90 ? "good" : score >= 70 ? "mid" : "bad";
+}
+
+/** Show a colour value with a small swatch next to it. */
+function value(v: Issue["expected"]): string {
+  if (v === undefined || v === "") return "";
+  const text = h(v);
+  return /^#[0-9a-f]{3,8}$/i.test(String(v)) ? `<span class="swatch" style="background:${text}"></span><code>${text}</code>` : `<code>${text}</code>`;
+}
+
+function issueBoxes(check: CheckReport, width: number, height: number): string {
+  const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
+  return check.issues
+    .map((issue, idx) => {
+      const b = issue.box;
+      if (!b || issue.kind === "visual" || b.width <= 0 || b.height <= 0) return "";
+      return `<div class="box ${issue.severity}" data-issue="${idx}" title="${h(issue.message)}" style="left:${pct(b.x, width)};top:${pct(b.y, height)};width:${pct(b.width, width)};height:${pct(b.height, height)}"></div>`;
+    })
+    .join("");
+}
+
+function viewer(check: CheckReport): string {
+  const images = check.images;
+  if (!images) return `<div class="viewer muted">No screenshots in this report.</div>`;
+  const views = VIEWS.filter((v) => images[v.key]);
+  const tabs = views
+    .map((v, i) => `<button type="button" data-view="${v.key}" aria-pressed="${i === 0}">${v.label}</button>`)
+    .join("");
+  const imgs = views
+    .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" src="${dataUri(images[v.key]!)}"${i === 0 ? "" : " hidden"}>`)
+    .join("");
+  const size = pngSize(images.page);
+  return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div></div>`;
+}
+
+function issueTable(check: CheckReport): string {
+  if (check.issues.length === 0) return `<div class="issues"><p>No differences found. 🎉</p></div>`;
+  const counts = { error: 0, warning: 0, info: 0 };
+  for (const i of check.issues) counts[i.severity]++;
+  const filters = [`<button type="button" data-filter="all" aria-pressed="true">All ${check.issues.length}</button>`]
+    .concat((["error", "warning", "info"] as const).filter((s) => counts[s] > 0).map((s) => `<button type="button" data-filter="${s}" aria-pressed="false">${s} ${counts[s]}</button>`))
+    .join("");
+  const rows = check.issues
+    .map(
+      (i, idx) => `<tr class="issue" data-issue="${idx}" data-severity="${i.severity}">
+<td><span class="pill ${i.severity}">${i.severity}</span></td>
+<td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code>` : ""}</td>
+<td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
+    )
+    .join("\n");
+  return `<div class="issues"><div class="filters">${filters}</div><table><thead><tr><th>Severity</th><th>Layer</th><th>Issue</th><th>Design</th><th>Page</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function checkSection(check: CheckReport, run: RunReport): string {
+  const s = check.summary;
+  const failed = checkFailed(check.issues, run.failOn);
+  const design = check.design.link
+    ? `<a href="${h(check.design.link)}" target="_blank" rel="noopener">${h(check.design.frame.name)}</a>`
+    : h(check.design.frame.name);
+  const notes = check.notes.length ? `<ul class="notes">${check.notes.map((n) => `<li>${h(n)}</li>`).join("")}</ul>` : "";
+  const unmatched = check.unmatched.length
+    ? `<details><summary>${check.unmatched.length} design layers not found on the page</summary><ul>${check.unmatched.map((u) => `<li>${h(u.name)} <span class="muted">(${h(u.type)})</span></li>`).join("")}</ul></details>`
+    : "";
+  return `<section class="check" id="${h(check.name)}">
+<div class="check-head">
+<div class="score ${scoreClass(s.score)}" title="Share of layers without errors or warnings">${s.score}</div>
+<div><h2>${failed ? "✖" : "✔"} ${h(check.name)}</h2>
+<div class="muted"><a href="${h(check.finalUrl)}" target="_blank" rel="noopener">${h(check.finalUrl)}</a> · design ${design} · ${check.viewport.width}×${check.viewport.height}</div></div>
+<div class="muted">${s.errors} errors · ${s.warnings} warnings · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}</div>
+</div>
+${notes}
+<div class="body">${viewer(check)}${issueTable(check)}</div>
+${unmatched}
+</section>`;
+}
+
+/** A single self-contained HTML file: images are inlined, nothing loads from the network. */
+export function toHtml(run: RunReport): string {
+  const t = run.totals;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelCheck report · ${t.errors} errors, ${t.warnings} warnings</title>
+<style>${REPORT_CSS}</style>
+</head>
+<body>
+<header class="run"><h1>PixelCheck report</h1>
+<div class="muted">${t.checks} checks · ${t.failed} failed · ${t.errors} errors · ${t.warnings} warnings · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
+<main>
+${run.checks.map((c) => checkSection(c, run)).join("\n")}
+</main>
+<footer>Made with pixelcheck ${h(run.tool.version)}. Fails on: ${h(run.failOn)}.</footer>
+<script>${REPORT_JS}</script>
+</body>
+</html>
+`;
+}
