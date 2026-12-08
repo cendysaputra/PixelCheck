@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { solidPng, writePng } from "../../src/compare/image.js";
+import { pngSize, toHtml } from "../../src/report/html.js";
+import { buildRunReport } from "../../src/report/totals.js";
+import { sampleCheck } from "../helpers/report.js";
+
+const page = writePng(solidPng(1280, 720, [255, 255, 255]));
+const design = writePng(solidPng(1280, 720, [250, 250, 250]));
+
+describe("toHtml", () => {
+  const html = toHtml(
+    buildRunReport([sampleCheck({ images: { page, design }, notes: ["Fonts may differ <here>."] })], "error", "0.1.0"),
+  );
+
+  it("is a self-contained document", () => {
+    expect(html).toMatch(/^<!DOCTYPE html>/);
+    expect(html).toContain("data:image/png;base64,");
+    expect(html).not.toMatch(/<(script|link)[^>]+(src|href)="http/);
+  });
+
+  it("escapes text from the page and the design", () => {
+    expect(html).toContain("CTA &lt;primary&gt;");
+    expect(html).toContain("Fonts may differ &lt;here&gt;.");
+    expect(html).not.toContain("CTA <primary>");
+  });
+
+  it("places issue boxes in percent of the screenshot", () => {
+    // Hero Copy box: x 120 / 1280, y 260 / 720.
+    expect(html).toContain('style="left:9.375%;top:36.111%;width:43.750%;height:7.778%"');
+    expect(html).toContain('<button type="button" data-view="design"');
+    expect(html).toContain('<span class="swatch" style="background:#4b5563"></span>');
+  });
+
+  it("handles a check without screenshots or issues", () => {
+    const clean = toHtml(buildRunReport([sampleCheck({ issues: [], unmatched: [] })], "error", "0.1.0"));
+    expect(clean).toContain("No screenshots in this report.");
+    expect(clean).toContain("No differences found.");
+  });
+});
+
+describe("pngSize", () => {
+  it("reads the header", () => {
+    expect(pngSize(page)).toEqual({ width: 1280, height: 720 });
+    expect(pngSize(Buffer.from("nope"))).toEqual({ width: 0, height: 0 });
+  });
+});
