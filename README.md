@@ -15,6 +15,8 @@ Report: pixelcheck-report/report.html
 
 The HTML report shows the page screenshot, the Figma render, a 50/50 overlay and a pixel diff, with every issue drawn as a box on the page. Click a row to find it.
 
+Want to see a report before setting anything up? Clone the repo and run `npm install && npx playwright install chromium && npm run demo`; it compares a demo page with three planted mistakes against a saved copy of its Figma frame and writes `demo-report/report.html`. No Figma account needed.
+
 ## What it checks
 
 | Check | How |
