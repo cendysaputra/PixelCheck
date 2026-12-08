@@ -8,3 +8,4 @@ pixelcheck-report/
 .env
 .env.*
 !.env.example
+demo-report/
