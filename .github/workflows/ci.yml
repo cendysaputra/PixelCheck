@@ -28,6 +28,11 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       - run: npm run typecheck
       - run: npm test
+      - name: Build and run the CLI
+        run: |
+          npm run build
+          node dist/cli/bin.js --version
+          node dist/cli/bin.js --help
 
   e2e:
     name: Browser tests (Chromium)
