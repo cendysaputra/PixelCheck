@@ -92,6 +92,21 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     return { x: left + sx - rootBox.x, y: top + sy - rootBox.y, width: right - left, height: bottom - top };
   };
 
+  // Figma has one stroke per layer; on the web a border is often only one side
+  // (a nav with a bottom rule), so take the widest visible side.
+  const mainBorder = (style: CSSStyleDeclaration) => {
+    let best = { width: "0px", style: "none", color: style.borderTopColor };
+    for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+      const w = style.getPropertyValue(`border-${side.toLowerCase()}-width`);
+      const st = style.getPropertyValue(`border-${side.toLowerCase()}-style`);
+      if (st === "none" || st === "hidden") continue;
+      if (parseFloat(w) > parseFloat(best.width)) {
+        best = { width: w, style: st, color: style.getPropertyValue(`border-${side.toLowerCase()}-color`) };
+      }
+    }
+    return best;
+  };
+
   const elements: RawElement[] = [];
   const ids = new Map<Element, string>();
   let truncated = false;
@@ -120,6 +135,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       if (!text && (tag === "input" || tag === "button") && (el as HTMLInputElement).value) {
         text = String((el as HTMLInputElement).value).trim();
       }
+      const border = mainBorder(style);
       elements.push({
         id: myId,
         selector: selectorFor(el),
@@ -141,9 +157,9 @@ export function extractElements(options: ExtractOptions): ExtractResult {
           textTransform: style.textTransform,
           textAlign: style.textAlign,
           borderTopLeftRadius: style.borderTopLeftRadius,
-          borderTopColor: style.borderTopColor,
-          borderTopWidth: style.borderTopWidth,
-          borderTopStyle: style.borderTopStyle,
+          borderColor: border.color,
+          borderWidth: border.width,
+          borderStyle: border.style,
           paddingTop: style.paddingTop,
           paddingRight: style.paddingRight,
           paddingBottom: style.paddingBottom,

@@ -56,9 +56,9 @@ export function parseElement(raw: RawElement): PageElement {
   if (bg) el.background = bg;
   const radius = parsePx(s.borderTopLeftRadius);
   if (radius) el.borderRadius = radius;
-  const borderWidth = parsePx(s.borderTopWidth) ?? 0;
-  if (borderWidth > 0 && s.borderTopStyle !== "none") {
-    const bc = opaqueColor(s.borderTopColor);
+  const borderWidth = parsePx(s.borderWidth) ?? 0;
+  if (borderWidth > 0 && s.borderStyle !== "none") {
+    const bc = opaqueColor(s.borderColor);
     if (bc) {
       el.borderColor = bc;
       el.borderWidth = borderWidth;
