@@ -86,7 +86,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       ignore: options.ignore ?? [],
       maxElements: options.maxElements ?? 5000,
     });
-    if (options.root && extracted.rootBox.width === 0) {
+    if (!extracted.rootFound || (options.root && extracted.rootBox.width === 0)) {
       throw new CaptureError(`Root selector ${options.root} matched nothing visible.`);
     }
     if (extracted.truncated) log.warn(`Page has more than ${options.maxElements ?? 5000} elements; the rest were skipped.`);

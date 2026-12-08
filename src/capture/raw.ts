@@ -58,6 +58,8 @@ export interface ExtractOptions {
 
 export interface ExtractResult {
   elements: RawElement[];
+  /** False when a root selector was given but matched nothing. */
+  rootFound: boolean;
   /** Root box in document coordinates. */
   rootBox: RawBox;
   documentWidth: number;

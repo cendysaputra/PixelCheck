@@ -8,7 +8,16 @@ import type { ExtractOptions, ExtractResult, RawBox, RawElement } from "./raw.js
 export function extractElements(options: ExtractOptions): ExtractResult {
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "META", "LINK", "HEAD", "TITLE", "BR", "WBR"]);
   const doc = document;
-  const root: Element = (options.root ? doc.querySelector(options.root) : null) ?? doc.documentElement;
+  let found: Element | null = null;
+  if (options.root) {
+    try {
+      found = doc.querySelector(options.root);
+    } catch {
+      found = null;
+    }
+  }
+  const rootFound = !options.root || found !== null;
+  const root: Element = found ?? doc.documentElement;
   const sx = window.scrollX;
   const sy = window.scrollY;
   const rr = root.getBoundingClientRect();
@@ -43,7 +52,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       parts.unshift(same.length > 1 ? `${tag}:nth-of-type(${same.indexOf(cur) + 1})` : tag);
       cur = parent;
     }
-    return parts.join(" > ");
+    return parts.join(" > ") || el.tagName.toLowerCase();
   };
 
   const toBox = (r: DOMRect): RawBox => ({
@@ -151,9 +160,10 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden ? depth + 1 : depth);
   };
 
-  walk(root, null, 0);
+  if (rootFound) walk(root, null, 0);
   return {
     elements,
+    rootFound,
     rootBox,
     documentWidth: doc.documentElement.scrollWidth,
     documentHeight: doc.documentElement.scrollHeight,
