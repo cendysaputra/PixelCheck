@@ -1,0 +1,79 @@
+import { FigmaError } from "../errors.js";
+import { type Logger, silentLogger } from "../util/logger.js";
+import type { FigmaNodesResponse } from "./api-types.js";
+import { DiskCache } from "./cache.js";
+import { FigmaClient, type FigmaClientOptions } from "./client.js";
+import { normalizeFrame } from "./normalize.js";
+import { type DesignSnapshot, SNAPSHOT_VERSION } from "./snapshot.js";
+import { parseFigmaUrl } from "./url.js";
+
+export interface FetchDesignOptions {
+  token: string;
+  /** Also download a PNG render of the frame for the visual diff. */
+  withImage?: boolean;
+  cacheDir?: string;
+  cacheMinutes?: number;
+  client?: FigmaClient;
+  clientOptions?: Partial<FigmaClientOptions>;
+  logger?: Logger;
+  now?: () => Date;
+}
+
+/** Fetch one Figma frame and turn it into a DesignSnapshot. */
+export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions): Promise<DesignSnapshot> {
+  const log = options.logger ?? silentLogger;
+  const { fileKey, nodeId } = parseFigmaUrl(figmaUrl);
+  if (!nodeId) {
+    throw new FigmaError(
+      "The Figma link points at the whole file, not a frame.",
+      undefined,
+      "Select the frame in Figma, right click > Copy link to selection, and use that link.",
+    );
+  }
+  const client = options.client ?? new FigmaClient({ token: options.token, ...options.clientOptions });
+  const cache = new DiskCache(options.cacheDir ?? ".pixelcheck-cache", options.cacheMinutes ?? 0);
+
+  const nodesKey = `nodes:${fileKey}:${nodeId}`;
+  let response = cache.getJson<FigmaNodesResponse>(nodesKey);
+  if (response) {
+    log.debug(`Using cached Figma nodes for ${nodeId}`);
+  } else {
+    log.info(`Fetching Figma frame ${nodeId} from file ${fileKey}`);
+    response = await client.getNodes(fileKey, [nodeId]);
+    cache.setJson(nodesKey, response);
+  }
+
+  const frame = response.nodes[nodeId]?.document;
+  if (!frame) throw new FigmaError(`Node ${nodeId} was not found in file ${fileKey}.`, 404);
+  const box = frame.absoluteBoundingBox;
+  if (!box) throw new FigmaError(`Node ${nodeId} ("${frame.name}") has no size. Link a frame, not a page.`);
+
+  const snapshot: DesignSnapshot = {
+    version: SNAPSHOT_VERSION,
+    source: {
+      fileKey,
+      nodeId,
+      fileName: response.name,
+      lastModified: response.lastModified,
+      fetchedAt: (options.now?.() ?? new Date()).toISOString(),
+    },
+    frame: { name: frame.name, width: box.width, height: box.height },
+    nodes: normalizeFrame(frame),
+  };
+
+  if (options.withImage) {
+    const imageKey = `image:${fileKey}:${nodeId}:${response.version}`;
+    let png = cache.getBuffer(imageKey);
+    if (!png) {
+      const urls = await client.getImageUrls(fileKey, [nodeId], { format: "png", scale: 1 });
+      const url = urls[nodeId];
+      if (!url) throw new FigmaError(`Figma returned no image for node ${nodeId}.`);
+      png = await client.download(url);
+      cache.setBuffer(imageKey, png);
+    }
+    snapshot.image = png.toString("base64");
+  }
+
+  log.debug(`Normalized ${snapshot.nodes.length} design nodes`);
+  return snapshot;
+}
