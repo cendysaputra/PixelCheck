@@ -70,6 +70,8 @@ export interface PageElement {
   selector: string;
   tag: string;
   box: Rect;
+  /** Box of the element's own text; Figma text layers are compared against this. */
+  textBox?: Rect;
   parentId: string | null;
   depth: number;
   /** Own text (text nodes directly inside the element), trimmed. */
