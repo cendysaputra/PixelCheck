@@ -1,0 +1,64 @@
+export const MAIN_HELP = `pixelcheck: compare a live web page with its Figma design
+
+Usage
+  pixelcheck compare [options]     Check pages against Figma frames (default command)
+  pixelcheck snapshot [options]    Save a Figma frame to a file, so checks run without a token
+  pixelcheck init [--force]        Write a starter pixelcheck.config.json
+
+Quick start
+  export FIGMA_TOKEN=figd_...
+  pixelcheck compare --url http://localhost:3000 --figma "https://www.figma.com/design/KEY/Site?node-id=12-34"
+
+Run "pixelcheck <command> --help" for the options of one command.
+`;
+
+export const COMPARE_HELP = `pixelcheck compare: check pages against Figma frames
+
+With a config file (pixelcheck.config.json in this folder, or --config):
+  pixelcheck compare [--only home --only pricing]
+
+For one page, without a config file:
+  pixelcheck compare --url <page> --figma <frame link> [--root "#pricing"] [--viewport 1440x900]
+
+Options
+  -c, --config <file>      Config file to use
+  -u, --url <url>          Page to check (makes a one-off check)
+  -f, --figma <link>       Figma frame link, from "Copy link to selection"
+  -d, --design <file>      Design snapshot to use instead of --figma
+  -n, --name <name>        Name of the one-off check
+      --root <selector>    Element that matches the frame, when the frame is one section
+      --viewport <WxH>     Browser size; defaults to the frame width × 900
+      --only <name>        Run only this check (repeatable)
+  -o, --out <dir>          Report folder (default pixelcheck-report)
+      --format <list>      html, json, markdown, junit (repeatable or comma separated)
+      --fail-on <level>    error, warning, info or never (default error)
+      --no-visual          Skip the pixel diff
+      --no-cache           Always fetch from Figma
+      --token <token>      Figma token; prefer the FIGMA_TOKEN variable
+  -q, --quiet              Print only the summary line
+  -v, --verbose            Print debug details
+
+Exit codes: 0 passed, 1 a check failed, 2 bad options or config, 3 Figma or browser error.
+`;
+
+export const SNAPSHOT_HELP = `pixelcheck snapshot: save a Figma frame for offline checks
+
+  pixelcheck snapshot --figma <frame link> --out designs/home.json
+
+The file holds the layers and a PNG render of the frame. Commit it, point a check's
+"design" at it, and CI no longer needs a Figma token. Make it again when the design changes.
+
+Options
+  -f, --figma <link>         Figma frame link (required)
+  -o, --out <file>           Where to write the snapshot (required)
+      --no-image             Leave out the PNG render (no pixel diff later)
+      --ignore-layer <glob>  Drop layers by name, e.g. "Annotations/*" (repeatable)
+      --token <token>        Figma token; prefer the FIGMA_TOKEN variable
+  -q, --quiet                Print nothing on success
+`;
+
+export const INIT_HELP = `pixelcheck init: write a starter pixelcheck.config.json in this folder
+
+Options
+      --force   Overwrite an existing config file
+`;
