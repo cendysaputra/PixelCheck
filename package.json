@@ -1,0 +1,38 @@
+{
+  "name": "pixelcheck",
+  "version": "0.1.0",
+  "description": "Compare a live web page against its Figma design and flag spacing, color and font mismatches.",
+  "license": "MIT",
+  "author": "Cendy Saputra",
+  "type": "module",
+  "bin": {
+    "pixelcheck": "dist/cli/bin.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "figma",
+    "visual-regression",
+    "design-qa",
+    "pixel-perfect",
+    "playwright"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cendysaputra/PixelCheck.git"
+  }
+}
