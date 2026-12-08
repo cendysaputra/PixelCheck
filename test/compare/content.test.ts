@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { missingIssues, textContentRule } from "../../src/compare/rules/content.js";
+import type { Match } from "../../src/types.js";
+import { designNode, element, textStyle } from "../helpers/page.js";
+
+const ctx = { tolerances: {} as never };
+
+function pair(designText: string, pageText: string, transform: "none" | "uppercase" = "none"): Match {
+  return {
+    design: designNode({ type: "text", text: designText, textStyle: textStyle({ textTransform: transform }) }),
+    element: element({ text: pageText }),
+    score: 1,
+    method: "text",
+  };
+}
+
+describe("textContentRule", () => {
+  it("ignores whitespace, case and transform differences", () => {
+    expect(textContentRule(pair("Get  started", "get started"), ctx)).toEqual([]);
+    expect(textContentRule(pair("Get started", "GET STARTED", "uppercase"), ctx)).toEqual([]);
+  });
+
+  it("flags changed copy", () => {
+    const [issue] = textContentRule(pair("Start free trial", "Start your free trial"), ctx);
+    expect(issue).toMatchObject({ kind: "text-content", severity: "warning", expected: "Start free trial", actual: "Start your free trial" });
+    expect(issue?.delta).toBeGreaterThan(0);
+  });
+});
+
+describe("missingIssues", () => {
+  it("makes missing text an error and missing boxes a warning", () => {
+    const issues = missingIssues([
+      designNode({ type: "text", name: "Price", text: "$19/mo" }),
+      designNode({ type: "frame", name: "Badge" }),
+    ]);
+    expect(issues.map((i) => i.severity)).toEqual(["error", "warning"]);
+    expect(issues[0]?.message).toBe('Text "$19/mo" from layer "Price" was not found on the page.');
+    expect(issues[1]?.message).toBe('Layer "Badge" has no matching element on the page.');
+  });
+});
