@@ -1,0 +1,47 @@
+import { join, relative } from "node:path";
+import { toConsole } from "../../report/console.js";
+import { checkFailed } from "../../report/totals.js";
+import { writeReports } from "../../report/write.js";
+import { type RunOptions, runAll } from "../../run/run.js";
+import { createLogger } from "../../util/logger.js";
+import { COMPARE_OPTIONS, parseFlags, splitList } from "../args.js";
+import { resolveCompareConfig } from "../compare-config.js";
+import { COMPARE_HELP } from "../help.js";
+import { type CliIO, EXIT } from "../io.js";
+
+/** Hooks for tests: replace the page capture or the browser launch. */
+export type CompareDeps = Pick<RunOptions, "capture" | "launch">;
+
+export async function compareCommand(args: string[], io: CliIO, deps: CompareDeps = {}): Promise<number> {
+  const { values } = parseFlags(args, COMPARE_OPTIONS);
+  if (values.help) {
+    io.stdout(COMPARE_HELP);
+    return EXIT.ok;
+  }
+  const { config, file } = resolveCompareConfig(values, io.cwd, io.env);
+  const logger = createLogger({
+    level: values.quiet ? "error" : values.verbose ? "debug" : "info",
+    write: (line) => io.stderr(line + "\n"),
+  });
+  if (file) logger.debug(`Using ${file}`);
+
+  const run = await runAll(config, {
+    ...deps,
+    only: splitList(values.only),
+    token: values.token ?? io.env.FIGMA_TOKEN,
+    cacheDir: join(io.cwd, ".pixelcheck-cache"),
+    logger,
+  });
+
+  const written = writeReports(run, config.outDir, config.formats);
+  if (values.quiet) {
+    const t = run.totals;
+    io.stdout(`${t.checks} checks, ${t.failed} failed, ${t.errors} errors, ${t.warnings} warnings\n`);
+  } else {
+    io.stdout(toConsole(run, { color: io.color }));
+    const html = written.find((p) => p.endsWith("report.html"));
+    const shown = html ?? config.outDir;
+    io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);
+  }
+  return run.checks.some((c) => checkFailed(c.issues, run.failOn)) ? EXIT.failed : EXIT.ok;
+}
