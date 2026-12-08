@@ -1,0 +1,54 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { expandEnv, findConfigFile, loadConfigFile } from "../../src/config/load.js";
+
+function tempDir() {
+  return mkdtempSync(join(tmpdir(), "pixelcheck-"));
+}
+
+describe("findConfigFile", () => {
+  it("finds pixelcheck.config.json and returns null when absent", () => {
+    const dir = tempDir();
+    expect(findConfigFile(dir)).toBeNull();
+    writeFileSync(join(dir, "pixelcheck.config.json"), "{}");
+    expect(findConfigFile(dir)).toBe(join(dir, "pixelcheck.config.json"));
+  });
+});
+
+describe("expandEnv", () => {
+  it("replaces variables and throws for missing ones", () => {
+    expect(expandEnv("https://${HOST}/a", { HOST: "staging.test" })).toBe("https://staging.test/a");
+    expect(() => expandEnv("${NOPE}", {})).toThrow(/NOPE is not set/);
+  });
+});
+
+describe("loadConfigFile", () => {
+  it("parses JSON, expands env and resolves paths against the file", () => {
+    const dir = tempDir();
+    const file = join(dir, "pixelcheck.config.json");
+    writeFileSync(
+      file,
+      JSON.stringify({
+        outDir: "out",
+        checks: [{ name: "home", url: "https://${HOST}/", design: "designs/home.json" }],
+      }),
+    );
+    const c = loadConfigFile(file, { HOST: "site.test" });
+    expect(c.outDir).toBe(join(dir, "out"));
+    expect(c.checks?.[0]?.url).toBe("https://site.test/");
+    expect(c.checks?.[0]?.design).toBe(join(dir, "designs", "home.json"));
+  });
+
+  it("reports invalid JSON and non-object files", () => {
+    const dir = tempDir();
+    const bad = join(dir, "bad.json");
+    writeFileSync(bad, "{ nope");
+    expect(() => loadConfigFile(bad)).toThrow(/not valid JSON/);
+    const arr = join(dir, "arr.json");
+    writeFileSync(arr, "[]");
+    expect(() => loadConfigFile(arr)).toThrow(/JSON object/);
+    expect(() => loadConfigFile(join(dir, "missing.json"))).toThrow(/Cannot read/);
+  });
+});
