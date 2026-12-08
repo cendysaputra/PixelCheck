@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from "vitest";
+import type { CaptureResult } from "../../src/capture/page.js";
+import { solidPng, writePng } from "../../src/compare/image.js";
+import { mergeConfig } from "../../src/config/merge.js";
+import { normalizeFrame } from "../../src/figma/normalize.js";
+import type { DesignSnapshot } from "../../src/figma/snapshot.js";
+import { runCheck } from "../../src/run/check.js";
+import { landingFrame } from "../helpers/fixtures.js";
+import { landingPage } from "../helpers/landing-page.js";
+
+function fakeCapture(width = 1280, screenshot = writePng(solidPng(1280, 900, [255, 255, 255]))) {
+  return vi.fn(async (url: string, _options?: unknown): Promise<CaptureResult> => ({
+    url,
+    finalUrl: url,
+    title: "Landing",
+    viewport: { width, height: 900 },
+    screenshot,
+    elements: landingPage(),
+    rootBox: { x: 0, y: 0, width, height: 900 },
+    documentWidth: width,
+    documentHeight: 900,
+    truncated: false,
+  }));
+}
+
+function design(image?: Buffer): DesignSnapshot {
+  return {
+    version: 1,
+    source: { fileKey: "AbC123", nodeId: "1:2", fetchedAt: "2026-12-08T00:00:00.000Z" },
+    frame: { name: "Landing", width: 1280, height: 720 },
+    nodes: normalizeFrame(landingFrame(), { ignoreLayers: ["Decoration/*"] }),
+    image: image?.toString("base64"),
+  };
+}
+
+const check = { name: "landing", url: "http://localhost:3000/" };
+
+describe("runCheck", () => {
+  it("captures at the frame width and reports issues", async () => {
+    const capture = fakeCapture();
+    const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ viewport: { width: 1280, height: 900 } });
+    expect(report.issues.some((i) => i.kind === "color" && i.designNodeName === "Hero Copy")).toBe(true);
+    expect(report.summary.errors).toBeGreaterThan(0);
+    expect(report.design.link).toBe("https://www.figma.com/design/AbC123/?node-id=1-2");
+    expect(report.matches.find((m) => m.designName === "Hero Title")?.method).toBe("text");
+    expect(report.images).toEqual({ page: expect.any(Buffer) });
+    expect(report.notes).toEqual([]);
+  });
+
+  it("adds the pixel diff when the design has a render", async () => {
+    const render = writePng(solidPng(1280, 720, [0, 0, 0]));
+    const report = await runCheck(check, mergeConfig(), { design: design(render), capture: fakeCapture() });
+    expect(report.visual).toMatchObject({ diffPercent: 100, width: 1280, height: 720 });
+    expect(report.issues[0]).toMatchObject({ kind: "visual", severity: "error" });
+    expect(Object.keys(report.images ?? {}).sort()).toEqual(["design", "diff", "overlay", "page"]);
+  });
+
+  it("explains a skipped pixel diff and a width mismatch", async () => {
+    const report = await runCheck({ ...check, viewport: { width: 1440, height: 900 } }, mergeConfig(), {
+      design: design(),
+      capture: fakeCapture(1440),
+    });
+    expect(report.notes.some((n) => n.includes("1440px wide but the frame is 1280px"))).toBe(true);
+    expect(report.notes.some((n) => n.includes("pixel diff was skipped"))).toBe(true);
+  });
+
+  it("can switch the visual rule off", async () => {
+    const render = writePng(solidPng(1280, 720, [0, 0, 0]));
+    const report = await runCheck(check, mergeConfig({ disabledRules: ["visual"] }), { design: design(render), capture: fakeCapture() });
+    expect(report.visual).toBeUndefined();
+  });
+});
