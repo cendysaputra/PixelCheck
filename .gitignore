@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+pixelcheck-report/
+.pixelcheck-cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
