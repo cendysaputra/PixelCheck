@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { blend, cropTo, readPng, solidPng, writePng } from "../../src/compare/image.js";
+import { visualDiff } from "../../src/compare/visual.js";
+
+describe("image helpers", () => {
+  it("crops and pads with white", () => {
+    const src = solidPng(4, 4, [0, 0, 0]);
+    const cropped = cropTo(src, 2, 6);
+    expect(cropped.width).toBe(2);
+    expect(Array.from(cropped.data.subarray(0, 4))).toEqual([0, 0, 0, 255]);
+    const lastRow = (5 * 2) * 4;
+    expect(Array.from(cropped.data.subarray(lastRow, lastRow + 4))).toEqual([255, 255, 255, 255]);
+  });
+
+  it("blends two images", () => {
+    const mixed = blend(solidPng(1, 1, [0, 0, 0]), solidPng(1, 1, [200, 100, 50]));
+    expect(Array.from(mixed.data)).toEqual([100, 50, 25, 255]);
+    expect(() => blend(solidPng(1, 1, [0, 0, 0]), solidPng(2, 1, [0, 0, 0]))).toThrow();
+  });
+});
+
+describe("visualDiff", () => {
+  it("reports no difference for identical images", () => {
+    const img = writePng(solidPng(20, 10, [37, 99, 235]));
+    const r = visualDiff(img, img);
+    expect(r).toMatchObject({ width: 20, height: 10, diffPixels: 0, diffPercent: 0 });
+  });
+
+  it("measures a changed block and crops a taller page", () => {
+    const design = solidPng(10, 10, [255, 255, 255]);
+    const page = solidPng(10, 30, [255, 255, 255]);
+    for (let y = 0; y < 5; y++) {
+      for (let x = 0; x < 5; x++) {
+        const i = (y * 10 + x) * 4;
+        page.data[i] = 0;
+        page.data[i + 1] = 0;
+        page.data[i + 2] = 0;
+      }
+    }
+    const r = visualDiff(writePng(design), writePng(page));
+    expect(r.height).toBe(10);
+    expect(r.diffPixels).toBe(25);
+    expect(r.diffPercent).toBe(25);
+    expect(readPng(r.diff).width).toBe(10);
+    expect(readPng(r.page).height).toBe(10);
+  });
+});
