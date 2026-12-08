@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blend, cropTo, readPng, solidPng, writePng } from "../../src/compare/image.js";
-import { visualDiff } from "../../src/compare/visual.js";
+import { visualDiff, visualIssue } from "../../src/compare/visual.js";
 
 describe("image helpers", () => {
   it("crops and pads with white", () => {
@@ -43,5 +43,18 @@ describe("visualDiff", () => {
     expect(r.diffPercent).toBe(25);
     expect(readPng(r.diff).width).toBe(10);
     expect(readPng(r.page).height).toBe(10);
+  });
+});
+
+describe("visualIssue", () => {
+  const base = { width: 100, height: 50 };
+  it("stays quiet within the limit", () => {
+    expect(visualIssue({ ...base, diffPercent: 5 }, 5)).toBeNull();
+  });
+  it("warns above the limit and errors above twice the limit", () => {
+    expect(visualIssue({ ...base, diffPercent: 7 }, 5)?.severity).toBe("warning");
+    const err = visualIssue({ ...base, diffPercent: 12.5 }, 5);
+    expect(err).toMatchObject({ kind: "visual", severity: "error", actual: "12.5%" });
+    expect(err?.box).toEqual({ x: 0, y: 0, width: 100, height: 50 });
   });
 });
