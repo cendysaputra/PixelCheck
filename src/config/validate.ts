@@ -39,6 +39,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
       problems.push(`${label}: viewport width and height must be positive.`);
     }
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
+    if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
 
   return problems;

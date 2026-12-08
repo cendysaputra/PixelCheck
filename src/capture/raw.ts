@@ -19,9 +19,9 @@ export interface RawStyles {
   textTransform: string;
   textAlign: string;
   borderTopLeftRadius: string;
-  borderTopColor: string;
-  borderTopWidth: string;
-  borderTopStyle: string;
+  borderColor: string;
+  borderWidth: string;
+  borderStyle: string;
   paddingTop: string;
   paddingRight: string;
   paddingBottom: string;

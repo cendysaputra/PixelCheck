@@ -50,9 +50,9 @@ describe("parseElement", () => {
       rawElement({
         styles: {
           borderTopLeftRadius: "8px",
-          borderTopWidth: "1px",
-          borderTopStyle: "solid",
-          borderTopColor: "rgb(229, 231, 235)",
+          borderWidth: "1px",
+          borderStyle: "solid",
+          borderColor: "rgb(229, 231, 235)",
           paddingTop: "14px",
           paddingLeft: "24px",
         },
@@ -64,7 +64,7 @@ describe("parseElement", () => {
   });
 
   it("ignores borders with style none", () => {
-    expect(parseElement(rawElement({ styles: { borderTopWidth: "2px" } })).borderWidth).toBeUndefined();
+    expect(parseElement(rawElement({ styles: { borderWidth: "2px" } })).borderWidth).toBeUndefined();
   });
 
   it("reads flex gap on the main axis", () => {

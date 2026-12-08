@@ -1,0 +1,114 @@
+import type { Browser } from "playwright";
+import { capturePage } from "../capture/page.js";
+import { compareDesign } from "../compare/engine.js";
+import { summarize } from "../compare/summary.js";
+import { visualDiff, visualIssue } from "../compare/visual.js";
+import { DEFAULT_VIEWPORT_HEIGHT } from "../config/defaults.js";
+import type { CheckConfig, PixelCheckConfig } from "../config/types.js";
+import { figmaNodeLink } from "../figma/url.js";
+import type { DesignSnapshot } from "../figma/snapshot.js";
+import type { CheckImages, CheckReport } from "../report/types.js";
+import type { Issue } from "../types.js";
+import { type Logger, silentLogger } from "../util/logger.js";
+import { loadDesign } from "./design.js";
+
+export interface RunCheckOptions {
+  token?: string;
+  cacheDir?: string;
+  browser?: Browser;
+  logger?: Logger;
+  /** Already loaded design; skips Figma and the snapshot file. */
+  design?: DesignSnapshot;
+  /** Swap in a fake page capture for tests. */
+  capture?: typeof capturePage;
+  now?: () => Date;
+}
+
+type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes">;
+
+/** Load the design, capture the page, compare them and build the check's report. */
+export async function runCheck(check: CheckConfig, config: RunConfig, options: RunCheckOptions = {}): Promise<CheckReport> {
+  const log = options.logger ?? silentLogger;
+  const now = options.now ?? (() => new Date());
+  const started = now();
+
+  const design =
+    options.design ??
+    (await loadDesign(check, {
+      token: options.token,
+      withImage: config.visual.enabled,
+      cacheDir: options.cacheDir,
+      cacheMinutes: config.cacheMinutes,
+      logger: log,
+    }));
+
+  const viewport = check.viewport ?? { width: Math.round(design.frame.width), height: DEFAULT_VIEWPORT_HEIGHT };
+  log.info(`Capturing ${check.url} at ${viewport.width}×${viewport.height}`);
+  const page = await (options.capture ?? capturePage)(check.url, {
+    viewport,
+    root: check.root,
+    hide: check.hide,
+    ignore: check.ignore,
+    selectors: check.selectors,
+    waitFor: check.waitFor,
+    delay: check.delay,
+    browser: options.browser,
+    logger: log,
+  });
+
+  const result = compareDesign({ design: design.nodes, elements: page.elements, config });
+  const issues: Issue[] = [...result.issues];
+  const notes: string[] = [];
+  let images: CheckImages = { page: page.screenshot };
+  let visual: CheckReport["visual"];
+
+  if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
+  if (Math.abs(page.rootBox.width - design.frame.width) > 1) {
+    notes.push(
+      `The ${check.root ? "root element" : "page"} is ${Math.round(page.rootBox.width)}px wide but the frame is ${Math.round(design.frame.width)}px; positions may drift.`,
+    );
+  }
+
+  if (config.visual.enabled && !config.disabledRules.includes("visual")) {
+    if (design.image) {
+      const designPng = Buffer.from(design.image, "base64");
+      const diff = visualDiff(designPng, page.screenshot, { threshold: config.visual.threshold });
+      visual = { diffPercent: diff.diffPercent, diffPixels: diff.diffPixels, width: diff.width, height: diff.height };
+      images = { page: diff.page, design: designPng, diff: diff.diff, overlay: diff.overlay };
+      const issue = visualIssue(diff, config.visual.maxDiffPercent);
+      if (issue) issues.unshift(issue);
+    } else {
+      notes.push("No Figma render in the design, so the pixel diff was skipped. Make the snapshot with images to get it.");
+    }
+  }
+
+  const layers = result.matches.length + result.unmatched.length;
+  const src = design.source;
+  return {
+    name: check.name,
+    url: check.url,
+    finalUrl: page.finalUrl,
+    title: page.title,
+    design: {
+      source: src,
+      frame: design.frame,
+      link: src ? figmaNodeLink(src.fileKey, src.nodeId) : undefined,
+    },
+    viewport,
+    startedAt: started.toISOString(),
+    durationMs: Math.max(0, now().getTime() - started.getTime()),
+    summary: summarize(issues, layers, result.matches.length),
+    issues,
+    matches: result.matches.map((m) => ({
+      designId: m.design.id,
+      designName: m.design.name,
+      selector: m.element.selector,
+      method: m.method,
+      score: Math.round(m.score * 100) / 100,
+    })),
+    unmatched: result.unmatched.map((n) => ({ id: n.id, name: n.name, type: n.type, box: n.box })),
+    visual,
+    notes,
+    images,
+  };
+}

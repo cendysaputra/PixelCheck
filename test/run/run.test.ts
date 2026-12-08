@@ -1,0 +1,81 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Browser } from "playwright";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import type { CaptureResult } from "../../src/capture/page.js";
+import { solidPng, writePng } from "../../src/compare/image.js";
+import { mergeConfig } from "../../src/config/merge.js";
+import { normalizeFrame } from "../../src/figma/normalize.js";
+import { saveSnapshot } from "../../src/figma/snapshot.js";
+import { runAll, selectChecks } from "../../src/run/run.js";
+import { landingFrame } from "../helpers/fixtures.js";
+import { landingPage } from "../helpers/landing-page.js";
+
+const dir = mkdtempSync(join(tmpdir(), "pixelcheck-run-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const designPath = join(dir, "landing.json");
+saveSnapshot(designPath, {
+  version: 1,
+  source: null,
+  frame: { name: "Landing", width: 1280, height: 720 },
+  nodes: normalizeFrame(landingFrame()),
+});
+
+const capture = vi.fn(
+  async (url: string, _options?: unknown): Promise<CaptureResult> => ({
+    url,
+    finalUrl: url,
+    title: "Landing",
+    viewport: { width: 1280, height: 900 },
+    screenshot: writePng(solidPng(1280, 900, [255, 255, 255])),
+    elements: landingPage(),
+    rootBox: { x: 0, y: 0, width: 1280, height: 900 },
+    documentWidth: 1280,
+    documentHeight: 900,
+    truncated: false,
+  }),
+);
+
+const config = mergeConfig({
+  visual: { enabled: false },
+  checks: [
+    { name: "home", url: "http://localhost/", design: designPath },
+    { name: "about", url: "http://localhost/about", design: designPath },
+  ],
+});
+
+describe("selectChecks", () => {
+  it("filters by name and rejects unknown names", () => {
+    expect(selectChecks(config, ["about"]).map((c) => c.name)).toEqual(["about"]);
+    expect(selectChecks(config).length).toBe(2);
+    expect(() => selectChecks(config, ["contact"])).toThrow(/No check named "contact"/);
+  });
+});
+
+describe("runAll", () => {
+  it("runs each check and totals them", async () => {
+    const seen: string[] = [];
+    const run = await runAll(config, { capture, onCheck: (r, i, n) => seen.push(`${i + 1}/${n} ${r.name}`) });
+    expect(run.checks.map((c) => c.name)).toEqual(["home", "about"]);
+    expect(run.totals.checks).toBe(2);
+    expect(run.totals.failed).toBe(2);
+    expect(run.tool.name).toBe("pixelcheck");
+    expect(seen).toEqual(["1/2 home", "2/2 about"]);
+  });
+
+  it("closes a browser it launched, even after a failure", async () => {
+    const close = vi.fn(async () => {});
+    const launch = vi.fn(async () => ({ close }) as unknown as Browser);
+    const failing = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await expect(runAll(config, { capture: failing, launch })).rejects.toThrow("boom");
+    expect(launch).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("refuses an empty run", async () => {
+    await expect(runAll(mergeConfig(), { capture })).rejects.toThrow(/no checks/);
+  });
+});

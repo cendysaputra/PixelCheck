@@ -1,0 +1,61 @@
+import { type ParseArgsConfig, parseArgs } from "node:util";
+import { ConfigError } from "../errors.js";
+
+export const COMPARE_OPTIONS = {
+  config: { type: "string", short: "c" },
+  url: { type: "string", short: "u" },
+  figma: { type: "string", short: "f" },
+  design: { type: "string", short: "d" },
+  name: { type: "string", short: "n" },
+  root: { type: "string" },
+  viewport: { type: "string" },
+  only: { type: "string", multiple: true },
+  out: { type: "string", short: "o" },
+  format: { type: "string", multiple: true },
+  "fail-on": { type: "string" },
+  "no-visual": { type: "boolean" },
+  "no-cache": { type: "boolean" },
+  token: { type: "string" },
+  quiet: { type: "boolean", short: "q" },
+  verbose: { type: "boolean", short: "v" },
+  help: { type: "boolean", short: "h" },
+} as const;
+
+export const SNAPSHOT_OPTIONS = {
+  figma: { type: "string", short: "f" },
+  out: { type: "string", short: "o" },
+  "no-image": { type: "boolean" },
+  "ignore-layer": { type: "string", multiple: true },
+  token: { type: "string" },
+  quiet: { type: "boolean", short: "q" },
+  help: { type: "boolean", short: "h" },
+} as const;
+
+export const INIT_OPTIONS = {
+  force: { type: "boolean" },
+  help: { type: "boolean", short: "h" },
+} as const;
+
+type Options = NonNullable<ParseArgsConfig["options"]>;
+type Parsed<O extends Options> = ReturnType<typeof parseArgs<{ args: string[]; options: O; allowPositionals: true; strict: true }>>;
+
+/** Parse flags with node:util, turning its errors into a ConfigError the CLI can print. */
+export function parseFlags<const O extends Options>(args: string[], options: O): Parsed<O> {
+  try {
+    return parseArgs({ args, options, allowPositionals: true, strict: true });
+  } catch (err) {
+    throw new ConfigError((err as Error).message.replace(/^TypeError \[[A-Z_]+\]: /, ""), "Run pixelcheck --help for the options.");
+  }
+}
+
+/** Parse "1280x900" (or "1280") into a viewport. */
+export function parseViewport(value: string): { width: number; height: number } {
+  const m = /^(\d{2,5})(?:[x×](\d{2,5}))?$/i.exec(value.trim());
+  if (!m) throw new ConfigError(`Viewport "${value}" is not WIDTHxHEIGHT, e.g. 1440x900.`);
+  return { width: Number(m[1]), height: m[2] ? Number(m[2]) : 900 };
+}
+
+/** Accept repeated flags and comma lists alike: --format html,json --format md. */
+export function splitList(values: string[] | undefined): string[] {
+  return (values ?? []).flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+}

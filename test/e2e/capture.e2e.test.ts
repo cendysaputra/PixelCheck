@@ -30,7 +30,9 @@ describe.skipIf(!hasChromium())("capturePage (Chromium)", () => {
 
     const nav = result.elements.find((e) => e.tag === "nav");
     expect(nav?.gap).toBe(32);
-    expect(nav?.borderWidth).toBeUndefined();
+    // Only border-bottom is set; it still counts as the nav's stroke.
+    expect(nav?.borderWidth).toBe(1);
+    expect(nav?.borderColor).toEqual({ r: 229, g: 231, b: 235, a: 1 });
 
     expect(result.elements.find((e) => e.text === "We use cookies.")).toBeUndefined();
   });

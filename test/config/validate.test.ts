@@ -42,6 +42,13 @@ describe("findConfigProblems", () => {
     );
     expect(p).toHaveLength(2);
   });
+
+  it("accepts a root selector and flags an empty one", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, root: "#pricing" }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, root: " " }] }))).toEqual([
+      'Check "home": root must be a CSS selector, not empty.',
+    ]);
+  });
 });
 
 describe("assertValidConfig", () => {

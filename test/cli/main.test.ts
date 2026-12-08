@@ -1,0 +1,86 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import type { CaptureResult } from "../../src/capture/page.js";
+import { solidPng, writePng } from "../../src/compare/image.js";
+import { main } from "../../src/cli/main.js";
+import { normalizeFrame } from "../../src/figma/normalize.js";
+import { type DesignSnapshot, saveSnapshot } from "../../src/figma/snapshot.js";
+import { memoryIO } from "../helpers/cli.js";
+import { landingFrame } from "../helpers/fixtures.js";
+import { landingPage } from "../helpers/landing-page.js";
+
+const dir = mkdtempSync(join(tmpdir(), "pixelcheck-main-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+const snapshot: DesignSnapshot = {
+  version: 1,
+  source: { fileKey: "AbC123", nodeId: "1:2", fetchedAt: "2026-12-08T00:00:00.000Z" },
+  frame: { name: "Landing", width: 1280, height: 720 },
+  nodes: normalizeFrame(landingFrame(), { ignoreLayers: ["Decoration/*"] }),
+};
+saveSnapshot(join(dir, "landing.json"), snapshot);
+
+const capture = vi.fn(
+  async (url: string, _options?: unknown): Promise<CaptureResult> => ({
+    url,
+    finalUrl: url,
+    title: "Landing",
+    viewport: { width: 1280, height: 900 },
+    screenshot: writePng(solidPng(1280, 900, [255, 255, 255])),
+    elements: landingPage(),
+    rootBox: { x: 0, y: 0, width: 1280, height: 900 },
+    documentWidth: 1280,
+    documentHeight: 900,
+    truncated: false,
+  }),
+);
+
+describe("main", () => {
+  it("prints help and the version", async () => {
+    const io = memoryIO(dir);
+    expect(await main([], io)).toBe(0);
+    expect(io.out()).toContain("pixelcheck compare");
+    const v = memoryIO(dir);
+    expect(await main(["--version"], v)).toBe(0);
+    expect(v.out()).toMatch(/^\d+\.\d+\.\d+/);
+  });
+
+  it("compares a page, writes the report and fails on errors", async () => {
+    const io = memoryIO(dir);
+    const code = await main(["compare", "--url", "http://localhost:3000", "--design", "landing.json", "--format", "html,md", "-q"], io, { capture });
+    expect(code).toBe(1);
+    expect(io.out()).toMatch(/1 checks, 1 failed, \d+ errors/);
+    expect(existsSync(join(dir, "pixelcheck-report", "report.html"))).toBe(true);
+    expect(readFileSync(join(dir, "pixelcheck-report", "report.md"), "utf8")).toContain("Hero Copy");
+  });
+
+  it("passes with failOn never and treats bare flags as compare", async () => {
+    const io = memoryIO(dir);
+    const code = await main(["--url", "http://localhost:3000", "--design", "landing.json", "--fail-on", "never", "-o", "out2"], io, { capture });
+    expect(code).toBe(0);
+    expect(io.out()).toContain("✔ localhost-3000");
+    expect(io.out()).toContain(`Report: ${join("out2", "report.html")}`);
+  });
+
+  it("returns 2 with a hint for bad input", async () => {
+    const io = memoryIO(dir);
+    expect(await main(["deploy"], io)).toBe(2);
+    expect(io.err()).toContain('Unknown command "deploy"');
+    const io2 = memoryIO(dir);
+    expect(await main(["compare", "--url", "http://x", "--figma", "https://www.figma.com/design/K/x?node-id=1-2", "--no-visual"], io2, { capture })).toBe(2);
+    expect(io2.err()).toContain("no token");
+    expect(io2.err()).toContain("FIGMA_TOKEN");
+  });
+
+  it("returns 3 when the page cannot be captured", async () => {
+    const { CaptureError } = await import("../../src/errors.js");
+    const io = memoryIO(dir);
+    const failing = vi.fn(async () => {
+      throw new CaptureError("net::ERR_CONNECTION_REFUSED at http://localhost:9", "Is the dev server running?");
+    });
+    expect(await main(["--url", "http://localhost:9", "--design", "landing.json"], io, { capture: failing })).toBe(3);
+    expect(io.err()).toContain("Is the dev server running?");
+  });
+});
