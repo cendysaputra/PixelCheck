@@ -5,6 +5,7 @@ import type { PageElement, Rect } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import { launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
+import { applySelectorHints } from "./hints.js";
 import { parseElements } from "./parse.js";
 import { buildPrepareCss, scrollThroughPage } from "./prepare.js";
 
@@ -14,6 +15,8 @@ export interface CaptureOptions {
   root?: string | null;
   hide?: string[];
   ignore?: string[];
+  /** Figma layer name to CSS selector, applied as data-figma hints. */
+  selectors?: Record<string, string>;
   waitFor?: string;
   delay?: number;
   timeoutMs?: number;
@@ -73,6 +76,10 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       });
     }
     if (options.delay) await page.waitForTimeout(options.delay);
+    if (options.selectors && Object.keys(options.selectors).length > 0) {
+      const missing = await page.evaluate(applySelectorHints, options.selectors);
+      for (const sel of missing) log.warn(`Selector ${sel} from the config matched nothing on ${url}`);
+    }
 
     const extracted = await page.evaluate(extractElements, {
       root: options.root ?? null,
