@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PixelCheck demo landing</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f9fafb; font-family: Inter, Arial, sans-serif; color: #111827; }
+      .page { position: relative; width: 1280px; height: 720px; }
+      nav {
+        position: absolute; left: 0; top: 0; width: 1280px; height: 72px;
+        display: flex; align-items: center; justify-content: space-between; gap: 32px;
+        padding: 20px 32px; background: #ffffff; border-bottom: 1px solid #e5e7eb;
+      }
+      .logo { font-size: 24px; line-height: 32px; font-weight: 700; }
+      nav a { font-size: 15px; line-height: 20px; font-weight: 500; color: #374151; text-decoration: none; }
+      h1 {
+        position: absolute; left: 64px; top: 152px; width: 760px; margin: 0;
+        font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: 0; /* design: -1px */
+      }
+      .copy {
+        position: absolute; left: 64px; top: 240px; width: 600px; margin: 0;
+        font-size: 18px; line-height: 28px; color: #6b7280; /* design: #4b5563 */
+      }
+      .cta {
+        position: absolute; left: 64px; top: 328px; width: 180px; height: 52px;
+        display: flex; align-items: center; justify-content: center; padding: 14px 24px;
+        background: #2563eb; color: #ffffff; border-radius: 6px; /* design: 8px */
+        font-size: 16px; line-height: 24px; font-weight: 600; text-transform: uppercase; text-decoration: none;
+      }
+      .hero-image {
+        position: absolute; left: 900px; top: 152px; width: 316px; height: 316px;
+        border-radius: 16px; background: linear-gradient(135deg, #93c5fd, #2563eb);
+      }
+      .card {
+        position: absolute; left: 64px; top: 480px; width: 360px; height: 160px;
+        background: #ffffff; opacity: 0.5;
+      }
+      .card h2 { margin: 24px 0 0 24px; font-size: 20px; font-weight: 600; }
+      #cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px; background: #000; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <nav>
+        <span class="logo">PixelCheck</span>
+        <a href="#features">Features</a>
+      </nav>
+      <h1 data-figma="Hero Title">Ship pages that match the design</h1>
+      <p class="copy">Compare the live page with Figma and catch spacing, color and font drift before the client does.</p>
+      <a class="cta" href="#start">Get started</a>
+      <div class="hero-image" role="img" aria-label="Product screenshot"></div>
+      <div class="card"><h2>Fast feedback</h2></div>
+    </div>
+    <div id="cookie-banner">We use cookies.</div>
+  </body>
+</html>

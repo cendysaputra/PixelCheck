@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { normalizeFrame } from "../../src/figma/normalize.js";
+import { isBoxLayer, matchDesignToPage } from "../../src/match/matcher.js";
+import { landingFrame } from "../helpers/fixtures.js";
+import { designNode, element } from "../helpers/page.js";
+
+const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+
+describe("isBoxLayer", () => {
+  it("only keeps layers with something visible of their own", () => {
+    expect(isBoxLayer(designNode({ background: { r: 1, g: 1, b: 1, a: 1 } }))).toBe(true);
+    expect(isBoxLayer(designNode({ type: "image" }))).toBe(true);
+    expect(isBoxLayer(designNode())).toBe(false);
+    expect(isBoxLayer(designNode({ type: "text", background: { r: 1, g: 1, b: 1, a: 1 } }))).toBe(false);
+    expect(isBoxLayer(designNode({ type: "group", background: { r: 1, g: 1, b: 1, a: 1 } }))).toBe(false);
+  });
+});
+
+describe("matchDesignToPage", () => {
+  const design = normalizeFrame(landingFrame(), { ignoreLayers: ["Decoration/*"] });
+  const page = [
+    element({ id: "nav", tag: "nav", box: box(0, 0, 1280, 72), background: { r: 255, g: 255, b: 255, a: 1 } }),
+    element({ id: "logo", text: "PixelCheck", box: box(32, 20, 130, 32) }),
+    element({ id: "link", tag: "a", text: "Features", box: box(1176, 26, 70, 20) }),
+    element({ id: "h1", tag: "h1", text: "Ship pages that match the design", box: box(64, 152, 760, 64), figmaHint: "hero title" }),
+    element({ id: "copy", tag: "p", text: "Compare the live page with Figma and catch spacing, colour and font drift before the client does.", box: box(64, 240, 600, 56) }),
+    element({ id: "cta", tag: "a", text: "Get started", box: box(64, 328, 180, 52), background: { r: 37, g: 99, b: 235, a: 1 } }),
+    element({ id: "img", box: box(900, 152, 316, 316) }),
+  ];
+  const result = matchDesignToPage(design, page);
+  const pairOf = (name: string) => result.matches.find((m) => m.design.name === name);
+
+  it("uses data-figma hints first", () => {
+    expect(pairOf("Hero Title")).toMatchObject({ method: "hint" });
+    expect(pairOf("Hero Title")?.element.id).toBe("h1");
+  });
+
+  it("matches text with small differences", () => {
+    expect(pairOf("Hero Copy")?.element.id).toBe("copy");
+    expect(pairOf("Logo")?.element.id).toBe("logo");
+  });
+
+  it("lets one element serve as both a box layer and a text layer", () => {
+    expect(pairOf("CTA")?.element.id).toBe("cta");
+    expect(pairOf("CTA Label")?.element.id).toBe("cta");
+  });
+
+  it("matches boxes by overlap", () => {
+    expect(pairOf("Nav")?.element.id).toBe("nav");
+    expect(pairOf("Hero Image")?.element.id).toBe("img");
+  });
+
+  it("reports layers it could not find", () => {
+    expect(result.unmatched.map((n) => n.name).sort()).toEqual(["Card", "Card Title"]);
+  });
+
+  it("never matches the root frame and sorts matches top to bottom", () => {
+    expect(pairOf("Landing")).toBeUndefined();
+    const ys = result.matches.map((m) => m.design.box.y);
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+  });
+
+  it("keeps assignments one-to-one for text", () => {
+    const d = [
+      designNode({ type: "text", text: "Buy", box: box(0, 0, 40, 20) }),
+      designNode({ type: "text", text: "Buy", box: box(0, 100, 40, 20) }),
+    ];
+    const els = [element({ text: "Buy", box: box(0, 102, 40, 20) }), element({ text: "Buy", box: box(0, 1, 40, 20) })];
+    const r = matchDesignToPage(d, els);
+    expect(r.matches).toHaveLength(2);
+    expect(r.matches[0]?.element.box.y).toBe(1);
+    expect(r.matches[1]?.element.box.y).toBe(102);
+  });
+});

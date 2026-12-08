@@ -1,0 +1,23 @@
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
+
+/**
+ * True when a Chromium build for Playwright is installed, so browser tests can run.
+ * With PIXELCHECK_REQUIRE_BROWSER=1 (set in CI) a missing browser is an error, not a skip.
+ */
+export function hasChromium(): boolean {
+  let found = false;
+  if (process.env.PIXELCHECK_CHROMIUM) {
+    found = existsSync(process.env.PIXELCHECK_CHROMIUM);
+  } else {
+    try {
+      found = existsSync(chromium.executablePath());
+    } catch {
+      found = false;
+    }
+  }
+  if (!found && process.env.PIXELCHECK_REQUIRE_BROWSER === "1") {
+    throw new Error("PIXELCHECK_REQUIRE_BROWSER is set but Chromium is not installed.");
+  }
+  return found;
+}

@@ -1,0 +1,87 @@
+import type { PageElement, RGBA, TextStyle } from "../types.js";
+import { isTransparent, parseColor } from "../util/color.js";
+import { parseFontWeight, parsePx, primaryFontFamily, resolveLetterSpacing, resolveLineHeight } from "../util/units.js";
+import type { RawElement, RawStyles } from "./raw.js";
+
+const TEXT_ALIGN: Record<string, TextStyle["textAlign"]> = {
+  left: "left",
+  start: "left",
+  center: "center",
+  right: "right",
+  end: "right",
+  justify: "justify",
+};
+
+const TRANSFORMS = new Set(["none", "uppercase", "lowercase", "capitalize"]);
+
+export function parseTextStyle(s: RawStyles): TextStyle {
+  const fontSize = parsePx(s.fontSize) ?? 16;
+  return {
+    fontFamily: primaryFontFamily(s.fontFamily),
+    fontSize,
+    fontWeight: parseFontWeight(s.fontWeight),
+    lineHeight: resolveLineHeight(s.lineHeight, fontSize),
+    letterSpacing: resolveLetterSpacing(s.letterSpacing, fontSize),
+    textAlign: TEXT_ALIGN[s.textAlign] ?? "left",
+    textTransform: (TRANSFORMS.has(s.textTransform) ? s.textTransform : "none") as TextStyle["textTransform"],
+    italic: s.fontStyle === "italic" || s.fontStyle.startsWith("oblique"),
+  };
+}
+
+function opaqueColor(value: string): RGBA | undefined {
+  const c = parseColor(value);
+  return c && !isTransparent(c) ? c : undefined;
+}
+
+/** Turn one raw in-page element into a PageElement. */
+export function parseElement(raw: RawElement): PageElement {
+  const s = raw.styles;
+  const el: PageElement = {
+    id: raw.id,
+    selector: raw.selector,
+    tag: raw.tag,
+    box: raw.box,
+    parentId: raw.parentId,
+    depth: raw.depth,
+    display: s.display,
+  };
+  if (raw.text) {
+    el.text = raw.text;
+    el.textStyle = parseTextStyle(s);
+    const color = parseColor(s.color);
+    if (color) el.color = color;
+    if (raw.textBox) el.textBox = raw.textBox;
+  }
+  const bg = opaqueColor(s.backgroundColor);
+  if (bg) el.background = bg;
+  const radius = parsePx(s.borderTopLeftRadius);
+  if (radius) el.borderRadius = radius;
+  const borderWidth = parsePx(s.borderTopWidth) ?? 0;
+  if (borderWidth > 0 && s.borderTopStyle !== "none") {
+    const bc = opaqueColor(s.borderTopColor);
+    if (bc) {
+      el.borderColor = bc;
+      el.borderWidth = borderWidth;
+    }
+  }
+  el.padding = {
+    top: parsePx(s.paddingTop) ?? 0,
+    right: parsePx(s.paddingRight) ?? 0,
+    bottom: parsePx(s.paddingBottom) ?? 0,
+    left: parsePx(s.paddingLeft) ?? 0,
+  };
+  if (s.display.includes("flex") || s.display.includes("grid")) {
+    const vertical = s.flexDirection.startsWith("column");
+    const gap = parsePx(vertical ? s.rowGap : s.columnGap);
+    if (gap !== null) el.gap = gap;
+    el.flexDirection = s.flexDirection;
+  }
+  const opacity = parseFloat(s.opacity);
+  if (Number.isFinite(opacity) && opacity < 1) el.opacity = opacity;
+  if (raw.figmaHint) el.figmaHint = raw.figmaHint;
+  return el;
+}
+
+export function parseElements(raw: RawElement[]): PageElement[] {
+  return raw.map(parseElement);
+}
