@@ -10,8 +10,17 @@
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./pixelcheck.schema.json": "./pixelcheck.schema.json"
+  },
   "files": [
     "dist",
+    "pixelcheck.schema.json",
     "README.md",
     "LICENSE"
   ],
@@ -22,7 +31,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "demo": "npm run build && node scripts/demo.mjs"
   },
   "keywords": [
     "figma",

@@ -1,0 +1,350 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/cendysaputra/PixelCheck/pixelcheck.schema.json",
+  "title": "PixelCheck config",
+  "description": "Settings for pixelcheck.config.json. Strings may use ${VAR} to read environment variables.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "outDir": {
+      "type": "string",
+      "description": "Report folder, relative to this file.",
+      "default": "pixelcheck-report"
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "html",
+          "json",
+          "markdown",
+          "junit"
+        ]
+      },
+      "uniqueItems": true,
+      "default": [
+        "html",
+        "json"
+      ]
+    },
+    "failOn": {
+      "enum": [
+        "error",
+        "warning",
+        "info",
+        "never"
+      ],
+      "default": "error",
+      "description": "Exit with code 1 when an issue at or above this severity is found."
+    },
+    "tolerances": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Differences up to warn pass, above warn are warnings, above error are errors.",
+      "properties": {
+        "color": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Colour difference in CIEDE2000 ΔE (about 2 is barely visible)."
+        },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Offset of a layer's box, in px."
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Width and height difference, in px (height only for text)."
+        },
+        "fontSize": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Font size difference, in px."
+        },
+        "lineHeight": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Line height difference, in px."
+        },
+        "letterSpacing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Letter spacing difference, in px."
+        },
+        "spacing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Gap between neighbouring layers and auto-layout item spacing, in px."
+        },
+        "padding": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Padding difference on any side, in px."
+        },
+        "radius": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "warn": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "Corner radius difference, in px."
+        }
+      }
+    },
+    "disabledRules": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "color",
+          "background",
+          "font-family",
+          "font-size",
+          "font-weight",
+          "line-height",
+          "letter-spacing",
+          "text-content",
+          "text-transform",
+          "position",
+          "size",
+          "spacing",
+          "padding",
+          "radius",
+          "border",
+          "missing",
+          "visual"
+        ]
+      },
+      "uniqueItems": true,
+      "description": "Issue kinds to skip entirely."
+    },
+    "visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.1,
+          "description": "pixelmatch threshold; lower is stricter."
+        },
+        "maxDiffPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 5,
+          "description": "Share of differing pixels above which a visual issue is raised."
+        }
+      }
+    },
+    "cacheMinutes": {
+      "type": "number",
+      "minimum": 0,
+      "default": 60,
+      "description": "Keep Figma responses on disk this long; 0 turns the cache off."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/check"
+      }
+    }
+  },
+  "definitions": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Used in reports, file names and --only."
+        },
+        "url": {
+          "type": "string",
+          "description": "Page to check (http, https or file)."
+        },
+        "figma": {
+          "type": "string",
+          "description": "Figma frame link from Copy link to selection; must include node-id."
+        },
+        "design": {
+          "type": "string",
+          "description": "Snapshot made with pixelcheck snapshot, used instead of figma."
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CSS selector of the element that matches the frame, when the frame is one section of the page."
+        },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "description": "Defaults to the frame width and 900px height."
+        },
+        "hide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors hidden before capture, such as cookie banners."
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors whose elements are never compared."
+        },
+        "ignoreLayers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Figma layer names to skip; * matches anything."
+        },
+        "selectors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Figma layer name to CSS selector, for pairs PixelCheck cannot guess."
+        },
+        "waitFor": {
+          "type": "string",
+          "description": "Wait for this selector before capturing."
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Extra wait in ms after load."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "figma"
+          ]
+        },
+        {
+          "required": [
+            "design"
+          ]
+        }
+      ]
+    }
+  }
+}

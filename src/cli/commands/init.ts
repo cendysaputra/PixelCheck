@@ -8,6 +8,7 @@ import { type CliIO, EXIT } from "../io.js";
 
 /** Starter config: one check plus the options people change most. */
 export const STARTER_CONFIG = {
+  $schema: "./node_modules/pixelcheck/pixelcheck.schema.json",
   outDir: "pixelcheck-report",
   formats: ["html", "json"],
   failOn: "error",
