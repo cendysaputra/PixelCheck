@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { toMarkdown } from "../../src/report/markdown.js";
+import { buildRunReport } from "../../src/report/totals.js";
+import { sampleCheck } from "../helpers/report.js";
+
+describe("toMarkdown", () => {
+  const run = buildRunReport(
+    [sampleCheck(), sampleCheck({ name: "about", issues: [], notes: ["Capture stopped at 3000 elements."] })],
+    "error",
+    "0.1.0",
+  );
+
+  it("writes a heading with totals and a table per check", () => {
+    const md = toMarkdown(run);
+    expect(md).toContain("**2 checks · 1 failed · 1 error · 1 warning**");
+    expect(md).toContain("## ❌ landing (score 80)");
+    expect(md).toContain("## ✅ about");
+    expect(md).toContain("| 🔴 error | Hero Copy |");
+    expect(md).toContain("CTA &lt;primary>");
+    expect(md).toContain("> Capture stopped at 3000 elements.");
+    expect(md).toContain("No differences found.");
+    expect(md).toContain("[Landing](https://www.figma.com/design/AbC123/?node-id=1-2)");
+  });
+
+  it("cuts long tables and can hide info rows", () => {
+    const md = toMarkdown(run, { maxIssues: 1, hideInfo: true });
+    expect(md).toContain("…and 1 more.");
+    expect(md).not.toContain("⚪ info");
+  });
+});
