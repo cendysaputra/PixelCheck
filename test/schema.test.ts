@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { STARTER_CONFIG } from "../src/cli/commands/init.js";
 import { DEFAULT_TOLERANCES, defaultConfig } from "../src/config/defaults.js";
@@ -35,5 +36,19 @@ describe("pixelcheck.schema.json", () => {
     const path = join(mkdtempSync(join(tmpdir(), "pixelcheck-schema-")), "pixelcheck.config.json");
     writeFileSync(path, JSON.stringify({ $schema: "./pixelcheck.schema.json", checks: [{ name: "home", url: "https://example.test", design: "home.json" }] }));
     expect(findConfigProblems(mergeConfig(loadConfigFile(path, {})))).toEqual([]);
+  });
+});
+
+describe("examples/pixelcheck.config.json", () => {
+  it("loads, validates and uses only options the schema knows", () => {
+    const path = new URL("../examples/pixelcheck.config.json", import.meta.url);
+    const raw = JSON.parse(readFileSync(path, "utf8"));
+    for (const key of Object.keys(raw)) expect(schema.properties, key).toHaveProperty(key);
+    for (const check of raw.checks) {
+      for (const key of Object.keys(check)) expect(schema.definitions.check.properties, key).toHaveProperty(key);
+    }
+    const config = mergeConfig(loadConfigFile(fileURLToPath(path), { SITE_URL: "https://staging.test" }));
+    expect(findConfigProblems(config)).toEqual([]);
+    expect(config.checks[0]?.url).toBe("https://staging.test/");
   });
 });

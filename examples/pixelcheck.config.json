@@ -1,0 +1,37 @@
+{
+  "$schema": "../pixelcheck.schema.json",
+  "outDir": "pixelcheck-report",
+  "formats": ["html", "json", "markdown"],
+  "failOn": "error",
+  "tolerances": {
+    "position": { "warn": 3, "error": 10 },
+    "color": { "warn": 2, "error": 5 }
+  },
+  "disabledRules": ["text-transform"],
+  "visual": { "enabled": true, "maxDiffPercent": 8 },
+  "checks": [
+    {
+      "name": "home-desktop",
+      "url": "${SITE_URL}/",
+      "figma": "https://www.figma.com/design/FILE_KEY/Website?node-id=1-2",
+      "viewport": { "width": 1440, "height": 900 },
+      "hide": ["#cookie-banner", ".chat-widget"],
+      "ignoreLayers": ["Annotations*", "Grid"]
+    },
+    {
+      "name": "home-mobile",
+      "url": "${SITE_URL}/",
+      "figma": "https://www.figma.com/design/FILE_KEY/Website?node-id=1-300",
+      "viewport": { "width": 390, "height": 844 },
+      "hide": ["#cookie-banner"]
+    },
+    {
+      "name": "pricing",
+      "url": "${SITE_URL}/pricing",
+      "design": "../designs/pricing.json",
+      "root": "#pricing",
+      "selectors": { "Plan / Pro": ".plan--pro" },
+      "waitFor": ".plan--pro"
+    }
+  ]
+}
