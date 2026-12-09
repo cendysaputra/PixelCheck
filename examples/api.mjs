@@ -1,5 +1,4 @@
-// Use PixelCheck from a script instead of the CLI.
-// Run with: FIGMA_TOKEN=figd_... HOME_FRAME="<frame link>" node examples/api.mjs
+// Programmatic API example
 import { compare, toConsole, writeReports } from "pixelcheck";
 
 const run = await compare(
@@ -16,7 +15,7 @@ const run = await compare(
   },
   {
     token: process.env.FIGMA_TOKEN,
-    // Called after each page, handy for progress output in long runs.
+    // Progress callback
     onCheck: (check, i, total) => console.error(`${i + 1}/${total} ${check.name}: score ${check.summary.score}`),
   },
 );
@@ -24,6 +23,6 @@ const run = await compare(
 writeReports(run, "pixelcheck-report", ["html", "json"]);
 process.stdout.write(toConsole(run, { color: process.stdout.isTTY }));
 
-// Your own rule on top: fail only on colour errors.
+// Custom failure rule
 const colourErrors = run.checks.flatMap((c) => c.issues).filter((i) => i.kind === "color" && i.severity === "error");
 process.exitCode = colourErrors.length > 0 ? 1 : 0;

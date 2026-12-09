@@ -39,7 +39,7 @@ export const INIT_OPTIONS = {
 type Options = NonNullable<ParseArgsConfig["options"]>;
 type Parsed<O extends Options> = ReturnType<typeof parseArgs<{ args: string[]; options: O; allowPositionals: true; strict: true }>>;
 
-/** Parse flags with node:util, turning its errors into a ConfigError the CLI can print. */
+/** Parse CLI flags */
 export function parseFlags<const O extends Options>(args: string[], options: O): Parsed<O> {
   try {
     return parseArgs({ args, options, allowPositionals: true, strict: true });
@@ -48,14 +48,14 @@ export function parseFlags<const O extends Options>(args: string[], options: O):
   }
 }
 
-/** Parse "1280x900" (or "1280") into a viewport. */
+/** Parse viewport size */
 export function parseViewport(value: string): { width: number; height: number } {
   const m = /^(\d{2,5})(?:[x×](\d{2,5}))?$/i.exec(value.trim());
   if (!m) throw new ConfigError(`Viewport "${value}" is not WIDTHxHEIGHT, e.g. 1440x900.`);
   return { width: Number(m[1]), height: m[2] ? Number(m[2]) : 900 };
 }
 
-/** Accept repeated flags and comma lists alike: --format html,json --format md. */
+/** Split list flags */
 export function splitList(values: string[] | undefined): string[] {
   return (values ?? []).flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
 }

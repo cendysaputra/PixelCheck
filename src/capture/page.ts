@@ -1,4 +1,4 @@
-import type { Browser } from "playwright";
+import type { Browser, BrowserContext } from "playwright";
 import type { Viewport } from "../config/types.js";
 import { CaptureError } from "../errors.js";
 import type { PageElement, Rect } from "../types.js";
@@ -11,11 +11,11 @@ import { buildPrepareCss, scrollThroughPage } from "./prepare.js";
 
 export interface CaptureOptions {
   viewport: Viewport;
-  /** Selector of the element that corresponds to the Figma frame. */
+  /** Frame root selector */
   root?: string | null;
   hide?: string[];
   ignore?: string[];
-  /** Figma layer name to CSS selector, applied as data-figma hints. */
+  /** Layer selector hints */
   selectors?: Record<string, string>;
   waitFor?: string;
   delay?: number;
@@ -23,7 +23,7 @@ export interface CaptureOptions {
   maxElements?: number;
   headers?: Record<string, string>;
   httpCredentials?: { username: string; password: string };
-  /** Reuse an open browser instead of launching one. */
+  /** Reuse open browser */
   browser?: Browser;
   logger?: Logger;
 }
@@ -33,7 +33,7 @@ export interface CaptureResult {
   finalUrl: string;
   title: string;
   viewport: Viewport;
-  /** PNG of the root area (the whole page by default). */
+  /** Root area screenshot */
   screenshot: Buffer;
   elements: PageElement[];
   rootBox: Rect;
@@ -42,19 +42,22 @@ export interface CaptureResult {
   truncated: boolean;
 }
 
-/** Open a page in Chromium and collect a screenshot plus every visible element. */
+/** Capture page */
 export async function capturePage(url: string, options: CaptureOptions): Promise<CaptureResult> {
   const log = options.logger ?? silentLogger;
   const timeout = options.timeoutMs ?? 30_000;
   const browser = options.browser ?? (await launchBrowser());
-  const context = await browser.newContext({
-    viewport: options.viewport,
-    deviceScaleFactor: 1,
-    extraHTTPHeaders: options.headers,
-    httpCredentials: options.httpCredentials,
-    reducedMotion: "reduce",
-  });
+  let context: BrowserContext | undefined;
   try {
+    context = await browser.newContext({
+      viewport: options.viewport,
+      deviceScaleFactor: 1,
+      extraHTTPHeaders: options.headers,
+      httpCredentials: options.httpCredentials,
+      reducedMotion: "reduce",
+      // Bypass strict CSP
+      bypassCSP: true,
+    });
     const page = await context.newPage();
     log.info(`Opening ${url} at ${options.viewport.width}x${options.viewport.height}`);
     let response;
@@ -86,7 +89,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       ignore: options.ignore ?? [],
       maxElements: options.maxElements ?? 5000,
     });
-    if (!extracted.rootFound || (options.root && extracted.rootBox.width === 0)) {
+    if (!extracted.rootFound || (options.root && (extracted.rootBox.width === 0 || extracted.rootBox.height === 0))) {
       throw new CaptureError(`Root selector ${options.root} matched nothing visible.`);
     }
     if (extracted.truncated) log.warn(`Page has more than ${options.maxElements ?? 5000} elements; the rest were skipped.`);
@@ -109,7 +112,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       truncated: extracted.truncated,
     };
   } finally {
-    await context.close();
+    await context?.close();
     if (!options.browser) await browser.close();
   }
 }

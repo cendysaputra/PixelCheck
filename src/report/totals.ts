@@ -2,7 +2,7 @@ import { atLeast } from "../compare/severity.js";
 import type { Issue, Severity } from "../types.js";
 import type { CheckReport, RunReport } from "./types.js";
 
-/** True when a check has an issue at or above the failOn level. */
+/** Check failure test */
 export function checkFailed(issues: Issue[], failOn: Severity | "never"): boolean {
   if (failOn === "never") return false;
   return issues.some((i) => atLeast(i.severity, failOn));

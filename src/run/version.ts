@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 let cached: string | undefined;
 
-/** Package version, read from package.json (two folders up from both src/ and dist/). */
+/** Package version */
 export function pixelcheckVersion(): string {
   if (cached) return cached;
   try {

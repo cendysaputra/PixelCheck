@@ -13,7 +13,7 @@ export function intersection(a: Rect, b: Rect): Rect | null {
   return { x, y, width: right - x, height: bottom - y };
 }
 
-/** Intersection over union, 0 (no overlap) to 1 (identical boxes). */
+/** Intersection over union */
 export function iou(a: Rect, b: Rect): number {
   const inter = intersection(a, b);
   if (!inter) return 0;
@@ -26,7 +26,7 @@ export function center(r: Rect): { x: number; y: number } {
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 }
 
-/** Distance between the centers of two boxes. */
+/** Center distance */
 export function centerDistance(a: Rect, b: Rect): number {
   const ca = center(a);
   const cb = center(b);
@@ -50,7 +50,7 @@ export function scale(r: Rect, factor: number): Rect {
   return { x: r.x * factor, y: r.y * factor, width: r.width * factor, height: r.height * factor };
 }
 
-/** Smallest box that contains every given box. */
+/** Bounding union box */
 export function union(rects: Rect[]): Rect | null {
   if (rects.length === 0) return null;
   let x = Infinity;
@@ -66,10 +66,7 @@ export function union(rects: Rect[]): Rect | null {
   return { x, y, width: right - x, height: bottom - y };
 }
 
-/**
- * Empty space between two boxes along an axis. Positive when they are apart,
- * negative when they overlap on that axis.
- */
+/** Axis gap */
 export function gapBetween(a: Rect, b: Rect, axis: "x" | "y"): number {
   if (axis === "x") {
     return a.x <= b.x ? b.x - (a.x + a.width) : a.x - (b.x + b.width);

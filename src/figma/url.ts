@@ -2,15 +2,11 @@ import { FigmaError } from "../errors.js";
 
 export interface FigmaTarget {
   fileKey: string;
-  /** Node id in API form ("12:34"). Null when the URL points at the whole file. */
+  /** API node id */
   nodeId: string | null;
 }
 
-/**
- * Parse a Figma share URL such as
- * https://www.figma.com/design/AbC123/Landing?node-id=12-34
- * Also accepts /file/, /proto/ and branch URLs, and a bare "fileKey:nodeId" string.
- */
+/** Parse Figma URL */
 export function parseFigmaUrl(input: string): FigmaTarget {
   const value = input.trim();
   const bare = /^([A-Za-z0-9]{10,})(?:[#:@](\d+[:-]\d+))?$/.exec(value);
@@ -40,12 +36,12 @@ export function parseFigmaUrl(input: string): FigmaTarget {
   return { fileKey, nodeId: nodeParam ? normalizeNodeId(nodeParam) : null };
 }
 
-/** URLs use "12-34", the API uses "12:34". */
+/** Normalize node id */
 export function normalizeNodeId(id: string): string {
   return decodeURIComponent(id).replace(/-/g, ":");
 }
 
-/** Build a link back to a node in Figma, for reports. */
+/** Figma node link */
 export function figmaNodeLink(fileKey: string, nodeId: string): string {
   return `https://www.figma.com/design/${fileKey}/?node-id=${nodeId.replace(/:/g, "-")}`;
 }

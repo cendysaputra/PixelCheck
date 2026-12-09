@@ -1,4 +1,4 @@
-/** Collapse whitespace, unify quotes/dashes and lowercase, for loose text matching. */
+/** Normalize for matching */
 export function normalizeText(input: string): string {
   return input
     .normalize("NFKC")
@@ -11,7 +11,7 @@ export function normalizeText(input: string): string {
     .toLowerCase();
 }
 
-/** Classic Levenshtein edit distance (two-row DP). */
+/** Levenshtein distance */
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
   if (a.length === 0) return b.length;
@@ -29,7 +29,7 @@ export function levenshtein(a: string, b: string): number {
   return prev[b.length] ?? 0;
 }
 
-/** Similarity between 0 and 1 after normalizing both strings. */
+/** Normalized text similarity */
 export function textSimilarity(a: string, b: string): number {
   const na = normalizeText(a);
   const nb = normalizeText(b);
@@ -38,7 +38,7 @@ export function textSimilarity(a: string, b: string): number {
   return 1 - levenshtein(na, nb) / longest;
 }
 
-/** Apply a CSS-like text-transform so design text can be compared with rendered text. */
+/** Apply text transform */
 export function applyTextTransform(text: string, transform: string | undefined): string {
   switch (transform) {
     case "uppercase":
@@ -46,13 +46,14 @@ export function applyTextTransform(text: string, transform: string | undefined):
     case "lowercase":
       return text.toLowerCase();
     case "capitalize":
-      return text.replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+      // Capitalize word starts
+      return text.replace(/(?<![\p{L}\p{N}\p{M}'’])\p{L}/gu, (c) => c.toUpperCase());
     default:
       return text;
   }
 }
 
-/** Shorten a string for display in reports. */
+/** Truncate for display */
 export function truncate(text: string, max = 40): string {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length <= max ? clean : clean.slice(0, max - 1) + "…";

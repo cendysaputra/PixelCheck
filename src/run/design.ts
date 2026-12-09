@@ -5,17 +5,17 @@ import { type DesignSnapshot, filterIgnoredLayers, loadSnapshot } from "../figma
 import type { Logger } from "../util/logger.js";
 
 export interface LoadDesignOptions {
-  /** Figma personal access token; needed only when the check uses a Figma link. */
+  /** Figma access token */
   token?: string;
   withImage: boolean;
   cacheDir?: string;
   cacheMinutes?: number;
   logger?: Logger;
-  /** Swap in a fake for tests. */
+  /** Fake fetch hook */
   fetch?: typeof fetchDesign;
 }
 
-/** Get a check's design from its snapshot file or from Figma, with ignored layers removed. */
+/** Load check design */
 export async function loadDesign(check: CheckConfig, options: LoadDesignOptions): Promise<DesignSnapshot> {
   let snapshot: DesignSnapshot;
   if (check.design) {

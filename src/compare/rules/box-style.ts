@@ -5,13 +5,13 @@ import { formatPx } from "../../util/units.js";
 import { classify } from "../severity.js";
 import { issueFor, type Rule } from "./context.js";
 
-/** Corner radius of box layers. */
+/** Corner radius rule */
 export const radiusRule: Rule = (match, { tolerances }) => {
   if (match.design.type === "text") return [];
   const want = match.design.borderRadius ?? 0;
   const got = match.element.borderRadius ?? 0;
   if (want === 0 && got === 0) return [];
-  // A 9999px pill and a 26px radius on a 52px tall button look the same.
+  // Cap pill radius
   const cap = Math.min(match.design.box.width, match.design.box.height) / 2;
   const delta = Math.min(got, cap) - Math.min(want, cap);
   const severity = classify(delta, tolerances.radius);
@@ -25,7 +25,7 @@ export const radiusRule: Rule = (match, { tolerances }) => {
   ];
 };
 
-/** Border width and color. */
+/** Border rule */
 export const borderRule: Rule = (match, { tolerances }) => {
   const { design, element } = match;
   if (design.type === "text") return [];
@@ -61,7 +61,7 @@ export const borderRule: Rule = (match, { tolerances }) => {
 
 const SIDES: Array<keyof Padding> = ["top", "right", "bottom", "left"];
 
-/** Padding of auto-layout frames compared with the element's CSS padding. */
+/** Padding rule */
 export const paddingRule: Rule = (match, { tolerances }) => {
   const want = match.design.padding;
   const got = match.element.padding;
@@ -82,7 +82,7 @@ export const paddingRule: Rule = (match, { tolerances }) => {
   return issues;
 };
 
-/** Auto-layout item spacing compared with CSS gap, when the element uses flex or grid. */
+/** Gap rule */
 export const gapRule: Rule = (match, { tolerances }) => {
   const want = match.design.itemSpacing;
   const got = match.element.gap;

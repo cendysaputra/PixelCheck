@@ -8,7 +8,7 @@ import { type CliIO, EXIT } from "./io.js";
 
 export type MainDeps = CompareDeps & SnapshotDeps;
 
-/** Run the CLI and return the exit code. Never throws. */
+/** CLI entry point */
 export async function main(argv: string[], io: CliIO, deps: MainDeps = {}): Promise<number> {
   const [first, ...rest] = argv;
   try {
@@ -28,7 +28,7 @@ export async function main(argv: string[], io: CliIO, deps: MainDeps = {}): Prom
       case "init":
         return await initCommand(rest, io);
       default:
-        // Flags without a command mean compare: `pixelcheck --url ... --figma ...`.
+        // Default compare command
         if (first.startsWith("-")) return await compareCommand(argv, io, deps);
         throw new ConfigError(`Unknown command "${first}".`, "Commands: compare, snapshot, init.");
     }

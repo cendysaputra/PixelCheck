@@ -1,8 +1,4 @@
-/**
- * Runs in the page: tag elements matched by config selectors with data-figma,
- * so the matcher pairs them with the named Figma layer. Returns the selectors
- * that matched nothing.
- */
+/** Apply selector hints */
 export function applySelectorHints(map: Record<string, string>): string[] {
   const missing: string[] = [];
   for (const [layerName, selector] of Object.entries(map)) {

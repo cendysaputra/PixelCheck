@@ -9,7 +9,7 @@ import { parseFigmaUrl } from "./url.js";
 
 export interface FetchDesignOptions {
   token: string;
-  /** Also download a PNG render of the frame for the visual diff. */
+  /** Include PNG render */
   withImage?: boolean;
   cacheDir?: string;
   cacheMinutes?: number;
@@ -19,7 +19,7 @@ export interface FetchDesignOptions {
   now?: () => Date;
 }
 
-/** Fetch one Figma frame and turn it into a DesignSnapshot. */
+/** Fetch Figma frame */
 export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions): Promise<DesignSnapshot> {
   const log = options.logger ?? silentLogger;
   const { fileKey, nodeId } = parseFigmaUrl(figmaUrl);

@@ -12,7 +12,7 @@ function srgbToLinear(channel: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
-/** Convert an sRGB color to CIE L*a*b* (D65). Translucent colors are flattened over white first. */
+/** sRGB to Lab */
 export function rgbToLab(color: RGBA): Lab {
   const c = color.a < 1 ? flatten(color) : color;
   const r = srgbToLinear(c.r);
@@ -33,7 +33,7 @@ export function rgbToLab(color: RGBA): Lab {
 const deg = (rad: number) => (rad * 180) / Math.PI;
 const rad = (d: number) => (d * Math.PI) / 180;
 
-/** CIEDE2000 color difference. ~1 is barely visible, >5 is clearly different. */
+/** CIEDE2000 difference */
 export function deltaE2000(lab1: Lab, lab2: Lab): number {
   const { l: L1, a: a1, b: b1 } = lab1;
   const { l: L2, a: a2, b: b2 } = lab2;
@@ -85,7 +85,7 @@ export function deltaE2000(lab1: Lab, lab2: Lab): number {
   );
 }
 
-/** ΔE2000 between two RGBA colors. */
+/** RGBA colour distance */
 export function colorDistance(c1: RGBA, c2: RGBA): number {
   return deltaE2000(rgbToLab(c1), rgbToLab(c2));
 }

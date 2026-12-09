@@ -2,15 +2,15 @@ import { applyTextTransform } from "../../util/text.js";
 import { formatPx, sameFontFamily } from "../../util/units.js";
 import type { Issue } from "../../types.js";
 import { classify } from "../severity.js";
-import { issueFor, type Rule } from "./context.js";
+import { issueFor, pageBox, type Rule } from "./context.js";
 
-/** Font family, size, weight, line height, letter spacing and text-transform of text layers. */
+/** Typography rule */
 export const typographyRule: Rule = (match, { tolerances }) => {
   const want = match.design.textStyle;
   const got = match.element.textStyle;
   if (match.design.type !== "text" || !want || !got) return [];
   const issues: Issue[] = [];
-  const box = match.element.textBox ?? match.element.box;
+  const box = pageBox(match);
 
   if (want.fontFamily && !sameFontFamily(want.fontFamily, got.fontFamily)) {
     issues.push(
@@ -48,7 +48,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
-  // "normal" line height on either side cannot be compared reliably; only compare two px values.
+  // Skip normal line-height
   if (want.lineHeight !== null && got.lineHeight !== null) {
     const lhDelta = got.lineHeight - want.lineHeight;
     const lhSeverity = classify(lhDelta, tolerances.lineHeight);
@@ -80,7 +80,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
 
   const wantTransform = want.textTransform ?? "none";
   const gotTransform = got.textTransform ?? "none";
-  // Text typed in capitals in the HTML looks the same as text-transform: uppercase, so compare what is rendered.
+  // Compare rendered case
   const renderedSame =
     applyTextTransform(match.element.text ?? "", gotTransform) === applyTextTransform(match.design.text ?? "", wantTransform);
   if (wantTransform !== gotTransform && !renderedSame) {

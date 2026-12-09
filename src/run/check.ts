@@ -17,16 +17,16 @@ export interface RunCheckOptions {
   cacheDir?: string;
   browser?: Browser;
   logger?: Logger;
-  /** Already loaded design; skips Figma and the snapshot file. */
+  /** Preloaded design */
   design?: DesignSnapshot;
-  /** Swap in a fake page capture for tests. */
+  /** Fake capture hook */
   capture?: typeof capturePage;
   now?: () => Date;
 }
 
 type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes">;
 
-/** Load the design, capture the page, compare them and build the check's report. */
+/** Run one check */
 export async function runCheck(check: CheckConfig, config: RunConfig, options: RunCheckOptions = {}): Promise<CheckReport> {
   const log = options.logger ?? silentLogger;
   const now = options.now ?? (() => new Date());

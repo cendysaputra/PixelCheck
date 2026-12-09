@@ -1,7 +1,4 @@
-/**
- * The subset of the Figma REST API response shapes PixelCheck reads.
- * See https://www.figma.com/developers/api#node-types
- */
+/** Figma API types */
 
 export interface FigmaColor {
   r: number;
@@ -53,6 +50,7 @@ export interface FigmaNode {
   characters?: string;
   style?: FigmaTypeStyle;
   layoutMode?: "NONE" | "HORIZONTAL" | "VERTICAL" | "GRID";
+  primaryAxisAlignItems?: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
   itemSpacing?: number;
   paddingLeft?: number;
   paddingRight?: number;

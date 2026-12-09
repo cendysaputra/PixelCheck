@@ -11,6 +11,9 @@ describe("buildPrepareCss", () => {
 
   it("hides the given selectors", () => {
     const css = buildPrepareCss(["#cookie-banner", " .chat-widget ", ""]);
-    expect(css).toContain("#cookie-banner,\n.chat-widget {\n  visibility: hidden !important;\n}");
+    expect(css).toContain("#cookie-banner {\n  visibility: hidden !important;\n}");
+    expect(css).toContain(".chat-widget {\n  visibility: hidden !important;\n}");
+    // One rule each
+    expect(css).not.toContain(",\n");
   });
 });

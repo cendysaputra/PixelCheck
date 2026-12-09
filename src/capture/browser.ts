@@ -3,11 +3,11 @@ import { CaptureError } from "../errors.js";
 
 export interface LaunchOptions {
   headless?: boolean;
-  /** Path to a Chrome/Chromium binary, instead of the one Playwright downloads. */
+  /** Custom Chrome path */
   executablePath?: string;
 }
 
-/** Launch Chromium through Playwright, with a clear hint when the browser is not installed. */
+/** Launch Chromium */
 export async function launchBrowser(options: LaunchOptions = {}): Promise<Browser> {
   let playwright: typeof import("playwright");
   try {

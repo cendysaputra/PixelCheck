@@ -1,4 +1,4 @@
-/** Base class for errors PixelCheck reports to the user without a stack trace. */
+/** Base user error */
 export class PixelCheckError extends Error {
   readonly hint?: string;
 

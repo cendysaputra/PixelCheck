@@ -15,7 +15,7 @@ function dataUri(png: Buffer): string {
   return `data:image/png;base64,${png.toString("base64")}`;
 }
 
-/** Width and height from a PNG header, so boxes line up with the image they sit on. */
+/** PNG header size */
 export function pngSize(png: Buffer): { width: number; height: number } {
   if (png.length < 24 || png.toString("ascii", 12, 16) !== "IHDR") return { width: 0, height: 0 };
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
@@ -25,7 +25,7 @@ function scoreClass(score: number): string {
   return score >= 90 ? "good" : score >= 70 ? "mid" : "bad";
 }
 
-/** Show a colour value with a small swatch next to it. */
+/** Value with swatch */
 function value(v: Issue["expected"]): string {
   if (v === undefined || v === "") return "";
   const text = h(v);
@@ -98,7 +98,7 @@ ${unmatched}
 </section>`;
 }
 
-/** A single self-contained HTML file: images are inlined, nothing loads from the network. */
+/** Self-contained HTML report */
 export function toHtml(run: RunReport): string {
   const t = run.totals;
   return `<!DOCTYPE html>

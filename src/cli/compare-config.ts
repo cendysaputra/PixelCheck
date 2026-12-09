@@ -32,7 +32,7 @@ const FORMAT_ALIASES: Record<string, ReportFormat> = {
   xml: "junit",
 };
 
-/** Name a one-off check after its URL: http://localhost:3000/pricing → localhost-3000-pricing. */
+/** Name from URL */
 export function nameFromUrl(url: string): string {
   try {
     const u = new URL(url);
@@ -44,7 +44,7 @@ export function nameFromUrl(url: string): string {
   }
 }
 
-/** Build the run config from the config file (if any) and the command line flags. */
+/** Resolve run config */
 export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: NodeJS.ProcessEnv): { config: PixelCheckConfig; file: string | null } {
   let file: string | null = null;
   if (flags.config) {

@@ -4,7 +4,7 @@ import { matchesAny } from "../util/glob.js";
 import type { FigmaNode, FigmaPaint, FigmaTypeStyle } from "./api-types.js";
 
 export interface NormalizeOptions {
-  /** Layer name globs to drop, with their children. */
+  /** Ignored layer globs */
   ignoreLayers?: string[];
 }
 
@@ -12,7 +12,7 @@ const FRAME_TYPES = new Set(["FRAME", "COMPONENT", "COMPONENT_SET", "SECTION"]);
 const SHAPE_TYPES = new Set(["RECTANGLE", "ELLIPSE", "POLYGON", "STAR", "LINE", "REGULAR_POLYGON"]);
 const VECTOR_TYPES = new Set(["VECTOR", "BOOLEAN_OPERATION"]);
 
-/** The top-most visible paint of a list (Figma lists paints bottom to top). */
+/** Top visible paint */
 function topPaint(paints: FigmaPaint[] | undefined): FigmaPaint | undefined {
   if (!paints) return undefined;
   for (let i = paints.length - 1; i >= 0; i--) {
@@ -72,11 +72,7 @@ function radiusOf(node: FigmaNode): number | undefined {
   return undefined;
 }
 
-/**
- * Flatten a Figma frame into DesignNodes with boxes relative to the frame's
- * top-left corner. Hidden layers, masks and ignored layers are dropped along
- * with their children.
- */
+/** Flatten Figma frame */
 export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {}): DesignNode[] {
   const origin = frame.absoluteBoundingBox ?? { x: 0, y: 0, width: 0, height: 0 };
   const out: DesignNode[] = [];
@@ -116,7 +112,8 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       }
       if (node.layoutMode === "HORIZONTAL" || node.layoutMode === "VERTICAL") {
         design.layoutMode = node.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";
-        design.itemSpacing = node.itemSpacing ?? 0;
+        // Skip space-between gap
+        if (node.primaryAxisAlignItems !== "SPACE_BETWEEN") design.itemSpacing = node.itemSpacing ?? 0;
         design.padding = {
           top: node.paddingTop ?? 0,
           right: node.paddingRight ?? 0,

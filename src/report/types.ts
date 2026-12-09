@@ -11,13 +11,13 @@ export interface MatchSummary {
 }
 
 export interface CheckImages {
-  /** Figma render of the frame. */
+  /** Figma frame render */
   design?: Buffer;
-  /** Page screenshot (cropped to the frame when a design image exists). */
+  /** Page screenshot */
   page: Buffer;
-  /** Pixel diff heatmap. */
+  /** Diff heatmap */
   diff?: Buffer;
-  /** Design and page mixed 50/50. */
+  /** Half-half overlay */
   overlay?: Buffer;
 }
 
@@ -29,7 +29,7 @@ export interface CheckReport {
   design: {
     source: DesignSnapshot["source"];
     frame: DesignSnapshot["frame"];
-    /** Link back to the frame in Figma, when known. */
+    /** Figma frame link */
     link?: string;
   };
   viewport: { width: number; height: number };
@@ -40,7 +40,7 @@ export interface CheckReport {
   matches: MatchSummary[];
   unmatched: Array<{ id: string; name: string; type: string; box: Rect }>;
   visual?: { diffPercent: number; diffPixels: number; width: number; height: number };
-  /** Notes for the reader, such as a truncated capture. */
+  /** Reader notes */
   notes: string[];
   images?: CheckImages;
 }
@@ -50,6 +50,6 @@ export interface RunReport {
   generatedAt: string;
   checks: CheckReport[];
   totals: { checks: number; failed: number; errors: number; warnings: number; infos: number };
-  /** Severity at which a check counts as failed. */
+  /** Failing severity level */
   failOn: Severity | "never";
 }

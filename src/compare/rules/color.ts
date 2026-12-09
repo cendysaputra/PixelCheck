@@ -2,9 +2,9 @@ import type { Issue, RGBA } from "../../types.js";
 import { flatten, toHex } from "../../util/color.js";
 import { colorDistance } from "../../util/delta-e.js";
 import { classify } from "../severity.js";
-import { issueFor, type Rule } from "./context.js";
+import { issueFor, pageBox, type Rule } from "./context.js";
 
-/** Apply layer opacity to a color's alpha, so a 50% layer compares like a 50% element. */
+/** Apply layer opacity */
 function withOpacity(color: RGBA, opacity: number | undefined): RGBA {
   return opacity === undefined ? color : { ...color, a: color.a * opacity };
 }
@@ -13,7 +13,7 @@ function describe(color: RGBA): string {
   return toHex(flatten(color)).toUpperCase();
 }
 
-/** Text color of text layers. */
+/** Text colour rule */
 export const textColorRule: Rule = (match, { tolerances }) => {
   const { design, element } = match;
   if (design.type !== "text" || !design.color || !element.color) return [];
@@ -27,12 +27,12 @@ export const textColorRule: Rule = (match, { tolerances }) => {
       expected: describe(want),
       actual: describe(got),
       delta,
-      box: element.textBox ?? element.box,
+      box: pageBox(match),
     }),
   ];
 };
 
-/** Fill of box layers (buttons, cards, sections). */
+/** Background fill rule */
 export const backgroundRule: Rule = (match, { tolerances }) => {
   const { design, element } = match;
   if (design.type === "text" || !design.background) return [];

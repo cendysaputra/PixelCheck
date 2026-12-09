@@ -9,7 +9,7 @@ export { missingIssues } from "./content.js";
 export { siblingSpacingIssues } from "./spacing.js";
 export type { Rule, RuleContext } from "./context.js";
 
-/** Rules applied to every matched pair, in report order. */
+/** Pair rules order */
 export const PAIR_RULES: Rule[] = [
   textContentRule,
   typographyRule,

@@ -5,10 +5,10 @@ export interface Summary {
   warnings: number;
   infos: number;
   byKind: Partial<Record<IssueKind, number>>;
-  /** Design layers that could be compared (text and visible boxes). */
+  /** Comparable layer count */
   layers: number;
   matched: number;
-  /** 0-100: share of compared layers without any error or warning. */
+  /** Clean layer percentage */
   score: number;
 }
 

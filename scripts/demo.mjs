@@ -1,6 +1,4 @@
-// Try PixelCheck without a Figma account: compare the demo page in test/fixtures
-// with a saved copy of its Figma frame. The page has three planted mistakes.
-//   npm run demo   → open demo-report/report.html
+// Offline demo run
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";

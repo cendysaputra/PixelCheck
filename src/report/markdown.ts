@@ -4,9 +4,9 @@ import { checkFailed } from "./totals.js";
 import type { CheckReport, RunReport } from "./types.js";
 
 export interface MarkdownOptions {
-  /** Rows per check before the table is cut short (handy for PR comments). */
+  /** Max table rows */
   maxIssues?: number;
-  /** Leave out info-level issues. */
+  /** Hide info issues */
   hideInfo?: boolean;
 }
 
@@ -46,7 +46,7 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
   return lines.join("\n");
 }
 
-/** Markdown summary of a run, suitable for a PR comment or a job summary. */
+/** Markdown report */
 export function toMarkdown(run: RunReport, options: MarkdownOptions = {}): string {
   const t = run.totals;
   const head = [

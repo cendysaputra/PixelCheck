@@ -1,18 +1,11 @@
-/**
- * PixelCheck: compare a live web page with its Figma design.
- *
- *   import { compare } from "pixelcheck";
- *   const run = await compare({ checks: [{ name: "home", url: "http://localhost:3000", figma: FRAME_LINK }] },
- *                             { token: process.env.FIGMA_TOKEN });
- *   console.log(run.totals);
- */
+/** PixelCheck public API */
 import { mergeConfig } from "./config/merge.js";
 import type { UserConfig } from "./config/types.js";
 import { assertValidConfig } from "./config/validate.js";
 import type { RunReport } from "./report/types.js";
 import { type RunOptions, runAll } from "./run/run.js";
 
-/** Run checks from a plain config object, filling in defaults. Writes no files. */
+/** Run checks programmatically */
 export async function compare(config: UserConfig, options: RunOptions = {}): Promise<RunReport> {
   const full = mergeConfig(config);
   assertValidConfig(full);

@@ -2,19 +2,19 @@ import type { DesignNode, Match, PageElement } from "../types.js";
 import { boxScore, proximity, textBoxOf, textScore } from "./score.js";
 
 export interface MatchOptions {
-  /** Minimum text similarity for a text pair. */
+  /** Min text similarity */
   minTextSimilarity?: number;
-  /** Minimum IoU for a box pair. */
+  /** Min box IoU */
   minIou?: number;
 }
 
 export interface MatchResult {
   matches: Match[];
-  /** Design layers with no page counterpart. */
+  /** Unmatched design layers */
   unmatched: DesignNode[];
 }
 
-/** Layers worth comparing as boxes: they carry something visible of their own. */
+/** Comparable box layer */
 export function isBoxLayer(node: DesignNode): boolean {
   if (node.type === "text" || node.type === "vector" || node.type === "group") return false;
   return Boolean(node.background || node.borderColor || node.borderRadius || node.padding || node.type === "image");
@@ -27,7 +27,7 @@ interface Candidate {
   method: Match["method"];
 }
 
-/** Greedy one-to-one assignment, best score first. */
+/** Greedy one-to-one assignment */
 function assign(candidates: Candidate[], usedDesign: Set<string>, usedElements: Set<string>): Candidate[] {
   candidates.sort((a, b) => b.score - a.score);
   const picked: Candidate[] = [];
@@ -40,12 +40,7 @@ function assign(candidates: Candidate[], usedDesign: Set<string>, usedElements: 
   return picked;
 }
 
-/**
- * Pair design layers with page elements in three passes:
- * explicit data-figma hints, then text content, then box overlap.
- * One element may match one text layer and one box layer (a button's
- * frame and its label are often the same <a>).
- */
+/** Match layers to elements */
 export function matchDesignToPage(design: DesignNode[], elements: PageElement[], options: MatchOptions = {}): MatchResult {
   const layers = design.filter((n) => n.depth > 0);
   const usedDesign = new Set<string>();
@@ -53,7 +48,7 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   const usedForBox = new Set<string>();
   const matches: Match[] = [];
 
-  // 1. data-figma hints, matched by layer name.
+  // Hint pass
   const hinted = elements.filter((e) => e.figmaHint);
   const hintCandidates: Candidate[] = [];
   for (const el of hinted) {
@@ -69,7 +64,7 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
     matches.push(c);
   }
 
-  // 2. Text layers by content.
+  // Text pass
   const textCandidates: Candidate[] = [];
   for (const node of layers) {
     if (node.type !== "text" || usedDesign.has(node.id)) continue;
@@ -80,7 +75,7 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   }
   matches.push(...assign(textCandidates, usedDesign, usedForText));
 
-  // 3. Visible boxes by overlap.
+  // Box pass
   const boxCandidates: Candidate[] = [];
   for (const node of layers) {
     if (!isBoxLayer(node) || usedDesign.has(node.id)) continue;
@@ -91,7 +86,8 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   }
   matches.push(...assign(boxCandidates, usedDesign, usedForBox));
 
-  const unmatched = layers.filter((n) => !usedDesign.has(n.id) && (n.type === "text" || isBoxLayer(n)));
+  // Skip empty text
+  const unmatched = layers.filter((n) => !usedDesign.has(n.id) && (n.type === "text" ? Boolean(n.text?.trim()) : isBoxLayer(n)));
   matches.sort((a, b) => a.design.box.y - b.design.box.y || a.design.box.x - b.design.box.x);
   return { matches, unmatched };
 }

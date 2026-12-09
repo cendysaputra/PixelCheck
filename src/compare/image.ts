@@ -8,7 +8,7 @@ export function writePng(png: PNG): Buffer {
   return PNG.sync.write(png);
 }
 
-/** Copy the top-left `width` x `height` area of an image, padding with white when the source is smaller. */
+/** Crop or pad */
 export function cropTo(src: PNG, width: number, height: number): PNG {
   const out = new PNG({ width, height });
   out.data.fill(255);
@@ -21,7 +21,7 @@ export function cropTo(src: PNG, width: number, height: number): PNG {
   return out;
 }
 
-/** Mix two same-size images, `alpha` of the second over the first (onion skin view). */
+/** Onion skin blend */
 export function blend(a: PNG, b: PNG, alpha = 0.5): PNG {
   if (a.width !== b.width || a.height !== b.height) throw new Error("blend needs images of the same size");
   const out = new PNG({ width: a.width, height: a.height });
@@ -32,7 +32,7 @@ export function blend(a: PNG, b: PNG, alpha = 0.5): PNG {
   return out;
 }
 
-/** Make a solid image, handy for tests and placeholders. */
+/** Solid colour image */
 export function solidPng(width: number, height: number, rgb: [number, number, number]): PNG {
   const png = new PNG({ width, height });
   for (let i = 0; i < png.data.length; i += 4) {

@@ -14,9 +14,9 @@ export interface FigmaClientOptions {
   token: string;
   baseUrl?: string;
   fetch?: FetchLike;
-  /** Attempts for 429 and 5xx responses. */
+  /** Retry attempts */
   retries?: number;
-  /** Base delay for exponential backoff, in ms. */
+  /** Backoff base ms */
   retryDelayMs?: number;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -25,6 +25,9 @@ export interface ImageOptions {
   scale?: number;
   format?: "png" | "jpg" | "svg";
 }
+
+/** Max Retry-After wait */
+const MAX_RETRY_AFTER_MS = 60_000;
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -52,14 +55,14 @@ export class FigmaClient {
     this.sleep = options.sleep ?? defaultSleep;
   }
 
-  /** GET /v1/files/:key/nodes for one or more node ids. */
+  /** Fetch file nodes */
   async getNodes(fileKey: string, ids: string[], depth?: number): Promise<FigmaNodesResponse> {
     const params = new URLSearchParams({ ids: ids.join(","), geometry: "paths" });
     if (depth !== undefined) params.set("depth", String(depth));
     return (await this.getJson(`/v1/files/${fileKey}/nodes?${params}`)) as FigmaNodesResponse;
   }
 
-  /** GET /v1/images/:key and return the render URL for each node. */
+  /** Fetch render URLs */
   async getImageUrls(fileKey: string, ids: string[], options: ImageOptions = {}): Promise<Record<string, string | null>> {
     const params = new URLSearchParams({
       ids: ids.join(","),
@@ -71,7 +74,7 @@ export class FigmaClient {
     return res.images;
   }
 
-  /** Download a rendered image (the URL is a public S3 link, no token needed). */
+  /** Download rendered image */
   async download(url: string): Promise<Buffer> {
     const res = await this.request(url, {});
     return Buffer.from(await res.arrayBuffer());
@@ -85,11 +88,34 @@ export class FigmaClient {
   private async request(url: string, headers: Record<string, string>) {
     let attempt = 0;
     for (;;) {
-      const res = await this.fetchImpl(url, { headers });
+      let res: Awaited<ReturnType<FetchLike>>;
+      try {
+        res = await this.fetchImpl(url, { headers });
+      } catch (err) {
+        // Retry network failure
+        if (attempt < this.retries) {
+          await this.sleep(this.retryDelayMs * 2 ** attempt);
+          attempt++;
+          continue;
+        }
+        const cause = (err as { cause?: { message?: string } })?.cause?.message;
+        throw new FigmaError(
+          `Could not reach Figma: ${cause ?? (err as Error)?.message ?? String(err)}`,
+          undefined,
+          "Check your internet connection or proxy settings.",
+        );
+      }
       if (res.ok) return res;
       const retryable = res.status === 429 || res.status >= 500;
       if (retryable && attempt < this.retries) {
         const retryAfter = Number(res.headers.get("retry-after"));
+        if (Number.isFinite(retryAfter) && retryAfter * 1000 > MAX_RETRY_AFTER_MS) {
+          throw new FigmaError(
+            `Figma rate limit reached (${res.status}); it asks to wait ${Math.ceil(retryAfter / 60)} minutes.`,
+            res.status,
+            "Try again later, enable the cache (cacheMinutes), or use a design snapshot.",
+          );
+        }
         const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : this.retryDelayMs * 2 ** attempt;
         attempt++;
         await this.sleep(wait);
@@ -105,7 +131,7 @@ async function toFigmaError(status: number, res: { text(): Promise<string> }): P
   try {
     detail = (await res.text()).slice(0, 200);
   } catch {
-    // ignore unreadable bodies
+    // Ignore unreadable body
   }
   switch (status) {
     case 400:

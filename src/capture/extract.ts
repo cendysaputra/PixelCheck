@@ -1,10 +1,6 @@
 import type { ExtractOptions, ExtractResult, RawBox, RawElement } from "./raw.js";
 
-/**
- * Runs inside the browser (passed to page.evaluate), so it must not reference
- * anything outside its own body. Collects every visible element with its box
- * and computed style, relative to the root element.
- */
+/** In-page element extraction */
 export function extractElements(options: ExtractOptions): ExtractResult {
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "META", "LINK", "HEAD", "TITLE", "BR", "WBR"]);
   const doc = document;
@@ -28,7 +24,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     try {
       doc.querySelectorAll(sel).forEach((el) => ignored.push(el));
     } catch {
-      // invalid selector: ignore it rather than failing the whole capture
+      // Skip invalid selector
     }
   }
   const isIgnored = (el: Element) => ignored.some((ig) => ig === el || ig.contains(el));
@@ -81,7 +77,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       bottom = Math.max(bottom, r.bottom);
     });
     if (left === Infinity) return null;
-    // For text-only elements use the content box vertically: it follows line-height like Figma does.
+    // Text content box
     if (onlyText) {
       const er = el.getBoundingClientRect();
       const pt = parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth);
@@ -92,8 +88,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     return { x: left + sx - rootBox.x, y: top + sy - rootBox.y, width: right - left, height: bottom - top };
   };
 
-  // Figma has one stroke per layer; on the web a border is often only one side
-  // (a nav with a bottom rule), so take the widest visible side.
+  // Widest visible border
   const mainBorder = (style: CSSStyleDeclaration) => {
     let best = { width: "0px", style: "none", color: style.borderTopColor };
     for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
@@ -111,7 +106,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   const ids = new Map<Element, string>();
   let truncated = false;
 
-  const walk = (el: Element, parentId: string | null, depth: number) => {
+  const walk = (el: Element, parentId: string | null, depth: number, parentOpacity: number) => {
     if (elements.length >= options.maxElements) {
       truncated = true;
       return;
@@ -119,6 +114,9 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     if (SKIP.has(el.tagName) || isIgnored(el)) return;
     const style = getComputedStyle(el);
     if (style.display === "none" || parseFloat(style.opacity) === 0) return;
+    // Cumulative subtree opacity
+    const ownOpacity = parseFloat(style.opacity);
+    const opacity = parentOpacity * (Number.isFinite(ownOpacity) ? ownOpacity : 1);
     const rect = el.getBoundingClientRect();
     const hidden = style.visibility === "hidden" || style.visibility === "collapse";
     const sized = rect.width > 0 && rect.height > 0;
@@ -168,15 +166,15 @@ export function extractElements(options: ExtractOptions): ExtractResult {
           columnGap: style.columnGap,
           display: style.display,
           flexDirection: style.flexDirection,
-          opacity: style.opacity,
+          opacity: String(opacity),
         },
         figmaHint: el.getAttribute("data-figma"),
       });
     }
-    for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden ? depth + 1 : depth);
+    for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden ? depth + 1 : depth, opacity);
   };
 
-  if (rootFound) walk(root, null, 0);
+  if (rootFound) walk(root, null, 0, 1);
   return {
     elements,
     rootFound,

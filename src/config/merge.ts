@@ -1,7 +1,7 @@
 import { defaultConfig } from "./defaults.js";
 import type { PixelCheckConfig, Tolerances, UserConfig } from "./types.js";
 
-/** Merge user config over the defaults. Later layers win; tolerances merge per field. */
+/** Merge config layers */
 export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelCheckConfig {
   const result = defaultConfig();
   for (const layer of layers) {

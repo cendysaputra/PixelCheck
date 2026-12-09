@@ -4,7 +4,7 @@ import type { PixelCheckConfig, ReportFormat } from "./types.js";
 const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit"];
 const FAIL_ON = ["error", "warning", "info", "never"];
 
-/** Return a list of human-readable problems. Empty when the config is valid. */
+/** List config problems */
 export function findConfigProblems(config: PixelCheckConfig): string[] {
   const problems: string[] = [];
 
@@ -18,10 +18,13 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     if (!(t.warn >= 0) || !(t.error >= 0)) problems.push(`Tolerance "${name}" must not be negative.`);
     else if (t.warn > t.error) problems.push(`Tolerance "${name}": warn (${t.warn}) is larger than error (${t.error}).`);
   }
-  if (config.visual.threshold < 0 || config.visual.threshold > 1) {
+  if (!(config.visual.threshold >= 0 && config.visual.threshold <= 1)) {
     problems.push("visual.threshold must be between 0 and 1.");
   }
-  if (config.cacheMinutes < 0) problems.push("cacheMinutes must not be negative.");
+  if (!(config.visual.maxDiffPercent >= 0 && config.visual.maxDiffPercent <= 100)) {
+    problems.push("visual.maxDiffPercent must be between 0 and 100.");
+  }
+  if (!(config.cacheMinutes >= 0)) problems.push("cacheMinutes must not be negative.");
 
   const names = new Set<string>();
   config.checks.forEach((check, i) => {
@@ -45,7 +48,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
   return problems;
 }
 
-/** Throw a ConfigError listing every problem, if any. */
+/** Assert valid config */
 export function assertValidConfig(config: PixelCheckConfig): void {
   const problems = findConfigProblems(config);
   if (problems.length > 0) {

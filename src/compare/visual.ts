@@ -3,9 +3,9 @@ import { PNG } from "pngjs";
 import { blend, cropTo, readPng, writePng } from "./image.js";
 
 export interface VisualOptions {
-  /** pixelmatch threshold, 0-1. */
+  /** Pixelmatch threshold */
   threshold?: number;
-  /** Ignore anti-aliased pixels (text edges render differently in Figma and browsers). */
+  /** Ignore anti-aliasing */
   ignoreAntialiasing?: boolean;
 }
 
@@ -14,18 +14,15 @@ export interface VisualResult {
   height: number;
   diffPixels: number;
   diffPercent: number;
-  /** Red-on-gray heatmap of the differing pixels. */
+  /** Diff heatmap */
   diff: Buffer;
-  /** Design and page mixed 50/50. */
+  /** Half-half overlay */
   overlay: Buffer;
-  /** Page screenshot cropped to the design size. */
+  /** Cropped page screenshot */
   page: Buffer;
 }
 
-/**
- * Compare the Figma render with the page screenshot over the design's area.
- * The page is cropped (or padded) to the frame size, since the page is often taller.
- */
+/** Pixel diff */
 export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOptions = {}): VisualResult {
   const design = readPng(designPng);
   const width = design.width;
@@ -50,10 +47,7 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
   };
 }
 
-/**
- * Turn a pixel diff into an issue when too much of the frame differs.
- * Above the limit is a warning, above twice the limit an error.
- */
+/** Visual diff issue */
 export function visualIssue(result: Pick<VisualResult, "diffPercent" | "width" | "height">, maxDiffPercent: number) {
   const p = result.diffPercent;
   if (p <= maxDiffPercent) return null;

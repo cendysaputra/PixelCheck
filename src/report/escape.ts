@@ -1,11 +1,11 @@
 const HTML: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
-/** Escape text for HTML element content and attribute values. */
+/** Escape HTML */
 export function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (c) => HTML[c]!);
 }
 
-/** Escape text for XML; also drops control characters XML 1.0 does not allow. */
+/** Escape XML */
 export function escapeXml(value: unknown): string {
   return escapeHtml(value)
     .replace(/&#39;/g, "&apos;")
@@ -13,7 +13,7 @@ export function escapeXml(value: unknown): string {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 }
 
-/** Escape text for a Markdown table cell. */
+/** Escape Markdown cell */
 export function escapeMarkdownCell(value: unknown): string {
   return String(value ?? "")
     .replace(/\\/g, "\\\\")
@@ -22,7 +22,7 @@ export function escapeMarkdownCell(value: unknown): string {
     .replace(/</g, "&lt;");
 }
 
-/** Turn a check name into a safe file name. */
+/** Safe file name */
 export function slugify(name: string): string {
   const slug = name
     .normalize("NFKD")

@@ -1,4 +1,4 @@
-/** CSS injected before capture: freeze animations and hide noisy widgets. */
+/** Capture prep CSS */
 export function buildPrepareCss(hide: readonly string[] = []): string {
   const freeze = [
     "*, *::before, *::after {",
@@ -11,13 +11,11 @@ export function buildPrepareCss(hide: readonly string[] = []): string {
   ].join("\n");
   const valid = hide.map((s) => s.trim()).filter(Boolean);
   if (valid.length === 0) return freeze;
-  return `${freeze}\n${valid.join(",\n")} {\n  visibility: hidden !important;\n}`;
+  // One rule each
+  return [freeze, ...valid.map((s) => `${s} {\n  visibility: hidden !important;\n}`)].join("\n");
 }
 
-/**
- * Runs in the page: scroll to the bottom in steps so lazy images load,
- * then back to the top.
- */
+/** Trigger lazy loading */
 export async function scrollThroughPage(stepPx: number): Promise<void> {
   const total = document.documentElement.scrollHeight;
   for (let y = 0; y < total; y += stepPx) {

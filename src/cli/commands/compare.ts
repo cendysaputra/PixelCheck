@@ -9,7 +9,7 @@ import { resolveCompareConfig } from "../compare-config.js";
 import { COMPARE_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
 
-/** Hooks for tests: replace the page capture or the browser launch. */
+/** Test hooks */
 export type CompareDeps = Pick<RunOptions, "capture" | "launch">;
 
 export async function compareCommand(args: string[], io: CliIO, deps: CompareDeps = {}): Promise<number> {

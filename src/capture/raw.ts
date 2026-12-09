@@ -1,4 +1,4 @@
-/** Shapes returned by the in-page extraction script, before parsing on the Node side. */
+/** Raw extraction shapes */
 
 export interface RawBox {
   x: number;
@@ -38,7 +38,7 @@ export interface RawElement {
   selector: string;
   tag: string;
   box: RawBox;
-  /** Box of the element's own text, when it has any. */
+  /** Own text box */
   textBox: RawBox | null;
   parentId: string | null;
   depth: number;
@@ -48,19 +48,19 @@ export interface RawElement {
 }
 
 export interface ExtractOptions {
-  /** Selector of the element that corresponds to the Figma frame. Defaults to the document. */
+  /** Frame root selector */
   root: string | null;
-  /** Elements matching these selectors, and their children, are skipped. */
+  /** Skipped element selectors */
   ignore: string[];
-  /** Hard limit to keep huge pages manageable. */
+  /** Element count limit */
   maxElements: number;
 }
 
 export interface ExtractResult {
   elements: RawElement[];
-  /** False when a root selector was given but matched nothing. */
+  /** Root selector matched */
   rootFound: boolean;
-  /** Root box in document coordinates. */
+  /** Root document box */
   rootBox: RawBox;
   documentWidth: number;
   documentHeight: number;

@@ -1,4 +1,4 @@
-/** Styles for the HTML report. Kept plain so the file works offline and prints well. */
+/** Report styles */
 export const REPORT_CSS = `
 :root { --bg:#f8fafc; --panel:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
   --error:#dc2626; --warning:#d97706; --info:#64748b; --ok:#16a34a; --accent:#2563eb; }
@@ -48,7 +48,7 @@ footer { padding:16px 32px 32px; color:var(--muted); font-size:12px; }
 @media print { .tabs, .filters { display:none; } .stage { max-height:none; } }
 `;
 
-/** Tabs, filters and row-to-box highlighting. No dependencies. */
+/** Report interactions */
 export const REPORT_JS = `
 document.querySelectorAll("section.check").forEach(function (sec) {
   var imgs = sec.querySelectorAll(".stage img");

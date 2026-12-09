@@ -1,8 +1,8 @@
 import type { DesignNode, Issue } from "../../types.js";
 import { applyTextTransform, normalizeText, textSimilarity, truncate } from "../../util/text.js";
-import { issueFor, type Rule } from "./context.js";
+import { issueFor, pageBox, type Rule } from "./context.js";
 
-/** Copy that differs from the design (typos, outdated text). */
+/** Text content rule */
 export const textContentRule: Rule = (match) => {
   const { design, element } = match;
   if (design.type !== "text" || design.text === undefined || element.text === undefined) return [];
@@ -14,12 +14,12 @@ export const textContentRule: Rule = (match) => {
       expected: design.text,
       actual: element.text,
       delta: Math.round((1 - similarity) * 100),
-      box: element.textBox ?? element.box,
+      box: pageBox(match),
     }),
   ];
 };
 
-/** Design layers that were not found on the page. Text is an error, boxes a warning. */
+/** Missing layer issues */
 export function missingIssues(unmatched: DesignNode[]): Issue[] {
   return unmatched.map((node) => ({
     kind: "missing" as const,

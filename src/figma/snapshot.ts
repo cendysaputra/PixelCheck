@@ -6,7 +6,7 @@ import { matchesAny } from "../util/glob.js";
 
 export const SNAPSHOT_VERSION = 1;
 
-/** Everything PixelCheck needs from Figma, saved so checks can run without a token. */
+/** Saved design snapshot */
 export interface DesignSnapshot {
   version: number;
   source: {
@@ -18,7 +18,7 @@ export interface DesignSnapshot {
   } | null;
   frame: { name: string; width: number; height: number };
   nodes: DesignNode[];
-  /** PNG render of the frame at 1x, base64 encoded. */
+  /** Base64 frame render */
   image?: string;
 }
 
@@ -50,7 +50,7 @@ export function assertSnapshot(data: unknown, label = "snapshot"): DesignSnapsho
   return s as DesignSnapshot;
 }
 
-/** Drop nodes whose name, or any ancestor's name, matches an ignore pattern. */
+/** Filter ignored layers */
 export function filterIgnoredLayers(nodes: DesignNode[], patterns: string[] | undefined): DesignNode[] {
   if (!patterns || patterns.length === 0) return nodes;
   const dropped = new Set<string>();

@@ -33,7 +33,7 @@ function opaqueColor(value: string): RGBA | undefined {
   return c && !isTransparent(c) ? c : undefined;
 }
 
-/** Turn one raw in-page element into a PageElement. */
+/** Parse raw element */
 export function parseElement(raw: RawElement): PageElement {
   const s = raw.styles;
   const el: PageElement = {

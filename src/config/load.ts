@@ -4,7 +4,7 @@ import { ConfigError } from "../errors.js";
 import { CONFIG_FILE_NAMES } from "./defaults.js";
 import type { UserConfig } from "./types.js";
 
-/** Find the first config file name that exists in `dir`. */
+/** Find config file */
 export function findConfigFile(dir: string): string | null {
   for (const name of CONFIG_FILE_NAMES) {
     const path = join(dir, name);
@@ -13,7 +13,7 @@ export function findConfigFile(dir: string): string | null {
   return null;
 }
 
-/** Replace ${VAR} with environment values, so secrets stay out of the file. */
+/** Expand env variables */
 export function expandEnv(value: string, env: NodeJS.ProcessEnv = process.env): string {
   return value.replace(/\$\{([A-Z0-9_]+)\}/gi, (_, name: string) => {
     const v = env[name];
@@ -31,7 +31,7 @@ function expandDeep<T>(value: T, env: NodeJS.ProcessEnv): T {
   return value;
 }
 
-/** Read and parse a config file. Relative paths inside it resolve against the file's folder. */
+/** Load config file */
 export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.env): UserConfig {
   let raw: string;
   try {
@@ -47,6 +47,17 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new ConfigError(`Config file ${path} must contain a JSON object.`);
+  }
+  const shape = parsed as Record<string, unknown>;
+  if (shape.checks !== undefined && (!Array.isArray(shape.checks) || shape.checks.some((c) => !c || typeof c !== "object" || Array.isArray(c)))) {
+    throw new ConfigError(`Config file ${path}: "checks" must be a list of objects.`);
+  }
+  for (const key of ["formats", "disabledRules"]) {
+    if (shape[key] !== undefined && !Array.isArray(shape[key])) throw new ConfigError(`Config file ${path}: "${key}" must be a list.`);
+  }
+  for (const key of ["tolerances", "visual"]) {
+    const v = shape[key];
+    if (v !== undefined && (!v || typeof v !== "object" || Array.isArray(v))) throw new ConfigError(`Config file ${path}: "${key}" must be an object.`);
   }
   const config = expandDeep(parsed as UserConfig, env);
   const base = dirname(resolve(path));

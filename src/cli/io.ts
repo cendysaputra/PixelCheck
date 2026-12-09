@@ -1,10 +1,10 @@
-/** What the CLI touches outside itself, so commands can be tested without a real terminal. */
+/** CLI side effects */
 export interface CliIO {
   stdout: (text: string) => void;
   stderr: (text: string) => void;
   env: NodeJS.ProcessEnv;
   cwd: string;
-  /** Whether stdout is a terminal that understands colours. */
+  /** Colour terminal support */
   color: boolean;
 }
 
@@ -18,13 +18,13 @@ export function processIO(): CliIO {
   };
 }
 
-/** Exit codes, kept stable for CI scripts. */
+/** Stable exit codes */
 export const EXIT = {
   ok: 0,
-  /** At least one check failed at the failOn level. */
+  /** Check failed */
   failed: 1,
-  /** Bad arguments or config. */
+  /** Bad usage */
   usage: 2,
-  /** Figma, the browser or the network went wrong. */
+  /** Runtime error */
   error: 3,
 } as const;

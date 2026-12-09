@@ -1,12 +1,13 @@
+import { atLeast } from "../compare/severity.js";
 import type { Severity } from "../types.js";
 import { checkFailed } from "./totals.js";
 import type { RunReport } from "./types.js";
 
 export interface ConsoleOptions {
   color?: boolean;
-  /** Issues listed per check; the rest are counted. */
+  /** Max listed issues */
   maxIssues?: number;
-  /** Lowest severity to list. */
+  /** Min listed severity */
   minSeverity?: Severity;
 }
 
@@ -17,9 +18,7 @@ function painter(enabled: boolean) {
   return (style: Style, text: string) => (enabled ? `\u001b[${CODES[style]}m${text}\u001b[0m` : text);
 }
 
-const RANK: Record<Severity, number> = { info: 1, warning: 2, error: 3 };
-
-/** Plain-text summary for the terminal. */
+/** Terminal summary */
 export function toConsole(run: RunReport, options: ConsoleOptions = {}): string {
   const paint = painter(options.color ?? false);
   const tag: Record<Severity, string> = {
@@ -27,7 +26,7 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     warning: paint("yellow", "warning"),
     info: paint("gray", "info   "),
   };
-  const min = RANK[options.minSeverity ?? "warning"];
+  const min = options.minSeverity ?? "warning";
   const max = options.maxIssues ?? 20;
   const lines: string[] = [];
 
@@ -40,7 +39,7 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
         (check.visual ? paint("dim", ` · ${check.visual.diffPercent}% pixels differ`) : ""),
     );
     for (const note of check.notes) lines.push(`  ${paint("yellow", "!")} ${note}`);
-    const shown = check.issues.filter((i) => RANK[i.severity] >= min);
+    const shown = check.issues.filter((i) => atLeast(i.severity, min));
     for (const i of shown.slice(0, max)) {
       const where = i.designNodeName ? paint("bold", i.designNodeName) + " " : "";
       lines.push(`  ${tag[i.severity]} ${where}${i.message}`);

@@ -1,4 +1,4 @@
-/** Core data types shared by every PixelCheck module. */
+/** Shared core types */
 
 export interface Rect {
   x: number;
@@ -7,7 +7,7 @@ export interface Rect {
   height: number;
 }
 
-/** A color with channels in 0-255 and alpha in 0-1. */
+/** RGBA colour */
 export interface RGBA {
   r: number;
   g: number;
@@ -19,9 +19,9 @@ export interface TextStyle {
   fontFamily: string;
   fontSize: number;
   fontWeight: number;
-  /** Line height in px, or null when the source says "normal"/auto. */
+  /** Line height px */
   lineHeight: number | null;
-  /** Letter spacing in px. */
+  /** Letter spacing px */
   letterSpacing: number;
   textAlign?: "left" | "center" | "right" | "justify";
   textTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
@@ -37,44 +37,44 @@ export interface Padding {
 
 export type DesignNodeType = "text" | "frame" | "shape" | "image" | "vector" | "instance" | "group";
 
-/** A Figma layer, normalized so it can be compared with a DOM element. */
+/** Normalized Figma layer */
 export interface DesignNode {
   id: string;
   name: string;
   type: DesignNodeType;
-  /** Box relative to the top-left corner of the compared frame. */
+  /** Frame-relative box */
   box: Rect;
   parentId: string | null;
   depth: number;
   visible: boolean;
   text?: string;
   textStyle?: TextStyle;
-  /** Solid text color for text nodes. */
+  /** Text colour */
   color?: RGBA;
-  /** Solid background fill for non-text nodes. */
+  /** Background fill */
   background?: RGBA;
   borderRadius?: number;
   borderColor?: RGBA;
   borderWidth?: number;
   padding?: Padding;
-  /** Gap between auto-layout children. */
+  /** Auto-layout gap */
   itemSpacing?: number;
   layoutMode?: "horizontal" | "vertical" | "none";
   opacity?: number;
 }
 
-/** A visible DOM element captured from the live page. */
+/** Captured DOM element */
 export interface PageElement {
-  /** Stable index-based id assigned during capture. */
+  /** Capture index id */
   id: string;
   selector: string;
   tag: string;
   box: Rect;
-  /** Box of the element's own text; Figma text layers are compared against this. */
+  /** Own text box */
   textBox?: Rect;
   parentId: string | null;
   depth: number;
-  /** Own text (text nodes directly inside the element), trimmed. */
+  /** Own trimmed text */
   text?: string;
   textStyle?: TextStyle;
   color?: RGBA;
@@ -87,7 +87,7 @@ export interface PageElement {
   display?: string;
   flexDirection?: string;
   opacity?: number;
-  /** Value of the data-figma attribute, if any. */
+  /** data-figma hint */
   figmaHint?: string;
 }
 
@@ -121,16 +121,16 @@ export interface Issue {
   elementSelector?: string;
   expected?: string | number;
   actual?: string | number;
-  /** Size of the difference in the unit of the check (px, ΔE, ...). */
+  /** Difference size */
   delta?: number;
-  /** Area to highlight in the report, in page coordinates. */
+  /** Highlight area */
   box?: Rect;
 }
 
 export interface Match {
   design: DesignNode;
   element: PageElement;
-  /** 0-1 confidence of the pairing. */
+  /** Match confidence */
   score: number;
   method: "hint" | "selector" | "text" | "geometry";
 }

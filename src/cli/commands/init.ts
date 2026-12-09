@@ -6,7 +6,7 @@ import { INIT_OPTIONS, parseFlags } from "../args.js";
 import { INIT_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
 
-/** Starter config: one check plus the options people change most. */
+/** Starter config */
 export const STARTER_CONFIG = {
   $schema: "./node_modules/pixelcheck/pixelcheck.schema.json",
   outDir: "pixelcheck-report",

@@ -7,7 +7,12 @@ export interface RuleContext {
 
 export type Rule = (match: Match, ctx: RuleContext) => Issue[];
 
-/** Build an issue that points at both sides of a match. */
+/** Compared page box */
+export function pageBox(match: Match): Rect {
+  return match.design.type === "text" ? (match.element.textBox ?? match.element.box) : match.element.box;
+}
+
+/** Build match issue */
 export function issueFor(
   match: Match,
   kind: IssueKind,

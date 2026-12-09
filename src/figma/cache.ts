@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** A tiny on-disk cache for Figma responses, so repeated runs do not hit the rate limit. */
+/** Figma disk cache */
 export class DiskCache {
   constructor(
     private readonly dir: string,

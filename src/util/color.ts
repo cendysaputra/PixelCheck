@@ -53,7 +53,7 @@ function parseAlpha(token: string | undefined): number {
 }
 
 function splitArgs(body: string): string[] {
-  // Supports both "r, g, b, a" and "r g b / a".
+  // Comma or slash syntax
   return body
     .replace(/\//g, " ")
     .split(/[\s,]+/)
@@ -70,7 +70,7 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [(r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255];
 }
 
-/** Parse a CSS color string (hex, rgb(a), hsl(a), a few names). Returns null when unknown. */
+/** Parse CSS colour */
 export function parseColor(input: string): RGBA | null {
   const value = input.trim().toLowerCase();
   if (!value) return null;
@@ -98,14 +98,14 @@ export function parseColor(input: string): RGBA | null {
   return { r: Math.round(r), g: Math.round(g), b: Math.round(b), a: parseAlpha(a3) };
 }
 
-/** Format a color as #rrggbb, or #rrggbbaa when it is not fully opaque. */
+/** Format hex colour */
 export function toHex(color: RGBA): string {
   const h = (n: number) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, "0");
   const base = `#${h(color.r)}${h(color.g)}${h(color.b)}`;
   return color.a >= 1 ? base : base + h(color.a * 255);
 }
 
-/** Alpha-composite a color over a background (white by default). */
+/** Flatten over background */
 export function flatten(color: RGBA, background: RGBA = { r: 255, g: 255, b: 255, a: 1 }): RGBA {
   const a = clamp(color.a, 0, 1);
   return {
@@ -116,7 +116,7 @@ export function flatten(color: RGBA, background: RGBA = { r: 255, g: 255, b: 255
   };
 }
 
-/** Convert a Figma color (channels in 0-1) to RGBA. */
+/** Convert Figma colour */
 export function fromFigmaColor(color: { r: number; g: number; b: number; a?: number }, opacity = 1): RGBA {
   return {
     r: Math.round(color.r * 255),

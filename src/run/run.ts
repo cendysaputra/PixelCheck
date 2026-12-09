@@ -9,17 +9,17 @@ import { type RunCheckOptions, runCheck } from "./check.js";
 import { pixelcheckVersion } from "./version.js";
 
 export interface RunOptions extends Omit<RunCheckOptions, "design" | "browser"> {
-  /** Run only the checks with these names. */
+  /** Selected check names */
   only?: string[];
   browser?: Browser;
-  /** Swap in a fake browser launcher for tests. */
+  /** Fake launcher hook */
   launch?: () => Promise<Browser>;
   logger?: Logger;
-  /** Called after each check, e.g. to print progress. */
+  /** Per-check callback */
   onCheck?: (report: CheckReport, index: number, total: number) => void;
 }
 
-/** Pick the checks to run, failing loudly on a name that does not exist. */
+/** Select checks */
 export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: string[]) {
   if (!only || only.length === 0) return config.checks;
   const names = new Set(config.checks.map((c) => c.name));
@@ -30,7 +30,7 @@ export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: st
   return config.checks.filter((c) => only.includes(c.name));
 }
 
-/** Run every selected check with one shared browser and build the run report. */
+/** Run all checks */
 export async function runAll(config: PixelCheckConfig, options: RunOptions = {}): Promise<RunReport> {
   const log = options.logger ?? silentLogger;
   const checks = selectChecks(config, options.only);

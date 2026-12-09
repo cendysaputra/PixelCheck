@@ -19,10 +19,7 @@ const FILE_NAMES: Record<ReportFormat, string> = {
   junit: "junit.xml",
 };
 
-/**
- * Write the chosen report formats to `outDir`, plus each check's images as PNG files
- * (the JSON report points at them). Returns the paths written.
- */
+/** Write report files */
 export function writeReports(run: RunReport, outDir: string, formats: readonly ReportFormat[]): string[] {
   mkdirSync(outDir, { recursive: true });
   const written: string[] = [];

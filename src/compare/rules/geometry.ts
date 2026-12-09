@@ -1,21 +1,18 @@
-import type { Issue, Rect } from "../../types.js";
+import type { Issue } from "../../types.js";
 import { formatPx } from "../../util/units.js";
 import { classify } from "../severity.js";
-import { issueFor, type Rule } from "./context.js";
+import { issueFor, pageBox, type Rule } from "./context.js";
 
 function direction(dx: number, dy: number): string {
-  const parts: string[] = [];
-  if (Math.round(dx) !== 0) parts.push(`${formatPx(Math.abs(dx))} ${dx > 0 ? "right" : "left"}`);
-  if (Math.round(dy) !== 0) parts.push(`${formatPx(Math.abs(dy))} ${dy > 0 ? "lower" : "higher"}`);
+  const x = `${formatPx(Math.abs(dx))} ${dx > 0 ? "right" : "left"}`;
+  const y = `${formatPx(Math.abs(dy))} ${dy > 0 ? "lower" : "higher"}`;
+  const parts = [Math.round(dx) !== 0 && x, Math.round(dy) !== 0 && y].filter(Boolean);
+  // Sub-pixel offset fallback
+  if (parts.length === 0) return Math.abs(dx) >= Math.abs(dy) ? x : y;
   return parts.join(" and ");
 }
 
-/** The page box that a layer should be compared with: text layers use the text box. */
-function pageBox(match: Parameters<Rule>[0]): Rect {
-  return match.design.type === "text" ? (match.element.textBox ?? match.element.box) : match.element.box;
-}
-
-/** Element offset from its design position. */
+/** Position rule */
 export const positionRule: Rule = (match, { tolerances }) => {
   const want = match.design.box;
   const got = pageBox(match);
@@ -34,11 +31,7 @@ export const positionRule: Rule = (match, { tolerances }) => {
   ];
 };
 
-/**
- * Width and height. Text layers only compare height, because glyph widths
- * differ slightly between Figma and browsers, while a height change means the
- * text wraps onto a different number of lines.
- */
+/** Size rule */
 export const sizeRule: Rule = (match, { tolerances }) => {
   const want = match.design.box;
   const got = pageBox(match);

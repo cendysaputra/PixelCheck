@@ -19,7 +19,7 @@ export interface CompareResult {
   summary: Summary;
 }
 
-/** Match design layers to page elements and run every rule. */
+/** Match and compare */
 export function compareDesign(input: CompareInput): CompareResult {
   const { matches, unmatched } = matchDesignToPage(input.design, input.elements, input.match);
   const ctx = { tolerances: input.config.tolerances };
