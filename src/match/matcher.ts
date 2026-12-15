@@ -1,5 +1,6 @@
 import type { DesignNode, Match, PageElement } from "../types.js";
-import { boxScore, proximity, textBoxOf, textScore } from "./score.js";
+import { normalizeText } from "../util/text.js";
+import { boxScore, designMatchText, proximity, textBoxOf, textScoreNormalized } from "./score.js";
 
 export interface MatchOptions {
   /** Min text similarity */
@@ -64,12 +65,14 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
     matches.push(c);
   }
 
-  // Text pass
+  // Text pass, normalized once
   const textCandidates: Candidate[] = [];
+  const textElements = elements.filter((el) => el.text).map((el) => ({ el, text: normalizeText(el.text ?? "") }));
   for (const node of layers) {
-    if (node.type !== "text" || usedDesign.has(node.id)) continue;
-    for (const el of elements) {
-      const score = textScore(node, el, options.minTextSimilarity);
+    if (node.type !== "text" || usedDesign.has(node.id) || !node.text) continue;
+    const designText = designMatchText(node);
+    for (const { el, text } of textElements) {
+      const score = textScoreNormalized(node, designText, el, text, options.minTextSimilarity);
       if (score > 0) textCandidates.push({ design: node, element: el, score, method: "text" });
     }
   }

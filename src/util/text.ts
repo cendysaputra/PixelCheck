@@ -11,31 +11,104 @@ export function normalizeText(input: string): string {
     .toLowerCase();
 }
 
+// Bit-parallel Levenshtein (Myers / Hyyrö), UTF-16 code units
+const peq = new Uint32Array(0x10000);
+
+function myers32(a: string, b: string): number {
+  const n = a.length;
+  const m = b.length;
+  const last = 1 << (n - 1);
+  let pv = -1;
+  let mv = 0;
+  let score = n;
+  for (let i = 0; i < n; i++) peq[a.charCodeAt(i)] = (peq[a.charCodeAt(i)] as number) | (1 << i);
+  for (let j = 0; j < m; j++) {
+    let eq = peq[b.charCodeAt(j)] as number;
+    const xv = eq | mv;
+    eq |= ((eq & pv) + pv) ^ pv;
+    mv |= ~(eq | pv);
+    pv &= eq;
+    if (mv & last) score++;
+    if (pv & last) score--;
+    mv = (mv << 1) | 1;
+    pv = (pv << 1) | ~(xv | mv);
+    mv &= xv;
+  }
+  for (let i = 0; i < n; i++) peq[a.charCodeAt(i)] = 0;
+  return score;
+}
+
+function myersBlocks(a: string, b: string): number {
+  const n = a.length;
+  const m = b.length;
+  const hsize = Math.ceil(n / 32);
+  const vsize = Math.ceil(m / 32);
+  const phc = new Int32Array(hsize).fill(-1);
+  const mhc = new Int32Array(hsize);
+  let score = m;
+  for (let block = 0; block < vsize; block++) {
+    const start = block * 32;
+    const end = Math.min(start + 32, m);
+    const lastBlock = block === vsize - 1;
+    for (let k = start; k < end; k++) peq[b.charCodeAt(k)] = (peq[b.charCodeAt(k)] as number) | (1 << k);
+    let mv = 0;
+    let pv = -1;
+    for (let i = 0; i < n; i++) {
+      const eq = peq[a.charCodeAt(i)] as number;
+      const word = i >>> 5;
+      const pb = ((phc[word] as number) >>> i) & 1;
+      const mb = ((mhc[word] as number) >>> i) & 1;
+      const xv = eq | mv;
+      const xh = ((((eq | mb) & pv) + pv) ^ pv) | eq | mb;
+      let ph = mv | ~(xh | pv);
+      let mh = pv & xh;
+      if (lastBlock) {
+        score += (ph >>> (m - 1)) & 1;
+        score -= (mh >>> (m - 1)) & 1;
+      }
+      if ((ph >>> 31) ^ pb) phc[word] = (phc[word] as number) ^ (1 << i);
+      if ((mh >>> 31) ^ mb) mhc[word] = (mhc[word] as number) ^ (1 << i);
+      ph = (ph << 1) | pb;
+      mh = (mh << 1) | mb;
+      pv = mh | ~(xv | ph);
+      mv = ph & xv;
+    }
+    for (let k = start; k < end; k++) peq[b.charCodeAt(k)] = 0;
+  }
+  return score;
+}
+
 /** Levenshtein distance */
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
-  if (a.length === 0) return b.length;
+  if (a.length < b.length) [a, b] = [b, a];
   if (b.length === 0) return a.length;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  let curr = new Array<number>(b.length + 1).fill(0);
-  for (let i = 1; i <= a.length; i++) {
-    curr[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min((prev[j] ?? 0) + 1, (curr[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
-    }
-    [prev, curr] = [curr, prev];
-  }
-  return prev[b.length] ?? 0;
+  if (a.length <= 32) return myers32(a, b);
+  return myersBlocks(a, b);
+}
+
+/** Bounded Levenshtein: max + 1 when over max */
+export function levenshteinWithin(a: string, b: string, max: number): number {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = levenshtein(a, b);
+  return d > max ? max + 1 : d;
+}
+
+/** Similarity of normalized text, 0 below min */
+export function normalizedSimilarity(na: string, nb: string, min = 0): number {
+  if (na === nb) return 1;
+  const longest = Math.max(na.length, nb.length);
+  const max = Math.floor((1 - min) * longest + 1e-9);
+  const d = levenshteinWithin(na, nb, max);
+  if (d > max) return 0;
+  const sim = 1 - d / longest;
+  return sim < min ? 0 : sim;
 }
 
 /** Normalized text similarity */
 export function textSimilarity(a: string, b: string): number {
-  const na = normalizeText(a);
-  const nb = normalizeText(b);
-  if (!na && !nb) return 1;
-  const longest = Math.max(na.length, nb.length);
-  return 1 - levenshtein(na, nb) / longest;
+  return normalizedSimilarity(normalizeText(a), normalizeText(b));
 }
 
 /** Apply text transform */
