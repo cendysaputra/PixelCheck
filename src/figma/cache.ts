@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Figma disk cache */
@@ -41,8 +41,7 @@ export class DiskCache {
 
   setJson(key: string, value: unknown): void {
     if (!this.enabled) return;
-    mkdirSync(this.dir, { recursive: true });
-    writeFileSync(this.pathFor(key, "json"), JSON.stringify(value));
+    this.write(this.pathFor(key, "json"), JSON.stringify(value));
   }
 
   getBuffer(key: string): Buffer | undefined {
@@ -53,7 +52,22 @@ export class DiskCache {
 
   setBuffer(key: string, value: Buffer): void {
     if (!this.enabled) return;
-    mkdirSync(this.dir, { recursive: true });
-    writeFileSync(this.pathFor(key, "bin"), value);
+    this.write(this.pathFor(key, "bin"), value);
+  }
+
+  /** Write via temp file so readers never see half a file; a failed write only skips caching */
+  private write(path: string, data: string | Buffer): void {
+    const tmp = `${path}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+    try {
+      mkdirSync(this.dir, { recursive: true });
+      writeFileSync(tmp, data);
+      renameSync(tmp, path);
+    } catch {
+      try {
+        rmSync(tmp, { force: true });
+      } catch {
+        // Nothing to clean up
+      }
+    }
   }
 }

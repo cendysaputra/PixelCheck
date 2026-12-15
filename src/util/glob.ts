@@ -1,7 +1,13 @@
+const compiled = new Map<string, RegExp>();
+
 /** Glob to RegExp */
 export function globToRegExp(pattern: string): RegExp {
+  const cached = compiled.get(pattern);
+  if (cached) return cached;
   const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
-  return new RegExp(`^${escaped}$`, "i");
+  const re = new RegExp(`^${escaped}$`, "i");
+  compiled.set(pattern, re);
+  return re;
 }
 
 /** Match any glob */

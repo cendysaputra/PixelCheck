@@ -14,7 +14,9 @@ export function siblingSpacingIssues(matches: Match[], tolerances: Tolerances): 
   const byParent = new Map<string, Match[]>();
   for (const m of matches) {
     const key = m.design.parentId ?? "root";
-    byParent.set(key, [...(byParent.get(key) ?? []), m]);
+    const list = byParent.get(key);
+    if (list) list.push(m);
+    else byParent.set(key, [m]);
   }
 
   const issues: Issue[] = [];

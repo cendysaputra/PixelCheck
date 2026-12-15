@@ -15,7 +15,9 @@ export function toJunit(run: RunReport): string {
     const byLayer = new Map<string, typeof check.issues>();
     for (const issue of check.issues) {
       const key = issue.designNodeName ?? "(page)";
-      byLayer.set(key, [...(byLayer.get(key) ?? []), issue]);
+      const list = byLayer.get(key);
+      if (list) list.push(issue);
+      else byLayer.set(key, [issue]);
     }
     const failing = check.issues.filter(fails);
     out.push(

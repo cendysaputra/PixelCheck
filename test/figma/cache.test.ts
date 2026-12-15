@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -31,5 +31,19 @@ describe("DiskCache", () => {
     cache.setJson("a", 1);
     expect(cache.enabled).toBe(false);
     expect(cache.getJson("a")).toBeUndefined();
+  });
+
+  it("leaves no temp files and never fails the run when the folder is unusable", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pc-cache-"));
+    const cache = new DiskCache(dir, 10);
+    cache.setBuffer("k", Buffer.from("png"));
+    expect(cache.getBuffer("k")?.toString()).toBe("png");
+    expect(readdirSync(dir).some((f) => f.endsWith(".tmp"))).toBe(false);
+
+    const file = join(dir, "not-a-dir");
+    writeFileSync(file, "x");
+    const broken = new DiskCache(file, 10);
+    expect(() => broken.setJson("k", { a: 1 })).not.toThrow();
+    expect(broken.getJson("k")).toBeUndefined();
   });
 });
