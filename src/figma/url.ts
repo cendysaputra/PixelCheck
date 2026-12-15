@@ -43,5 +43,5 @@ export function normalizeNodeId(id: string): string {
 
 /** Figma node link */
 export function figmaNodeLink(fileKey: string, nodeId: string): string {
-  return `https://www.figma.com/design/${fileKey}/?node-id=${nodeId.replace(/:/g, "-")}`;
+  return `https://www.figma.com/design/${encodeURIComponent(fileKey)}/?node-id=${encodeURIComponent(nodeId.replace(/:/g, "-"))}`;
 }

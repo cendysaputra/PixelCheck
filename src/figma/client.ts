@@ -1,7 +1,7 @@
 import { FigmaError } from "../errors.js";
 import type { FigmaImagesResponse, FigmaNodesResponse } from "./api-types.js";
 
-export type FetchLike = (url: string, init?: { headers?: Record<string, string> }) => Promise<{
+export type FetchLike = (url: string, init?: { headers?: Record<string, string>; signal?: AbortSignal }) => Promise<{
   ok: boolean;
   status: number;
   headers: { get(name: string): string | null };
@@ -19,6 +19,8 @@ export interface FigmaClientOptions {
   /** Backoff base ms */
   retryDelayMs?: number;
   sleep?: (ms: number) => Promise<void>;
+  /** Per-request timeout ms, body included */
+  timeoutMs?: number;
 }
 
 export interface ImageOptions {
@@ -29,6 +31,9 @@ export interface ImageOptions {
 /** Max Retry-After wait */
 const MAX_RETRY_AFTER_MS = 60_000;
 
+/** Default request timeout */
+const DEFAULT_TIMEOUT_MS = 60_000;
+
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export class FigmaClient {
@@ -38,6 +43,7 @@ export class FigmaClient {
   private readonly retries: number;
   private readonly retryDelayMs: number;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly timeoutMs: number;
 
   constructor(options: FigmaClientOptions) {
     if (!options.token) {
@@ -53,13 +59,15 @@ export class FigmaClient {
     this.retries = options.retries ?? 3;
     this.retryDelayMs = options.retryDelayMs ?? 1000;
     this.sleep = options.sleep ?? defaultSleep;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
   /** Fetch file nodes */
   async getNodes(fileKey: string, ids: string[], depth?: number): Promise<FigmaNodesResponse> {
-    const params = new URLSearchParams({ ids: ids.join(","), geometry: "paths" });
+    // No vector paths: unused and large
+    const params = new URLSearchParams({ ids: ids.join(",") });
     if (depth !== undefined) params.set("depth", String(depth));
-    return (await this.getJson(`/v1/files/${fileKey}/nodes?${params}`)) as FigmaNodesResponse;
+    return (await this.getJson(`/v1/files/${encodeURIComponent(fileKey)}/nodes?${params}`)) as FigmaNodesResponse;
   }
 
   /** Fetch render URLs */
@@ -69,7 +77,7 @@ export class FigmaClient {
       format: options.format ?? "png",
       scale: String(options.scale ?? 1),
     });
-    const res = (await this.getJson(`/v1/images/${fileKey}?${params}`)) as FigmaImagesResponse;
+    const res = (await this.getJson(`/v1/images/${encodeURIComponent(fileKey)}?${params}`)) as FigmaImagesResponse;
     if (res.err) throw new FigmaError(`Figma could not render the image: ${res.err}`);
     return res.images;
   }
@@ -77,12 +85,23 @@ export class FigmaClient {
   /** Download rendered image */
   async download(url: string): Promise<Buffer> {
     const res = await this.request(url, {});
-    return Buffer.from(await res.arrayBuffer());
+    try {
+      return Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      throw networkError(err, "downloading the rendered image");
+    }
   }
 
   private async getJson(path: string): Promise<unknown> {
     const res = await this.request(this.baseUrl + path, { "X-Figma-Token": this.token });
-    return res.json();
+    try {
+      return await res.json();
+    } catch (err) {
+      if (err instanceof SyntaxError) {
+        throw new FigmaError("Figma sent a response that is not valid JSON.", res.status, "Try again; if it keeps happening, check proxy settings.");
+      }
+      throw networkError(err, "reading Figma's response");
+    }
   }
 
   private async request(url: string, headers: Record<string, string>) {
@@ -90,7 +109,7 @@ export class FigmaClient {
     for (;;) {
       let res: Awaited<ReturnType<FetchLike>>;
       try {
-        res = await this.fetchImpl(url, { headers });
+        res = await this.fetchImpl(url, { headers, signal: AbortSignal.timeout(this.timeoutMs) });
       } catch (err) {
         // Retry network failure
         if (attempt < this.retries) {
@@ -98,12 +117,7 @@ export class FigmaClient {
           attempt++;
           continue;
         }
-        const cause = (err as { cause?: { message?: string } })?.cause?.message;
-        throw new FigmaError(
-          `Could not reach Figma: ${cause ?? (err as Error)?.message ?? String(err)}`,
-          undefined,
-          "Check your internet connection or proxy settings.",
-        );
+        throw networkError(err, "reaching Figma", this.timeoutMs);
       }
       if (res.ok) return res;
       const retryable = res.status === 429 || res.status >= 500;
@@ -124,6 +138,27 @@ export class FigmaClient {
       throw await toFigmaError(res.status, res);
     }
   }
+}
+
+function isTimeout(err: unknown): boolean {
+  const name = (err as { name?: string })?.name;
+  return name === "TimeoutError" || name === "AbortError";
+}
+
+function networkError(err: unknown, doing: string, timeoutMs?: number): FigmaError {
+  if (isTimeout(err)) {
+    return new FigmaError(
+      `Figma did not answer in time while ${doing}${timeoutMs ? ` (${Math.round(timeoutMs / 1000)}s)` : ""}.`,
+      undefined,
+      "Try again, render a smaller node, or use a design snapshot.",
+    );
+  }
+  const cause = (err as { cause?: { message?: string } })?.cause?.message;
+  return new FigmaError(
+    `Could not reach Figma: ${cause ?? (err as Error)?.message ?? String(err)}`,
+    undefined,
+    "Check your internet connection or proxy settings.",
+  );
 }
 
 async function toFigmaError(status: number, res: { text(): Promise<string> }): Promise<FigmaError> {

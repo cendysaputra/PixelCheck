@@ -35,7 +35,7 @@ describe("FigmaClient", () => {
     const { fn, calls } = fakeFetch([{ status: 200, body: { nodes: {} } }]);
     const client = new FigmaClient({ token: "t0k", fetch: fn, sleep: noSleep });
     await client.getNodes("KEY", ["1:2", "3:4"], 2);
-    expect(calls[0]?.url).toBe("https://api.figma.com/v1/files/KEY/nodes?ids=1%3A2%2C3%3A4&geometry=paths&depth=2");
+    expect(calls[0]?.url).toBe("https://api.figma.com/v1/files/KEY/nodes?ids=1%3A2%2C3%3A4&depth=2");
     expect(calls[0]?.headers?.["X-Figma-Token"]).toBe("t0k");
   });
 
@@ -85,5 +85,38 @@ describe("FigmaClient", () => {
     const buf = await new FigmaClient({ token: "t", fetch: fn }).download("https://s3/x.png");
     expect(buf.toString()).toBe("PNGDATA");
     expect(calls[0]?.headers?.["X-Figma-Token"]).toBeUndefined();
+  });
+
+  it("escapes the file key in the request path", async () => {
+    const { fn, calls } = fakeFetch([{ status: 200, body: { nodes: {} } }]);
+    await new FigmaClient({ token: "t", fetch: fn }).getNodes("a/b?c", ["1:2"]);
+    expect(calls[0]?.url).toContain("/v1/files/a%2Fb%3Fc/nodes?");
+  });
+
+  it("turns a response that is not JSON into a FigmaError", async () => {
+    const fn: FetchLike = async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      json: async () => JSON.parse("<html>proxy login</html>"),
+      text: async () => "",
+      arrayBuffer: async () => new ArrayBuffer(0),
+    });
+    await expect(new FigmaClient({ token: "t", fetch: fn }).getNodes("K", ["1:1"])).rejects.toMatchObject({
+      name: "FigmaError",
+      message: expect.stringContaining("not valid JSON"),
+    });
+  });
+
+  it("gives up on a request that never answers", async () => {
+    let calls = 0;
+    const fn: FetchLike = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        calls++;
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      });
+    const client = new FigmaClient({ token: "t", fetch: fn, sleep: noSleep, retries: 1, timeoutMs: 20 });
+    await expect(client.getNodes("K", ["1:1"])).rejects.toThrow(/did not answer in time/);
+    expect(calls).toBe(2);
   });
 });
