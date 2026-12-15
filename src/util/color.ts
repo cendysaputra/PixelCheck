@@ -70,6 +70,112 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [(r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255];
 }
 
+type Vec3 = [number, number, number];
+
+function mul(m: readonly number[], v: Vec3): Vec3 {
+  return [
+    (m[0] as number) * v[0] + (m[1] as number) * v[1] + (m[2] as number) * v[2],
+    (m[3] as number) * v[0] + (m[4] as number) * v[1] + (m[5] as number) * v[2],
+    (m[6] as number) * v[0] + (m[7] as number) * v[1] + (m[8] as number) * v[2],
+  ];
+}
+
+// CSS Color 4 conversion matrices
+const XYZ_D50_TO_LINEAR_SRGB = [
+  3.1341359569958707, -1.6173863321612538, -0.4906619460083532, -0.978795502912089, 1.916254567259524,
+  0.03344273116131949, 0.07195537988411677, -0.2289768264158322, 1.405386058324125,
+];
+const LINEAR_P3_TO_LINEAR_SRGB = [
+  1.2249401762805598, -0.22494017628055996, 0, -0.04205695470968816, 1.0420569547096882, 0, -0.019637554590334432,
+  -0.07863604555063189, 1.0982736001409663,
+];
+
+function gammaEncode(c: number): number {
+  const sign = c < 0 ? -1 : 1;
+  const abs = Math.abs(c);
+  return sign * (abs <= 0.0031308 ? abs * 12.92 : 1.055 * abs ** (1 / 2.4) - 0.055);
+}
+
+function gammaDecode(c: number): number {
+  const sign = c < 0 ? -1 : 1;
+  const abs = Math.abs(c);
+  return sign * (abs <= 0.04045 ? abs / 12.92 : ((abs + 0.055) / 1.055) ** 2.4);
+}
+
+function oklabToLinearSrgb(l: number, a: number, b: number): Vec3 {
+  const l_ = (l + 0.3963377773761749 * a + 0.2158037573099136 * b) ** 3;
+  const m_ = (l - 0.1055613458156586 * a - 0.0638541728258133 * b) ** 3;
+  const s_ = (l - 0.0894841775298119 * a - 1.2914855480194092 * b) ** 3;
+  return [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ];
+}
+
+function labToLinearSrgb(l: number, a: number, b: number): Vec3 {
+  const kappa = 24389 / 27;
+  const epsilon = 216 / 24389;
+  const fy = (l + 16) / 116;
+  const fx = fy + a / 500;
+  const fz = fy - b / 200;
+  const x = fx ** 3 > epsilon ? fx ** 3 : (116 * fx - 16) / kappa;
+  const y = l > kappa * epsilon ? fy ** 3 : l / kappa;
+  const z = fz ** 3 > epsilon ? fz ** 3 : (116 * fz - 16) / kappa;
+  return mul(XYZ_D50_TO_LINEAR_SRGB, [x * 0.3457 / 0.3585, y, z * (1 - 0.3457 - 0.3585) / 0.3585]);
+}
+
+function fromLinear(rgb: Vec3, alpha: number): RGBA {
+  const to255 = (c: number) => Math.round(clamp(gammaEncode(c), 0, 1) * 255);
+  return { r: to255(rgb[0]), g: to255(rgb[1]), b: to255(rgb[2]), a: alpha };
+}
+
+/** Number or percentage, "none" is 0 */
+function component(token: string, percentScale: number): number {
+  if (token === "none") return 0;
+  if (token.endsWith("%")) return (parseFloat(token) / 100) * percentScale;
+  return parseFloat(token);
+}
+
+function hue(token: string): number {
+  if (token === "none") return 0;
+  const value = parseFloat(token);
+  if (token.endsWith("turn")) return value * 360;
+  if (token.endsWith("grad")) return value * 0.9;
+  if (token.endsWith("rad")) return (value * 180) / Math.PI;
+  return value;
+}
+
+function parseModern(name: string, args: string[]): RGBA | null {
+  const [a0 = "0", a1 = "0", a2 = "0", a3] = args;
+  const alpha = a3 === "none" ? 0 : parseAlpha(a3);
+  if (name === "oklab") return fromLinear(oklabToLinearSrgb(component(a0, 1), component(a1, 0.4), component(a2, 0.4)), alpha);
+  if (name === "oklch") {
+    const c = component(a1, 0.4);
+    const h = (hue(a2) * Math.PI) / 180;
+    return fromLinear(oklabToLinearSrgb(component(a0, 1), c * Math.cos(h), c * Math.sin(h)), alpha);
+  }
+  if (name === "lab") return fromLinear(labToLinearSrgb(component(a0, 100), component(a1, 125), component(a2, 125)), alpha);
+  if (name === "lch") {
+    const c = component(a1, 150);
+    const h = (hue(a2) * Math.PI) / 180;
+    return fromLinear(labToLinearSrgb(component(a0, 100), c * Math.cos(h), c * Math.sin(h)), alpha);
+  }
+  return null;
+}
+
+function parseColorFunction(args: string[]): RGBA | null {
+  const [space, a0 = "0", a1 = "0", a2 = "0", a3] = args;
+  const alpha = a3 === "none" ? 0 : parseAlpha(a3);
+  const v: Vec3 = [component(a0, 1), component(a1, 1), component(a2, 1)];
+  if (space === "srgb") return fromLinear([gammaDecode(v[0]), gammaDecode(v[1]), gammaDecode(v[2])], alpha);
+  if (space === "srgb-linear") return fromLinear(v, alpha);
+  if (space === "display-p3") {
+    return fromLinear(mul(LINEAR_P3_TO_LINEAR_SRGB, [gammaDecode(v[0]), gammaDecode(v[1]), gammaDecode(v[2])]), alpha);
+  }
+  return null;
+}
+
 /** Parse CSS colour */
 export function parseColor(input: string): RGBA | null {
   const value = input.trim().toLowerCase();
@@ -79,11 +185,16 @@ export function parseColor(input: string): RGBA | null {
   const named = NAMED[value];
   if (named) return parseHex(named);
 
-  const fn = /^(rgba?|hsla?)\((.*)\)$/.exec(value);
+  const fn = /^(rgba?|hsla?|oklab|oklch|lab|lch|color)\((.*)\)$/.exec(value);
   if (!fn) return null;
-  const [, name, body = ""] = fn;
+  const [, name = "", body = ""] = fn;
   const args = splitArgs(body);
+  if (name === "color") {
+    if (args.length < 4) return null;
+    return validColor(parseColorFunction(args));
+  }
   if (args.length < 3) return null;
+  if (name !== "rgb" && name !== "rgba" && name !== "hsl" && name !== "hsla") return validColor(parseModern(name, args));
   const [a0 = "0", a1 = "0", a2 = "0", a3] = args;
 
   if (name === "rgb" || name === "rgba") {
@@ -96,6 +207,11 @@ export function parseColor(input: string): RGBA | null {
   }
   const [r, g, b] = hslToRgb(parseFloat(a0), parseChannel(a1, 1), parseChannel(a2, 1));
   return { r: Math.round(r), g: Math.round(g), b: Math.round(b), a: parseAlpha(a3) };
+}
+
+function validColor(color: RGBA | null): RGBA | null {
+  if (!color) return null;
+  return [color.r, color.g, color.b, color.a].every(Number.isFinite) ? color : null;
 }
 
 /** Format hex colour */
