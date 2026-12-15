@@ -19,15 +19,58 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   const rr = root.getBoundingClientRect();
   const rootBox: RawBox = { x: rr.left + sx, y: rr.top + sy, width: rr.width, height: rr.height };
 
-  const ignored: Element[] = [];
+  // Walk stops at ignored elements, so a set lookup is enough
+  const ignored = new Set<Element>();
   for (const sel of options.ignore) {
     try {
-      doc.querySelectorAll(sel).forEach((el) => ignored.push(el));
+      doc.querySelectorAll(sel).forEach((el) => ignored.add(el));
     } catch {
       // Skip invalid selector
     }
   }
-  const isIgnored = (el: Element) => ignored.some((ig) => ig === el || ig.contains(el));
+  // Root inside an ignored element counts as ignored
+  let rootIgnored = false;
+  ignored.forEach((ig) => {
+    if (ig !== root && ig.contains(root)) rootIgnored = true;
+  });
+  const isIgnored = (el: Element) => rootIgnored || ignored.has(el);
+
+  // nth-of-type suffix, computed once per parent
+  const typeSuffix = new Map<Element, string>();
+  const nthOfType = (parent: Element, el: Element): string => {
+    if (!typeSuffix.has(el)) {
+      const counts = new Map<string, number>();
+      for (const child of Array.from(parent.children)) counts.set(child.tagName, (counts.get(child.tagName) ?? 0) + 1);
+      const seen = new Map<string, number>();
+      for (const child of Array.from(parent.children)) {
+        const n = (seen.get(child.tagName) ?? 0) + 1;
+        seen.set(child.tagName, n);
+        typeSuffix.set(child, (counts.get(child.tagName) ?? 0) > 1 ? `:nth-of-type(${n})` : "");
+      }
+    }
+    return typeSuffix.get(el) ?? "";
+  };
+
+  // Inline children that read as part of the parent's text, like links in a sentence
+  const isInlineText = (node: Element): boolean => {
+    if (SKIP.has(node.tagName) || isIgnored(node)) return false;
+    const st = getComputedStyle(node);
+    return st.display === "inline" && st.visibility !== "hidden" && st.visibility !== "collapse" && parseFloat(st.opacity) !== 0;
+  };
+  const hasOwnText = (el: Element): boolean =>
+    Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && !!n.textContent && n.textContent.trim() !== "");
+  const textOf = (el: Element, withInline: boolean): string => {
+    let out = "";
+    el.childNodes.forEach((n) => {
+      if (n.nodeType === Node.TEXT_NODE) out += n.textContent ?? "";
+      else if (withInline && n.nodeType === Node.ELEMENT_NODE) {
+        const child = n as Element;
+        if (child.tagName === "BR") out += " ";
+        else if (isInlineText(child)) out += textOf(child, true);
+      }
+    });
+    return out;
+  };
 
   const cssEscape = (value: string) => (window.CSS && CSS.escape ? CSS.escape(value) : value.replace(/[^a-zA-Z0-9_-]/g, "\\$&"));
   const selectorFor = (el: Element): string => {
@@ -44,8 +87,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         parts.unshift(tag);
         break;
       }
-      const same = Array.from(parent.children).filter((c) => c.tagName === cur!.tagName);
-      parts.unshift(same.length > 1 ? `${tag}:nth-of-type(${same.indexOf(cur) + 1})` : tag);
+      parts.unshift(`${tag}${nthOfType(parent, cur)}`);
       cur = parent;
     }
     return parts.join(" > ") || el.tagName.toLowerCase();
@@ -58,15 +100,21 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     height: r.height,
   });
 
-  const ownTextBox = (el: Element, style: CSSStyleDeclaration): RawBox | null => {
+  const ownTextBox = (el: Element, style: CSSStyleDeclaration, withInline: boolean): RawBox | null => {
     let left = Infinity;
     let right = -Infinity;
     let top = Infinity;
     let bottom = -Infinity;
     let onlyText = true;
     el.childNodes.forEach((node) => {
-      if (node.nodeType === Node.ELEMENT_NODE) onlyText = false;
-      if (node.nodeType !== Node.TEXT_NODE || !node.textContent || !node.textContent.trim()) return;
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const child = node as Element;
+        const merged = withInline && (child.tagName === "BR" || isInlineText(child));
+        if (!merged) onlyText = false;
+        if (!merged || child.tagName === "BR" || !(child.textContent ?? "").trim()) return;
+      } else if (node.nodeType !== Node.TEXT_NODE || !node.textContent || !node.textContent.trim()) {
+        return;
+      }
       const range = doc.createRange();
       range.selectNodeContents(node);
       const r = range.getBoundingClientRect();
@@ -124,11 +172,9 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     if (sized && !hidden) {
       myId = `e${elements.length}`;
       ids.set(el, myId);
-      let text = "";
-      el.childNodes.forEach((n) => {
-        if (n.nodeType === Node.TEXT_NODE) text += n.textContent ?? "";
-      });
-      text = text.replace(/\s+/g, " ").trim();
+      // Include inline children only when the element has text of its own
+      const withInline = hasOwnText(el);
+      let text = textOf(el, withInline).replace(/\s+/g, " ").trim();
       const tag = el.tagName.toLowerCase();
       if (!text && (tag === "input" || tag === "button") && (el as HTMLInputElement).value) {
         text = String((el as HTMLInputElement).value).trim();
@@ -139,7 +185,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         selector: selectorFor(el),
         tag,
         box: toBox(rect),
-        textBox: text ? ownTextBox(el, style) : null,
+        textBox: text ? ownTextBox(el, style, withInline) : null,
         parentId,
         depth,
         text,

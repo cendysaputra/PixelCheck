@@ -7,6 +7,7 @@ import { hasChromium } from "../helpers/browser.js";
 import { FIXTURES } from "../helpers/fixtures.js";
 
 const landing = pathToFileURL(join(FIXTURES, "site", "landing.html")).href;
+const inline = pathToFileURL(join(FIXTURES, "site", "inline.html")).href;
 
 describe.skipIf(!hasChromium())("capturePage (Chromium)", () => {
   it("collects visible elements with styles and a screenshot", async () => {
@@ -35,6 +36,21 @@ describe.skipIf(!hasChromium())("capturePage (Chromium)", () => {
     expect(nav?.borderColor).toEqual({ r: 229, g: 231, b: 235, a: 1 });
 
     expect(result.elements.find((e) => e.text === "We use cookies.")).toBeUndefined();
+  });
+
+  it("keeps links inside a sentence and reads oklch colors", async () => {
+    const result = await capturePage(inline, { viewport: { width: 1280, height: 720 } });
+    const note = result.elements.find((e) => e.tag === "p");
+    expect(note?.text).toBe("Read our privacy policy for all details.");
+    expect(note?.textBox?.width).toBeGreaterThan(200);
+    expect(note?.color).toBeDefined();
+    expect(result.elements.find((e) => e.tag === "a")?.text).toBe("privacy policy");
+    // No own text, so the wrapper still leaves the text to its child
+    expect(result.elements.find((e) => e.tag === "div" && e.selector.endsWith("div:nth-of-type(1)"))?.text).toBe("");
+    expect(result.elements.find((e) => e.text === "Only child text")?.tag).toBe("span");
+    const badge = result.elements.find((e) => e.text === "New");
+    expect(badge?.background?.a).toBe(1);
+    expect(badge?.background?.b).toBeGreaterThan(200);
   });
 
   it("measures relative to a root element and skips ignored ones", async () => {
