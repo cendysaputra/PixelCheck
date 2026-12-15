@@ -11,6 +11,8 @@ First version.
 - `pixelcheck init` writes a starter config; `pixelcheck.schema.json` gives editor hints.
 - Layers pair by `data-figma` tags or config selectors, then by text, then by overlap.
 - `root` compares one section of a page with a frame.
-- Figma responses are cached on disk and requests retry on rate limits.
+- Figma responses are cached on disk; requests retry on rate limits and time out after 60 seconds.
+- Colours written as `oklch()`, `oklab()`, `lab()`, `lch()` or `color()` (as Tailwind v4 does) are compared like any other colour.
+- Links and other inline text inside a sentence count as part of that sentence.
 - Library API: `compare()`, `runAll()`, `runCheck()` and every building block.
 - `npm run demo` shows a report without a Figma account.
