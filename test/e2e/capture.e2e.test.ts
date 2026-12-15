@@ -46,7 +46,9 @@ describe.skipIf(!hasChromium())("capturePage (Chromium)", () => {
     expect(note?.color).toBeDefined();
     expect(result.elements.find((e) => e.tag === "a")?.text).toBe("privacy policy");
     // No own text, so the wrapper still leaves the text to its child
-    expect(result.elements.find((e) => e.tag === "div" && e.selector.endsWith("div:nth-of-type(1)"))?.text).toBe("");
+    const wrap = result.elements.find((e) => e.tag === "div" && e.selector.endsWith("div:nth-of-type(1)"));
+    expect(wrap).toBeDefined();
+    expect(wrap?.text).toBeUndefined();
     expect(result.elements.find((e) => e.text === "Only child text")?.tag).toBe("span");
     const badge = result.elements.find((e) => e.text === "New");
     expect(badge?.background?.a).toBe(1);
