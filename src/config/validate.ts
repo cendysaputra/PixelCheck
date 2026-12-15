@@ -33,6 +33,13 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     else if (names.has(check.name)) problems.push(`${label} is defined twice.`);
     names.add(check.name);
 
+    const typeProblems = checkFieldTypes(check as unknown as Record<string, unknown>);
+    if (typeProblems.length > 0) {
+      // Later checks assume these types
+      for (const p of typeProblems) problems.push(`${label}: ${p}`);
+      return;
+    }
+
     if (!check.url) problems.push(`${label} needs a url.`);
     else if (!isHttpUrl(check.url) && !check.url.startsWith("file:")) {
       problems.push(`${label}: url must start with http://, https:// or file:.`);
@@ -54,6 +61,31 @@ export function assertValidConfig(config: PixelCheckConfig): void {
   if (problems.length > 0) {
     throw new ConfigError(`Invalid configuration:\n  - ${problems.join("\n  - ")}`);
   }
+}
+
+const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor"];
+const LIST_FIELDS = ["hide", "ignore", "ignoreLayers"];
+
+/** Wrong value types in a check */
+function checkFieldTypes(check: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  for (const key of STRING_FIELDS) {
+    if (check[key] !== undefined && typeof check[key] !== "string") out.push(`${key} must be text.`);
+  }
+  for (const key of LIST_FIELDS) {
+    const v = check[key];
+    if (v !== undefined && (!Array.isArray(v) || v.some((x) => typeof x !== "string"))) out.push(`${key} must be a list of selectors.`);
+  }
+  const sel = check.selectors;
+  if (sel !== undefined && (!sel || typeof sel !== "object" || Array.isArray(sel) || Object.values(sel).some((x) => typeof x !== "string"))) {
+    out.push("selectors must map layer names to CSS selectors.");
+  }
+  if (check.delay !== undefined && (typeof check.delay !== "number" || !Number.isFinite(check.delay))) out.push("delay must be a number of milliseconds.");
+  const vp = check.viewport as Record<string, unknown> | undefined;
+  if (vp !== undefined && (!vp || typeof vp !== "object" || typeof vp.width !== "number" || typeof vp.height !== "number")) {
+    out.push("viewport needs numeric width and height.");
+  }
+  return out;
 }
 
 function isHttpUrl(value: string): boolean {

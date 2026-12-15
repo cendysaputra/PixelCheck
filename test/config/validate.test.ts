@@ -55,4 +55,28 @@ describe("assertValidConfig", () => {
   it("throws with every problem listed", () => {
     expect(() => assertValidConfig(mergeConfig({ checks: [{ name: "", url: "" }] }))).toThrow(/needs a name[\s\S]*needs a url/);
   });
+
+  it("reports wrong value types instead of crashing", () => {
+    const bad = {
+      name: "Home",
+      url: 42,
+      figma: "https://www.figma.com/design/K/x?node-id=1-2",
+      root: 7,
+      hide: ".banner",
+      ignore: [1],
+      selectors: ["a"],
+      delay: "500",
+      viewport: { width: "1280", height: 720 },
+    };
+    const problems = findConfigProblems(mergeConfig({ checks: [bad as never] }));
+    expect(problems).toEqual([
+      'Check "Home": url must be text.',
+      'Check "Home": root must be text.',
+      'Check "Home": hide must be a list of selectors.',
+      'Check "Home": ignore must be a list of selectors.',
+      'Check "Home": selectors must map layer names to CSS selectors.',
+      'Check "Home": delay must be a number of milliseconds.',
+      'Check "Home": viewport needs numeric width and height.',
+    ]);
+  });
 });
