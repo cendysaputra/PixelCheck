@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ConfigError } from "../../src/errors.js";
 import { expandEnv, findConfigFile, loadConfigFile } from "../../src/config/load.js";
 
 function tempDir() {
@@ -50,5 +51,16 @@ describe("loadConfigFile", () => {
     writeFileSync(arr, "[]");
     expect(() => loadConfigFile(arr)).toThrow(/JSON object/);
     expect(() => loadConfigFile(join(dir, "missing.json"))).toThrow(/Cannot read/);
+  });
+
+  it("explains a non-text outDir or design instead of crashing on it", () => {
+    const dir = tempDir();
+    const out = join(dir, "out.json");
+    writeFileSync(out, JSON.stringify({ outDir: 5, checks: [] }));
+    expect(() => loadConfigFile(out)).toThrow(ConfigError);
+    expect(() => loadConfigFile(out)).toThrow(/"outDir" must be a folder path/);
+    const design = join(dir, "design.json");
+    writeFileSync(design, JSON.stringify({ checks: [{ name: "home", url: "https://site.test/", design: 5 }] }));
+    expect(loadConfigFile(design).checks?.[0]?.design).toBe(5);
   });
 });
