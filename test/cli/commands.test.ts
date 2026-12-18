@@ -71,6 +71,18 @@ describe("init", () => {
     expect(readFileSync(join(dir, "pixelcheck.config.json"), "utf8")).toContain('"checks"');
   });
 
+  it("adds the cache and report folders to an existing .gitignore once", async () => {
+    const project = mkdtempSync(join(tmpdir(), "pixelcheck-init-"));
+    writeFileSync(join(project, ".gitignore"), "node_modules\n/pixelcheck-report");
+    const io = memoryIO(project);
+    expect(await main(["init"], io)).toBe(0);
+    expect(readFileSync(join(project, ".gitignore"), "utf8")).toBe("node_modules\n/pixelcheck-report\n.pixelcheck-cache/\n");
+    expect(io.out()).toContain("Added .pixelcheck-cache/ to .gitignore.");
+    expect(await main(["init", "--force"], memoryIO(project))).toBe(0);
+    expect(readFileSync(join(project, ".gitignore"), "utf8")).toBe("node_modules\n/pixelcheck-report\n.pixelcheck-cache/\n");
+    rmSync(project, { recursive: true, force: true });
+  });
+
   it("shows help for each command", async () => {
     for (const cmd of ["compare", "snapshot", "init"]) {
       const io = memoryIO(dir);

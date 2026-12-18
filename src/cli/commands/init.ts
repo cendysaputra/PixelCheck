@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_FILE_NAMES } from "../../config/defaults.js";
 import { ConfigError } from "../../errors.js";
@@ -39,9 +39,24 @@ export async function initCommand(args: string[], io: CliIO): Promise<number> {
     throw new ConfigError(`${CONFIG_FILE_NAMES[0]} already exists.`, "Use --force to overwrite it.");
   }
   writeFileSync(path, JSON.stringify(STARTER_CONFIG, null, 2) + "\n");
+  const ignored = addToGitignore(io.cwd, [".pixelcheck-cache/", `${STARTER_CONFIG.outDir}/`]);
   io.stdout(
     `Wrote ${CONFIG_FILE_NAMES[0]}.\n` +
+      (ignored.length ? `Added ${ignored.join(" and ")} to .gitignore.\n` : "") +
       "Next: set SITE_URL and FIGMA_TOKEN, paste your frame link into \"figma\", then run pixelcheck compare.\n",
   );
   return EXIT.ok;
+}
+
+/** Add the cache and report folders to an existing .gitignore; returns the lines added */
+export function addToGitignore(dir: string, entries: string[]): string[] {
+  const path = join(dir, ".gitignore");
+  if (!existsSync(path)) return [];
+  const text = readFileSync(path, "utf8");
+  const have = new Set(text.split(/\r?\n/).map((l) => l.trim().replace(/^\//, "").replace(/\/$/, "")));
+  const missing = entries.filter((e) => !have.has(e.replace(/\/$/, "")));
+  if (missing.length === 0) return [];
+  const prefix = text.length > 0 && !text.endsWith("\n") ? "\n" : "";
+  appendFileSync(path, `${prefix}${missing.join("\n")}\n`);
+  return missing;
 }
