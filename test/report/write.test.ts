@@ -32,4 +32,12 @@ describe("writeReports", () => {
     expect(existsSync(join(dir, "report.json"))).toBe(true);
     expect(existsSync(join(dir, "report.html"))).toBe(false);
   });
+
+  it("writes image files only for the JSON report, which links to them", () => {
+    dir = mkdtempSync(join(tmpdir(), "pixelcheck-report-"));
+    const page = writePng(solidPng(4, 4, [255, 255, 255]));
+    const written = writeReports(buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0"), dir, ["html", "markdown"]);
+    expect(written.map((p) => p.slice(dir.length + 1)).sort()).toEqual(["report.html", "report.md"]);
+    expect(existsSync(join(dir, "landing"))).toBe(false);
+  });
 });

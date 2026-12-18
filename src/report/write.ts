@@ -26,8 +26,10 @@ export function writeReports(run: RunReport, outDir: string, formats: readonly R
   const imageFiles: ImageFiles = {};
   const used = new Set<string>();
 
+  // Only report.json points at image files; the HTML report carries its images inline
+  const wantFiles = formats.includes("json");
   for (const check of run.checks) {
-    if (!check.images) continue;
+    if (!check.images || !wantFiles) continue;
     let dir = slugify(check.name);
     for (let n = 2; used.has(dir); n++) dir = `${slugify(check.name)}-${n}`;
     used.add(dir);
