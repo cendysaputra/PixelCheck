@@ -20,7 +20,7 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
   }
   if (!values.figma) throw new ConfigError("snapshot needs --figma <frame link>.", "Run pixelcheck snapshot --help.");
   if (!values.out) throw new ConfigError("snapshot needs --out <file>, e.g. designs/home.json.");
-  const token = resolveToken(values, io);
+  const token = await resolveToken(values, io);
   if (!token) {
     throw new ConfigError(
       "No Figma token.",

@@ -6,6 +6,8 @@ export interface CliIO {
   cwd: string;
   /** Colour terminal support */
   color: boolean;
+  /** Read all of standard input (for --token-stdin) */
+  readStdin?: () => Promise<string>;
 }
 
 export function processIO(): CliIO {
@@ -15,6 +17,11 @@ export function processIO(): CliIO {
     env: process.env,
     cwd: process.cwd(),
     color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR && process.env.TERM !== "dumb",
+    readStdin: async () => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk as Buffer));
+      return Buffer.concat(chunks).toString("utf8");
+    },
   };
 }
 

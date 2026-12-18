@@ -32,6 +32,13 @@ describe("snapshot", () => {
     expect(io.out()).toContain("with render");
   });
 
+  it("takes the token from standard input", async () => {
+    const io = { ...memoryIO(dir), readStdin: async () => "figd_stdin\n" };
+    const code = await main(["snapshot", "--figma", link, "--out", "designs/stdin.json", "--token-stdin"], io, { fetch });
+    expect(code).toBe(0);
+    expect(fetch).toHaveBeenLastCalledWith(link, expect.objectContaining({ token: "figd_stdin" }));
+  });
+
   it("needs a link, an output file and a token", async () => {
     for (const args of [["snapshot", "--out", "x.json"], ["snapshot", "--figma", link]]) {
       expect(await main(args, memoryIO(dir, { FIGMA_TOKEN: "t" }), { fetch })).toBe(2);

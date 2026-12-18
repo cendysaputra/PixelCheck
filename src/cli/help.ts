@@ -35,6 +35,7 @@ Options
       --no-visual          Skip the pixel diff
       --no-cache           Always fetch from Figma
       --token <token>      Figma token; prefer the FIGMA_TOKEN variable
+      --token-stdin        Read the Figma token from standard input
   -q, --quiet              Print only the summary line
   -v, --verbose            Print debug details
 
@@ -54,6 +55,7 @@ Options
       --no-image             Leave out the PNG render (no pixel diff later)
       --ignore-layer <glob>  Drop layers by name, e.g. "Annotations/*" (repeatable)
       --token <token>        Figma token; prefer the FIGMA_TOKEN variable
+      --token-stdin          Read the Figma token from standard input
   -q, --quiet                Print nothing on success
 `;
 

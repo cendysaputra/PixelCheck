@@ -16,6 +16,7 @@ export const COMPARE_OPTIONS = {
   "no-visual": { type: "boolean" },
   "no-cache": { type: "boolean" },
   token: { type: "string" },
+  "token-stdin": { type: "boolean" },
   quiet: { type: "boolean", short: "q" },
   verbose: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },
@@ -27,6 +28,7 @@ export const SNAPSHOT_OPTIONS = {
   "no-image": { type: "boolean" },
   "ignore-layer": { type: "string", multiple: true },
   token: { type: "string" },
+  "token-stdin": { type: "boolean" },
   quiet: { type: "boolean", short: "q" },
   help: { type: "boolean", short: "h" },
 } as const;

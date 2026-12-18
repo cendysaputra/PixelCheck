@@ -29,7 +29,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   const run = await runAll(config, {
     ...deps,
     only: splitList(values.only),
-    token: resolveToken(values, io),
+    token: await resolveToken(values, io),
     cacheDir: join(io.cwd, ".pixelcheck-cache"),
     logger,
   });
