@@ -31,7 +31,21 @@ When the design changes, run the same commands again and commit. The diff in the
 
 [examples/github-actions.yml](../examples/github-actions.yml) builds the site, serves it on port 3000, runs PixelCheck, appends `report.md` to the job summary and uploads the HTML report as an artifact. Replace the build and serve steps with your own.
 
-For a site that already has preview deployments (Vercel, Netlify, a staging server), skip the build and set `SITE_URL` to the preview address instead.
+For a site that already has preview deployments (Vercel, Netlify, a staging server), skip the build and set `SITE_URL` to the preview address instead. If the preview is protected, pass the bypass header from a secret:
+
+```json
+{ "defaults": { "headers": { "x-vercel-protection-bypass": "${VERCEL_BYPASS}" } } }
+```
+
+```yaml
+        env:
+          SITE_URL: ${{ steps.preview.outputs.url }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+```
+
+Basic auth (`auth`) and saved login sessions (`storageState`) work the same way; see [configuration.md](configuration.md#staging-sites-behind-a-login).
+
+If CI does need a Figma token (checks that use `figma` links), store it as a secret and pass it as `FIGMA_TOKEN`, never with `--token` in the command, which shows up in logs and the process list.
 
 ## Exit codes
 
@@ -42,12 +56,18 @@ For a site that already has preview deployments (Vercel, Netlify, a staging serv
 | 2 | Bad options or config | Fix the workflow or config |
 | 3 | Figma or the browser failed (page down, token wrong, rate limited) | Re-run, or check the server step |
 
+With exit code 3 the reports are still written: the checks that could run have their results, and the ones that could not are marked **could not run** with the reason.
+
 Start with `"failOn": "never"` while the team gets used to the reports, then move to `error`. `warning` is strict; most sites have a few 1px differences nobody will fix.
 
 ## Fonts on CI machines
 
 A CI runner has few fonts installed. If your site loads its fonts from the web (Google Fonts, self-hosted files), nothing changes. If it relies on a font installed on designers' machines, the page falls back to another font in CI and PixelCheck reports a font family mismatch on every text layer, which is correct but noisy. Load the font on the page, or install it in the workflow before the compare step.
 
+## Posting the report in a pull request
+
+`report.md` is safe to post as a PR comment or job summary: text taken from the page cannot @mention people, link or cross-reference issues, or turn into links and images. Set `FORCE_COLOR=1` in the job to get the coloured terminal summary in the log.
+
 ## Test views
 
-With `junit` in `formats`, each check becomes a test suite and each design layer a test case, so tools that read JUnit XML (GitLab, Jenkins, Azure DevOps, GitHub actions that publish test results) list failures per layer.
+With `junit` in `formats`, each check becomes a test suite and each design layer a test case, so tools that read JUnit XML (GitLab, Jenkins, Azure DevOps, GitHub actions that publish test results) list failures per layer. A check that could not run shows as a test error, apart from the failed comparisons.
