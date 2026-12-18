@@ -24,6 +24,8 @@ export function escapeMarkdownCell(value: unknown): string {
     .replace(/\|/g, "\\|")
     .replace(/\r\n?|\n/g, " ")
     .replace(/</g, "&lt;")
+    // [text](url) and ![alt](src) in page text would become links or load images in the comment
+    .replace(/[[\]]/g, (c) => `\\${c}`)
     // Page text like "Contact @support" must not notify a GitHub user or team in a PR comment
     .replace(/@(?=[A-Za-z0-9])/g, `@${ZWSP}`)
     // "#12", "GH-12" and "owner/repo#12" would link (and cross-reference) issues; colours like #111111 stay as they are

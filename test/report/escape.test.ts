@@ -33,6 +33,12 @@ describe("escape helpers", () => {
     expect(escapeMarkdownCell("Step #1")).toBe("Step #\u200B1");
   });
 
+  it("keeps page text from making links or images", () => {
+    expect(escapeMarkdownCell("[Win a prize](https://evil.test) ![x](https://t.test/p.gif)")).toBe(
+      "\\[Win a prize\\](https://evil.test) !\\[x\\](https://t.test/p.gif)",
+    );
+  });
+
   it("strips terminal control characters", () => {
     expect(stripControl("Hero\u001b[2J\u001b]0;pwned\u0007 Title")).toBe("Hero[2J]0;pwned Title");
     expect(stripControl("a\nb\tc\u009bd")).toBe("a b\tcd");

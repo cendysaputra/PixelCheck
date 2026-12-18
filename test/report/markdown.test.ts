@@ -29,6 +29,12 @@ describe("toMarkdown", () => {
     expect(md).toContain("@\u200Bacme");
   });
 
+  it("escapes brackets in layer and frame names but keeps the design link", () => {
+    const check = sampleCheck({ design: { ...sampleCheck().design, frame: { name: "Home [v2]", width: 1280, height: 720 } } });
+    const md = toMarkdown(buildRunReport([check], "error", "0.1.0"));
+    expect(md).toContain("Design: [Home \\[v2\\]](https://www.figma.com/design/AbC123/?node-id=1-2)");
+  });
+
   it("cuts long tables and can hide info rows", () => {
     const md = toMarkdown(run, { maxIssues: 1, hideInfo: true });
     expect(md).toContain("…and 1 more.");
