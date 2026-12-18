@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toJunit } from "../../src/report/junit.js";
 import { buildRunReport } from "../../src/report/totals.js";
-import { sampleCheck } from "../helpers/report.js";
+import { brokenCheck, sampleCheck } from "../helpers/report.js";
 
 describe("toJunit", () => {
   it("turns issues at failOn into failures", () => {
@@ -23,5 +23,13 @@ describe("toJunit", () => {
 
   it("never fails with failOn never", () => {
     expect(toJunit(buildRunReport([sampleCheck()], "never", "0.1.0"))).toContain('failures="0"');
+  });
+
+  it("reports a check that could not run as a test error", () => {
+    const xml = toJunit(buildRunReport([sampleCheck(), brokenCheck()], "error", "0.1.0"));
+    expect(xml).toContain('<testsuites name="pixelcheck" tests="11" failures="1" errors="1">');
+    expect(xml).toContain('<testsuite name="pricing" tests="1" failures="0" errors="1"');
+    expect(xml).toContain('<error type="not-run" message="https://x.test/pricing answered with HTTP 502.">');
+    expect(xml).toContain("Check the URL.</error>");
   });
 });

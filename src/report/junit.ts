@@ -9,9 +9,23 @@ export function toJunit(run: RunReport): string {
   const { failOn } = run;
   const fails = (i: Issue) => failOn !== "never" && atLeast(i.severity, failOn);
   const failures = run.checks.reduce((n, c) => n + c.issues.filter(fails).length, 0);
-  out.push(`<testsuites name="pixelcheck" tests="${run.checks.reduce((n, c) => n + Math.max(1, c.summary.layers), 0)}" failures="${failures}">`);
+  const notRun = run.checks.filter((c) => c.error).length;
+  out.push(
+    `<testsuites name="pixelcheck" tests="${run.checks.reduce((n, c) => n + Math.max(1, c.summary.layers), 0)}" failures="${failures}"${notRun ? ` errors="${notRun}"` : ""}>`,
+  );
 
   for (const check of run.checks) {
+    if (check.error) {
+      const text = check.error.hint ? `${check.error.message}\n${check.error.hint}` : check.error.message;
+      out.push(
+        `  <testsuite name="${x(check.name)}" tests="1" failures="0" errors="1" time="0.000" timestamp="${x(check.startedAt)}">`,
+        `    <testcase classname="${x(check.name)}" name="page">`,
+        `      <error type="not-run" message="${x(check.error.message)}">${x(text)}</error>`,
+        "    </testcase>",
+        "  </testsuite>",
+      );
+      continue;
+    }
     const byLayer = new Map<string, typeof check.issues>();
     for (const issue of check.issues) {
       const key = issue.designNodeName ?? "(page)";
