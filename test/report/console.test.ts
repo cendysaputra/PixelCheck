@@ -17,6 +17,18 @@ describe("toConsole", () => {
     expect(text).not.toContain("\u001b[");
   });
 
+  it("keeps control characters from page text and layer names out of the terminal", () => {
+    const base = sampleCheck();
+    const evil = buildRunReport(
+      [sampleCheck({ issues: base.issues.map((i) => ({ ...i, designNodeName: "Hero\u001b[2J", message: `${i.message}\u001b]0;x\u0007` })) })],
+      "error",
+      "0.1.0",
+    );
+    const text = toConsole(evil, { minSeverity: "info" });
+    expect(text).not.toMatch(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/);
+    expect(text).toContain("Hero[2J");
+  });
+
   it("can colour output, show info and cut the list", () => {
     const text = toConsole(run, { color: true, minSeverity: "info", maxIssues: 2 });
     expect(text).toContain("\u001b[31m");

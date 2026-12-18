@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, escapeMarkdownCell, escapeXml, slugify } from "../../src/report/escape.js";
+import { escapeHtml, escapeMarkdownCell, escapeXml, slugify, stripControl } from "../../src/report/escape.js";
 
 describe("escape helpers", () => {
   it("escapes HTML", () => {
@@ -10,10 +10,19 @@ describe("escape helpers", () => {
 
   it("escapes XML and drops control characters", () => {
     expect(escapeXml("it's\u0007 <ok>")).toBe("it&apos;s &lt;ok&gt;");
+    expect(escapeXml("a\uFFFEb\uFFFFc")).toBe("abc");
   });
 
   it("escapes Markdown table cells", () => {
     expect(escapeMarkdownCell("a | b\nc <div>")).toBe("a \\| b c &lt;div>");
+    // A lone CR also ends a Markdown line, which would break out of the table row
+    expect(escapeMarkdownCell("a\r| x |\r\nb")).toBe("a \\| x \\| b");
+  });
+
+  it("strips terminal control characters", () => {
+    expect(stripControl("Hero\u001b[2J\u001b]0;pwned\u0007 Title")).toBe("Hero[2J]0;pwned Title");
+    expect(stripControl("a\nb\tc\u009bd")).toBe("a b\tcd");
+    expect(stripControl(undefined)).toBe("");
   });
 
   it("slugifies names", () => {

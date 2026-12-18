@@ -1,5 +1,6 @@
 import { atLeast } from "../compare/severity.js";
 import type { Severity } from "../types.js";
+import { stripControl as safe } from "./escape.js";
 import { checkFailed } from "./totals.js";
 import type { RunReport } from "./types.js";
 
@@ -34,15 +35,15 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     const failed = checkFailed(check.issues, run.failOn);
     const s = check.summary;
     lines.push(
-      `${failed ? paint("red", "✖") : paint("green", "✔")} ${paint("bold", check.name)} ` +
+      `${failed ? paint("red", "✖") : paint("green", "✔")} ${paint("bold", safe(check.name))} ` +
         paint("dim", `score ${s.score} · ${s.errors} errors · ${s.warnings} warnings · ${s.matched}/${s.layers} layers matched`) +
         (check.visual ? paint("dim", ` · ${check.visual.diffPercent}% pixels differ`) : ""),
     );
-    for (const note of check.notes) lines.push(`  ${paint("yellow", "!")} ${note}`);
+    for (const note of check.notes) lines.push(`  ${paint("yellow", "!")} ${safe(note)}`);
     const shown = check.issues.filter((i) => atLeast(i.severity, min));
     for (const i of shown.slice(0, max)) {
-      const where = i.designNodeName ? paint("bold", i.designNodeName) + " " : "";
-      lines.push(`  ${tag[i.severity]} ${where}${i.message}`);
+      const where = i.designNodeName ? paint("bold", safe(i.designNodeName)) + " " : "";
+      lines.push(`  ${tag[i.severity]} ${where}${safe(i.message)}`);
     }
     if (shown.length > max) lines.push(paint("dim", `  …and ${shown.length - max} more in the report`));
   }
