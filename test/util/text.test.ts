@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyTextTransform, levenshtein, normalizeText, textSimilarity, truncate } from "../../src/util/text.js";
+import { applyTextTransform, closestMatch, levenshtein, normalizeText, textSimilarity, truncate } from "../../src/util/text.js";
 
 describe("normalizeText", () => {
   it("collapses whitespace, unifies quotes and lowercases", () => {
@@ -40,5 +40,13 @@ describe("truncate", () => {
   it("keeps short text and shortens long text", () => {
     expect(truncate("short")).toBe("short");
     expect(truncate("a".repeat(50), 10)).toBe("aaaaaaaaa…");
+  });
+});
+
+describe("closestMatch", () => {
+  it("finds the word a typo was meant to be", () => {
+    expect(closestMatch("tolerance", ["tolerances", "failOn"])).toBe("tolerances");
+    expect(closestMatch("IGNORELAYER", ["ignore", "ignoreLayers"])).toBe("ignoreLayers");
+    expect(closestMatch("banana", ["tolerances", "failOn"])).toBeUndefined();
   });
 });

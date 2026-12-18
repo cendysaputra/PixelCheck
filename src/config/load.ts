@@ -1,8 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { ConfigError } from "../errors.js";
+import { closestMatch } from "../util/text.js";
 import { CONFIG_FILE_NAMES } from "./defaults.js";
 import type { UserConfig } from "./types.js";
+
+/** Options a config file may set */
+export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "visual", "cacheMinutes", "defaults", "checks"];
 
 /** Find config file */
 export function findConfigFile(dir: string): string | null {
@@ -49,6 +53,14 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
     throw new ConfigError(`Config file ${path} must contain a JSON object.`);
   }
   const shape = parsed as Record<string, unknown>;
+  const unknown = Object.keys(shape).filter((k) => !TOP_LEVEL_KEYS.includes(k));
+  if (unknown.length > 0) {
+    const lines = unknown.map((k) => {
+      const near = closestMatch(k, TOP_LEVEL_KEYS);
+      return near ? `"${k}" (did you mean "${near}"?)` : `"${k}"`;
+    });
+    throw new ConfigError(`Config file ${path} has unknown option${unknown.length === 1 ? "" : "s"} ${lines.join(", ")}.`, `Known options: ${TOP_LEVEL_KEYS.filter((k) => k !== "$schema").join(", ")}.`);
+  }
   if (shape.checks !== undefined && (!Array.isArray(shape.checks) || shape.checks.some((c) => !c || typeof c !== "object" || Array.isArray(c)))) {
     throw new ConfigError(`Config file ${path}: "checks" must be a list of objects.`);
   }

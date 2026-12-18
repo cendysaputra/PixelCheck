@@ -131,3 +131,19 @@ export function truncate(text: string, max = 40): string {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length <= max ? clean : clean.slice(0, max - 1) + "…";
 }
+
+/** Closest known word for a typo, case-insensitive, or undefined when nothing is close (at most 2 edits, or 3 for long words) */
+export function closestMatch(word: string, known: readonly string[]): string | undefined {
+  const w = word.toLowerCase();
+  let best: string | undefined;
+  let bestDistance = Infinity;
+  for (const k of known) {
+    const d = levenshtein(w, k.toLowerCase());
+    if (d < bestDistance) {
+      best = k;
+      bestDistance = d;
+    }
+  }
+  const allowed = w.length > 8 ? 3 : 2;
+  return bestDistance <= allowed ? best : undefined;
+}

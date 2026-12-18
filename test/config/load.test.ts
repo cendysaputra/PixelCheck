@@ -77,4 +77,11 @@ describe("loadConfigFile", () => {
     writeFileSync(path, JSON.stringify({ defaults: { storageState: "auth.json" }, checks: [] }));
     expect(loadConfigFile(path, {}).defaults?.storageState).toBe(join(dir, "auth.json"));
   });
+
+  it("rejects unknown options and suggests the one that was meant", () => {
+    const dir = tempDir();
+    const path = join(dir, "pixelcheck.config.json");
+    writeFileSync(path, JSON.stringify({ tolerance: { color: { warn: 1 } }, failon: "warning", banana: 1, checks: [] }));
+    expect(() => loadConfigFile(path, {})).toThrow(/unknown options "tolerance" \(did you mean "tolerances"\?\), "failon" \(did you mean "failOn"\?\), "banana"\./);
+  });
 });
