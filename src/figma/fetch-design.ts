@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { FigmaError } from "../errors.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import type { FigmaNodesResponse } from "./api-types.js";
@@ -33,7 +34,9 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
   const client = options.client ?? new FigmaClient({ token: options.token, ...options.clientOptions });
   const cache = new DiskCache(options.cacheDir ?? ".pixelcheck-cache", options.cacheMinutes ?? 0);
 
-  const nodesKey = `nodes:${fileKey}:${nodeId}`;
+  // A token only sees the files it was shared, so each token gets its own entries
+  const scope = tokenScope(options.token);
+  const nodesKey = `nodes:${scope}:${fileKey}:${nodeId}`;
   let response = cache.getJson<FigmaNodesResponse>(nodesKey);
   if (response) {
     log.debug(`Using cached Figma nodes for ${nodeId}`);
@@ -62,7 +65,7 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
   };
 
   if (options.withImage) {
-    const imageKey = `image:${fileKey}:${nodeId}:${response.version}`;
+    const imageKey = `image:${scope}:${fileKey}:${nodeId}:${response.version}`;
     let png = cache.getBuffer(imageKey);
     if (!png) {
       const urls = await client.getImageUrls(fileKey, [nodeId], { format: "png", scale: 1 });
@@ -76,4 +79,9 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
 
   log.debug(`Normalized ${snapshot.nodes.length} design nodes`);
   return snapshot;
+}
+
+/** Short one-way fingerprint of the token for cache keys; the token itself is never written to disk */
+export function tokenScope(token: string): string {
+  return createHash("sha256").update(`pixelcheck:${token}`).digest("hex").slice(0, 16);
 }

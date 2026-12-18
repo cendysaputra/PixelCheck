@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -48,6 +48,19 @@ describe("fetchDesign", () => {
     await fetchDesign(URL_, opts);
     expect(client.getNodes).toHaveBeenCalledTimes(1);
     expect(client.download).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps cached responses apart for different tokens", async () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), "fd-cache-"));
+    const client = fakeClient();
+    const base = { client: client as unknown as FigmaClient, cacheDir, cacheMinutes: 5 };
+    await fetchDesign(URL_, { ...base, token: "token-a" });
+    await fetchDesign(URL_, { ...base, token: "token-b" });
+    await fetchDesign(URL_, { ...base, token: "token-a" });
+    expect(client.getNodes).toHaveBeenCalledTimes(2);
+    for (const file of readdirSync(cacheDir)) {
+      expect(readFileSync(join(cacheDir, file), "utf8")).not.toContain("token-a");
+    }
   });
 
   it("explains links without a node and missing nodes", async () => {
