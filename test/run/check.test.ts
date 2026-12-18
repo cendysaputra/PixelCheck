@@ -79,6 +79,12 @@ describe("runCheck", () => {
     expect(JSON.stringify(report)).not.toContain("hunter2");
   });
 
+  it("gives a slow page the check's timeout", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, timeout: 90_000 }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ timeoutMs: 90_000 });
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

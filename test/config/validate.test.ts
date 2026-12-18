@@ -127,4 +127,14 @@ describe("assertValidConfig", () => {
       'Check "c": "not a link" is not a Figma URL.',
     ]);
   });
+
+  it("checks the page timeout", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, timeout: 60_000 }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, timeout: 30 }] }))).toEqual([
+      'Check "home": timeout is in milliseconds and must be at least 1000.',
+    ]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, timeout: "1m" } as never] }))).toEqual([
+      'Check "home": timeout must be a number of milliseconds.',
+    ]);
+  });
 });

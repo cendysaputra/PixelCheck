@@ -64,6 +64,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
       problems.push(`${label}: viewport width and height must be positive.`);
     }
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
+    if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
 
@@ -92,6 +93,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "selectors",
   "waitFor",
   "delay",
+  "timeout",
   "headers",
   "auth",
   "storageState",
@@ -131,6 +133,7 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
     out.push("auth needs a text username and password.");
   }
   if (check.delay !== undefined && (typeof check.delay !== "number" || !Number.isFinite(check.delay))) out.push("delay must be a number of milliseconds.");
+  if (check.timeout !== undefined && (typeof check.timeout !== "number" || !Number.isFinite(check.timeout))) out.push("timeout must be a number of milliseconds.");
   const vp = check.viewport as Record<string, unknown> | undefined;
   if (vp !== undefined && (!vp || typeof vp !== "object" || typeof vp.width !== "number" || typeof vp.height !== "number")) {
     out.push("viewport needs numeric width and height.");

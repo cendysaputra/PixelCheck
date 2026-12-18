@@ -338,6 +338,12 @@
         "storageState": {
           "type": "string",
           "description": "Playwright storage state file (cookies and local storage) for pages behind a login form, relative to this file. Make one with: npx playwright codegen --save-storage=auth.json <login page>"
+        },
+        "timeout": {
+          "type": "number",
+          "minimum": 1000,
+          "default": 30000,
+          "description": "How long to wait for the page to load and for waitFor, in ms."
         }
       }
     },
@@ -462,6 +468,12 @@
         "storageState": {
           "type": "string",
           "description": "Playwright storage state file (cookies and local storage) for pages behind a login form, relative to this file. Make one with: npx playwright codegen --save-storage=auth.json <login page>"
+        },
+        "timeout": {
+          "type": "number",
+          "minimum": 1000,
+          "default": 30000,
+          "description": "How long to wait for the page to load and for waitFor, in ms."
         }
       },
       "anyOf": [
