@@ -20,6 +20,8 @@ PixelCheck membandingkan halaman web yang sudah jadi dengan desainnya di Figma, 
 
    Di Windows (PowerShell): `$env:FIGMA_TOKEN="figd_..."`.
 
+   Hindari `--token figd_...` di command line: token itu kelihatan oleh user lain di daftar proses dan tersimpan di history shell, jadi PixelCheck akan memberi peringatan. Kalau token disimpan di file, pakai `--token-stdin < token.txt`.
+
 ## Cek satu halaman
 
 Di Figma, pilih frame-nya, klik kanan > **Copy link to selection**. Link harus berisi `node-id`.
@@ -44,6 +46,24 @@ npx pixelcheck init
 
 Isi `pixelcheck.config.json` dengan satu `check` per frame (desktop dan mobile dihitung dua check), lalu jalankan `npx pixelcheck compare`. Semua opsi ada di [configuration.md](configuration.md).
 
+Opsi yang sama untuk semua halaman (misalnya `hide` untuk banner cookie dan admin bar WordPress) cukup ditulis sekali di `defaults`. Kalau halamannya banyak, `"concurrency": 3` (atau `-j 3`) mengecek tiga halaman sekaligus.
+
+Kalau ada halaman yang gagal dibuka (timeout, error 502, atau file snapshot rusak), check itu ditandai **could not run** beserta alasannya, halaman lain tetap dicek, dan laporan tetap ditulis. Exit code-nya 3.
+
+## Staging yang dikunci
+
+- **Dikunci header/token** (Vercel preview, Cloudflare Access): `"headers": { "x-vercel-protection-bypass": "${BYPASS}" }`, atau `--header "Nama: nilai"`.
+- **Muncul pop-up password browser** (basic auth dari cPanel/hosting): `"auth": { "username": "qa", "password": "${STAGING_PASSWORD}" }`.
+- **Harus login lewat form** (WordPress, member area): login sekali dan simpan sesinya, lalu isi `"storageState": "auth.json"`:
+
+  ```sh
+  npx playwright codegen --save-storage=auth.json https://staging.contoh.com/wp-login.php
+  ```
+
+  File itu berisi cookie login yang masih aktif, jadi jangan di-commit ke git.
+
+Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck tidak pernah menulisnya ke log atau laporan.
+
 ## Membaca hasil
 
 - **error**: beda jelas, misalnya warna dengan ΔE di atas 5, font family lain, atau teks yang hilang.
@@ -58,6 +78,8 @@ Exit code: 0 lolos, 1 ada check yang gagal, 2 opsi atau config salah, 3 Figma at
 - **Elemen dilaporkan hilang padahal ada:** beri atribut `data-figma="Nama Layer"` di elemen itu, atau petakan di config: `"selectors": { "Nama Layer": ".class-nya" }`. Detailnya di [matching.md](matching.md).
 - **Semua posisi geser ke samping:** lebar browser beda dengan lebar frame. Samakan dengan `--viewport 1440x900`, atau pakai `root`.
 - **Banner cookie atau pop-up ikut terhitung:** masukkan selector-nya ke `hide`.
+- **Error "unknown option":** ada nama opsi yang salah ketik di config; pesan error-nya menyebut nama yang benar.
+- **Halaman lambat dan kena timeout:** naikkan `"timeout": 60000` (milidetik) di check itu atau di `defaults`.
 - **WordPress/Elementor:** lihat [wordpress.md](wordpress.md).
 
 ## Di CI tanpa token
