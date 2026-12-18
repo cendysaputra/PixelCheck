@@ -331,6 +331,13 @@
           "type": "number",
           "minimum": 0,
           "description": "Extra wait in ms after load."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra HTTP headers sent with every request of the page, e.g. a staging access token. Use ${VAR} for secrets."
         }
       },
       "anyOf": [

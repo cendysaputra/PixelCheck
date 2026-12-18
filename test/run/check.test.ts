@@ -61,6 +61,13 @@ describe("runCheck", () => {
     expect(lines.join("\n")).not.toContain("hunter2");
   });
 
+  it("sends the check's extra headers with the page", async () => {
+    const capture = fakeCapture();
+    const headers = { "x-vercel-protection-bypass": "secret" };
+    await runCheck({ ...check, headers }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ headers });
+  });
+
   it("adds the pixel diff when the design has a render", async () => {
     const render = writePng(solidPng(1280, 720, [0, 0, 0]));
     const report = await runCheck(check, mergeConfig(), { design: design(render), capture: fakeCapture() });

@@ -54,6 +54,8 @@ export interface CheckConfig {
   waitFor?: string;
   /** Extra wait ms */
   delay?: number;
+  /** Extra HTTP headers for the page */
+  headers?: Record<string, string>;
 }
 
 export interface VisualConfig {

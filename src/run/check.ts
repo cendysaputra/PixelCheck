@@ -53,6 +53,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     selectors: check.selectors,
     waitFor: check.waitFor,
     delay: check.delay,
+    headers: check.headers,
     browser: options.browser,
     logger: log,
   });

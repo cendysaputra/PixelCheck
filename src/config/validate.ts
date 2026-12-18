@@ -80,6 +80,18 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
   if (sel !== undefined && (!sel || typeof sel !== "object" || Array.isArray(sel) || Object.values(sel).some((x) => typeof x !== "string"))) {
     out.push("selectors must map layer names to CSS selectors.");
   }
+  const headers = check.headers;
+  if (
+    headers !== undefined &&
+    (!headers || typeof headers !== "object" || Array.isArray(headers) || Object.values(headers).some((x) => typeof x !== "string"))
+  ) {
+    out.push("headers must map header names to text values.");
+  } else if (headers) {
+    for (const [name, value] of Object.entries(headers as Record<string, string>)) {
+      if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) out.push(`header name "${name}" is not valid.`);
+      else if (/[\r\n]/.test(value)) out.push(`header ${name} must be on one line.`);
+    }
+  }
   if (check.delay !== undefined && (typeof check.delay !== "number" || !Number.isFinite(check.delay))) out.push("delay must be a number of milliseconds.");
   const vp = check.viewport as Record<string, unknown> | undefined;
   if (vp !== undefined && (!vp || typeof vp !== "object" || typeof vp.width !== "number" || typeof vp.height !== "number")) {

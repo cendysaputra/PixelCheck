@@ -79,4 +79,21 @@ describe("assertValidConfig", () => {
       'Check "Home": viewport needs numeric width and height.',
     ]);
   });
+
+  it("checks extra headers", () => {
+    const ok = { ...check, headers: { Authorization: "Bearer x", "x-preview": "1" } };
+    expect(findConfigProblems(mergeConfig({ checks: [ok] }))).toEqual([]);
+    const bad = [
+      { ...check, headers: ["x"] },
+      { ...check, name: "b", headers: { "bad name": "1" } },
+      { ...check, name: "c", headers: { "x-token": "a\nb" } },
+      { ...check, name: "d", headers: { "x-num": 5 } },
+    ];
+    expect(findConfigProblems(mergeConfig({ checks: bad as never }))).toEqual([
+      'Check "home": headers must map header names to text values.',
+      'Check "b": header name "bad name" is not valid.',
+      'Check "c": header x-token must be on one line.',
+      'Check "d": headers must map header names to text values.',
+    ]);
+  });
 });
