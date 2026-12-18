@@ -96,4 +96,10 @@ describe("assertValidConfig", () => {
       'Check "d": headers must map header names to text values.',
     ]);
   });
+
+  it("checks basic auth settings", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, auth: { username: "qa", password: "pw" } }] }))).toEqual([]);
+    const bad = [{ ...check, auth: { username: "qa" } }];
+    expect(findConfigProblems(mergeConfig({ checks: bad as never }))).toEqual(['Check "home": auth needs a text username and password.']);
+  });
 });

@@ -92,6 +92,10 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
       else if (/[\r\n]/.test(value)) out.push(`header ${name} must be on one line.`);
     }
   }
+  const auth = check.auth as Record<string, unknown> | undefined;
+  if (auth !== undefined && (!auth || typeof auth !== "object" || typeof auth.username !== "string" || typeof auth.password !== "string")) {
+    out.push("auth needs a text username and password.");
+  }
   if (check.delay !== undefined && (typeof check.delay !== "number" || !Number.isFinite(check.delay))) out.push("delay must be a number of milliseconds.");
   const vp = check.viewport as Record<string, unknown> | undefined;
   if (vp !== undefined && (!vp || typeof vp !== "object" || typeof vp.width !== "number" || typeof vp.height !== "number")) {

@@ -68,6 +68,17 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ headers });
   });
 
+  it("logs in to a basic-auth staging site without showing the password", async () => {
+    const lines: string[] = [];
+    const logger = createLogger({ level: "debug", write: (line) => lines.push(line) });
+    const capture = fakeCapture();
+    const auth = { username: "qa", password: "hunter2" };
+    const report = await runCheck({ ...check, auth }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture, logger });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ httpCredentials: auth });
+    expect(lines.join("\n")).not.toContain("hunter2");
+    expect(JSON.stringify(report)).not.toContain("hunter2");
+  });
+
   it("adds the pixel diff when the design has a render", async () => {
     const render = writePng(solidPng(1280, 720, [0, 0, 0]));
     const report = await runCheck(check, mergeConfig(), { design: design(render), capture: fakeCapture() });

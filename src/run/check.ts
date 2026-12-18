@@ -54,6 +54,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     waitFor: check.waitFor,
     delay: check.delay,
     headers: check.headers,
+    httpCredentials: check.auth,
     browser: options.browser,
     logger: log,
   });

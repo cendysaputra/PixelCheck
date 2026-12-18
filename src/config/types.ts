@@ -56,6 +56,8 @@ export interface CheckConfig {
   delay?: number;
   /** Extra HTTP headers for the page */
   headers?: Record<string, string>;
+  /** HTTP basic auth */
+  auth?: { username: string; password: string };
 }
 
 export interface VisualConfig {

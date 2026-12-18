@@ -338,6 +338,23 @@
             "type": "string"
           },
           "description": "Extra HTTP headers sent with every request of the page, e.g. a staging access token. Use ${VAR} for secrets."
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "username",
+            "password"
+          ],
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            }
+          },
+          "description": "HTTP basic auth for a staging site. Use ${VAR} for the password so it stays out of the file."
         }
       },
       "anyOf": [
