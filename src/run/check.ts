@@ -10,6 +10,7 @@ import type { DesignSnapshot } from "../figma/snapshot.js";
 import type { CheckImages, CheckReport } from "../report/types.js";
 import type { Issue } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
+import { redactUrlCredentials as redact } from "../util/url.js";
 import { loadDesign } from "./design.js";
 
 export interface RunCheckOptions {
@@ -43,7 +44,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     }));
 
   const viewport = check.viewport ?? { width: Math.round(design.frame.width), height: DEFAULT_VIEWPORT_HEIGHT };
-  log.info(`Capturing ${check.url} at ${viewport.width}×${viewport.height}`);
+  log.info(`Capturing ${redact(check.url)} at ${viewport.width}×${viewport.height}`);
   const page = await (options.capture ?? capturePage)(check.url, {
     viewport,
     root: check.root,
@@ -86,8 +87,8 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
   const src = design.source;
   return {
     name: check.name,
-    url: check.url,
-    finalUrl: page.finalUrl,
+    url: redact(check.url),
+    finalUrl: redact(page.finalUrl),
     title: page.title,
     design: {
       source: src,

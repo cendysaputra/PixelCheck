@@ -3,6 +3,7 @@ import type { Viewport } from "../config/types.js";
 import { CaptureError } from "../errors.js";
 import type { PageElement, Rect } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
+import { redactUrlCredentials as redact } from "../util/url.js";
 import { launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
 import { applySelectorHints } from "./hints.js";
@@ -59,15 +60,15 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       bypassCSP: true,
     });
     const page = await context.newPage();
-    log.info(`Opening ${url} at ${options.viewport.width}x${options.viewport.height}`);
+    log.info(`Opening ${redact(url)} at ${options.viewport.width}x${options.viewport.height}`);
     let response;
     try {
       response = await page.goto(url, { waitUntil: "load", timeout });
     } catch (err) {
-      throw new CaptureError(`Could not open ${url}: ${(err as Error).message.split("\n")[0]}`);
+      throw new CaptureError(redact(`Could not open ${url}: ${(err as Error).message.split("\n")[0]}`));
     }
     if (response && response.status() >= 400) {
-      throw new CaptureError(`${url} answered with HTTP ${response.status()}.`, "Check the URL, or pass headers/credentials for staging sites.");
+      throw new CaptureError(`${redact(url)} answered with HTTP ${response.status()}.`, "Check the URL, or pass headers/credentials for staging sites.");
     }
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => log.debug("Network did not go idle, continuing"));
     await page.addStyleTag({ content: buildPrepareCss(options.hide) });
@@ -81,7 +82,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     if (options.delay) await page.waitForTimeout(options.delay);
     if (options.selectors && Object.keys(options.selectors).length > 0) {
       const missing = await page.evaluate(applySelectorHints, options.selectors);
-      for (const sel of missing) log.warn(`Selector ${sel} from the config matched nothing on ${url}`);
+      for (const sel of missing) log.warn(`Selector ${sel} from the config matched nothing on ${redact(url)}`);
     }
 
     const extracted = await page.evaluate(extractElements, {

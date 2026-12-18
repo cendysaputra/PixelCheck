@@ -5,6 +5,7 @@ import { mergeConfig } from "../../src/config/merge.js";
 import { normalizeFrame } from "../../src/figma/normalize.js";
 import type { DesignSnapshot } from "../../src/figma/snapshot.js";
 import { runCheck } from "../../src/run/check.js";
+import { createLogger } from "../../src/util/logger.js";
 import { landingFrame } from "../helpers/fixtures.js";
 import { landingPage } from "../helpers/landing-page.js";
 
@@ -46,6 +47,18 @@ describe("runCheck", () => {
     expect(report.matches.find((m) => m.designName === "Hero Title")?.method).toBe("text");
     expect(report.images).toEqual({ page: expect.any(Buffer) });
     expect(report.notes).toEqual([]);
+  });
+
+  it("keeps a password in the page URL out of the report and the log", async () => {
+    const lines: string[] = [];
+    const logger = createLogger({ level: "debug", write: (line) => lines.push(line) });
+    const capture = fakeCapture();
+    const url = "https://qa:hunter2@staging.example.com/";
+    const report = await runCheck({ ...check, url }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture, logger });
+    expect(capture.mock.calls[0]?.[0]).toBe(url);
+    expect(report.url).toBe("https://qa:***@staging.example.com/");
+    expect(report.finalUrl).toBe("https://qa:***@staging.example.com/");
+    expect(lines.join("\n")).not.toContain("hunter2");
   });
 
   it("adds the pixel diff when the design has a render", async () => {

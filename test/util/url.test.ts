@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { redactUrlCredentials } from "../../src/util/url.js";
+
+describe("redactUrlCredentials", () => {
+  it("hides the password in a URL", () => {
+    expect(redactUrlCredentials("https://qa:s3cr%40t@staging.example.com/home")).toBe("https://qa:***@staging.example.com/home");
+  });
+
+  it("hides passwords inside longer text", () => {
+    expect(redactUrlCredentials("page.goto: net::ERR_NAME_NOT_RESOLVED at http://u:p@x.test/ and https://a:b@y.test")).toBe(
+      "page.goto: net::ERR_NAME_NOT_RESOLVED at http://u:***@x.test/ and https://a:***@y.test",
+    );
+  });
+
+  it("leaves URLs without a password alone", () => {
+    for (const url of ["http://localhost:3000/", "https://example.com/a@b", "https://user@example.com/", "file:///tmp/a%40b.html", "mailto:a@b.c"]) {
+      expect(redactUrlCredentials(url)).toBe(url);
+    }
+  });
+});
