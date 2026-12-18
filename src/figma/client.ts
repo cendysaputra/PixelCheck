@@ -184,6 +184,8 @@ async function toFigmaError(status: number, res: { text(): Promise<string> }): P
   switch (status) {
     case 400:
       return new FigmaError(`Figma rejected the request (400). ${detail}`, status, "Check that the node-id in the link exists.");
+    case 401:
+      return new FigmaError("Figma did not accept the token (401).", status, "The token may be expired or revoked; create a new one and update FIGMA_TOKEN.");
     case 403:
       return new FigmaError("Figma refused the token (403).", status, "Check FIGMA_TOKEN and that it can read this file.");
     case 404:

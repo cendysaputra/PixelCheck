@@ -106,6 +106,16 @@ describe("FigmaClient", () => {
     expect(missing.calls).toHaveLength(1);
   });
 
+  it("explains an expired or revoked token (401) without retrying", async () => {
+    const expired = fakeFetch([{ status: 401, body: { status: 401, err: "Token expired" } }]);
+    await expect(new FigmaClient({ token: "t", fetch: expired.fn }).getNodes("K", ["1:1"])).rejects.toMatchObject({
+      status: 401,
+      message: expect.stringContaining("did not accept the token"),
+      hint: expect.stringContaining("expired"),
+    });
+    expect(expired.calls).toHaveLength(1);
+  });
+
   it("downloads images without the token header", async () => {
     const { fn, calls } = fakeFetch([{ status: 200, body: "PNGDATA" }]);
     const buf = await new FigmaClient({ token: "t", fetch: fn }).download("https://s3/x.png");
