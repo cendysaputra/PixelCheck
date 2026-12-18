@@ -1,5 +1,6 @@
 import { ConfigError } from "../errors.js";
-import type { PixelCheckConfig, ReportFormat } from "./types.js";
+import { closestMatch } from "../util/text.js";
+import type { CheckConfig, PixelCheckConfig, ReportFormat } from "./types.js";
 
 const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit"];
 const FAIL_ON = ["error", "warning", "info", "never"];
@@ -33,6 +34,12 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     else if (names.has(check.name)) problems.push(`${label} is defined twice.`);
     names.add(check.name);
 
+    for (const key of Object.keys(check)) {
+      if (CHECK_KEYS.includes(key as keyof CheckConfig)) continue;
+      const near = closestMatch(key, CHECK_KEYS);
+      problems.push(`${label}: unknown option "${key}"${near ? ` (did you mean "${near}"?)` : ""}.`);
+    }
+
     const typeProblems = checkFieldTypes(check as unknown as Record<string, unknown>);
     if (typeProblems.length > 0) {
       // Later checks assume these types
@@ -62,6 +69,25 @@ export function assertValidConfig(config: PixelCheckConfig): void {
     throw new ConfigError(`Invalid configuration:\n  - ${problems.join("\n  - ")}`);
   }
 }
+
+/** Options a check may set */
+export const CHECK_KEYS: Array<keyof CheckConfig> = [
+  "name",
+  "url",
+  "figma",
+  "design",
+  "root",
+  "viewport",
+  "hide",
+  "ignore",
+  "ignoreLayers",
+  "selectors",
+  "waitFor",
+  "delay",
+  "headers",
+  "auth",
+  "storageState",
+];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState"];
 const LIST_FIELDS = ["hide", "ignore", "ignoreLayers"];

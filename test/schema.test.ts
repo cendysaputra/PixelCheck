@@ -7,7 +7,7 @@ import { STARTER_CONFIG } from "../src/cli/commands/init.js";
 import { DEFAULT_TOLERANCES, defaultConfig } from "../src/config/defaults.js";
 import { loadConfigFile } from "../src/config/load.js";
 import { mergeConfig } from "../src/config/merge.js";
-import { findConfigProblems } from "../src/config/validate.js";
+import { CHECK_KEYS, findConfigProblems } from "../src/config/validate.js";
 
 const schema = JSON.parse(readFileSync(new URL("../pixelcheck.schema.json", import.meta.url), "utf8"));
 
@@ -16,6 +16,10 @@ describe("pixelcheck.schema.json", () => {
     for (const key of Object.keys(defaultConfig())) expect(schema.properties, key).toHaveProperty(key);
     expect(Object.keys(schema.properties.tolerances.properties).sort()).toEqual(Object.keys(DEFAULT_TOLERANCES).sort());
     expect(Object.keys(schema.properties.visual.properties).sort()).toEqual(Object.keys(defaultConfig().visual).sort());
+  });
+
+  it("lists the same check options as the config check", () => {
+    expect(Object.keys(schema.definitions.check.properties).sort()).toEqual([...CHECK_KEYS].sort());
   });
 
   it("matches the defaults it documents", () => {

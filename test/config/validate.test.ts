@@ -102,4 +102,15 @@ describe("assertValidConfig", () => {
     const bad = [{ ...check, auth: { username: "qa" } }];
     expect(findConfigProblems(mergeConfig({ checks: bad as never }))).toEqual(['Check "home": auth needs a text username and password.']);
   });
+
+  it("flags unknown check options, from the check or from defaults", () => {
+    const typo = { ...check, ignoreLayer: ["Grid"], banana: true };
+    expect(findConfigProblems(mergeConfig({ checks: [typo as never] }))).toEqual([
+      'Check "home": unknown option "ignoreLayer" (did you mean "ignoreLayers"?).',
+      'Check "home": unknown option "banana".',
+    ]);
+    expect(findConfigProblems(mergeConfig({ defaults: { hidden: ["x"] } as never, checks: [check] }))).toEqual([
+      'Check "home": unknown option "hidden" (did you mean "hide"?).',
+    ]);
+  });
 });
