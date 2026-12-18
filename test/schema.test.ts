@@ -59,5 +59,7 @@ describe("examples/pixelcheck.config.json", () => {
     const config = mergeConfig(loadConfigFile(fileURLToPath(path), { SITE_URL: "https://staging.test" }));
     expect(findConfigProblems(config)).toEqual([]);
     expect(config.checks[0]?.url).toBe("https://staging.test/");
+    expect(config.checks[0]?.hide).toEqual(["#cookie-banner", ".chat-widget"]);
+    expect(config.checks[1]?.ignoreLayers).toEqual(["Annotations*", "Grid"]);
   });
 });
