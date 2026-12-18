@@ -25,7 +25,13 @@ export function escapeMarkdownCell(value: unknown): string {
     .replace(/\r\n?|\n/g, " ")
     .replace(/</g, "&lt;")
     // Page text like "Contact @support" must not notify a GitHub user or team in a PR comment
-    .replace(/@(?=[A-Za-z0-9])/g, `@${ZWSP}`);
+    .replace(/@(?=[A-Za-z0-9])/g, `@${ZWSP}`)
+    // "#12", "GH-12" and "owner/repo#12" would link (and cross-reference) issues; colours like #111111 stay as they are
+    .replace(/(?<!&)(#|\bGH-)(?=\d+\b)/gi, (mark: string) => (isHexColor(value) ? mark : `${mark}${ZWSP}`));
+}
+
+function isHexColor(value: unknown): boolean {
+  return /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(value ?? "").trim());
 }
 
 /** Drop terminal control characters (C0 except tab, DEL, C1) so page text cannot move the cursor or recolour output */

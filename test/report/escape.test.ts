@@ -24,6 +24,15 @@ describe("escape helpers", () => {
     expect(escapeMarkdownCell("a @ b")).toBe("a @ b");
   });
 
+  it("keeps page text from linking GitHub issues", () => {
+    expect(escapeMarkdownCell("Fixed in #12 and GH-7, see acme/site#3.")).toBe(
+      "Fixed in #\u200B12 and GH-\u200B7, see acme/site#\u200B3.",
+    );
+    expect(escapeMarkdownCell("#111111")).toBe("#111111");
+    expect(escapeMarkdownCell("#4b5563 and &#39;")).toBe("#4b5563 and &#39;");
+    expect(escapeMarkdownCell("Step #1")).toBe("Step #\u200B1");
+  });
+
   it("strips terminal control characters", () => {
     expect(stripControl("Hero\u001b[2J\u001b]0;pwned\u0007 Title")).toBe("Hero[2J]0;pwned Title");
     expect(stripControl("a\nb\tc\u009bd")).toBe("a b\tcd");
