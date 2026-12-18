@@ -28,6 +28,9 @@ export function escapeMarkdownCell(value: unknown): string {
     .replace(/[[\]]/g, (c) => `\\${c}`)
     // *bold*, _italic_, `code` and ~strike~ marks in page text show as typed
     .replace(/[*_`~]/g, (c) => `\\${c}`)
+    // Bare addresses from the page are not turned into clickable links
+    .replace(/\b(https?|ftp):(?=\/\/)/gi, `$1:${ZWSP}`)
+    .replace(/\bwww\./gi, (m) => `${m.slice(0, 3)}${ZWSP}.`)
     // Page text like "Contact @support" must not notify a GitHub user or team in a PR comment
     .replace(/@(?=[A-Za-z0-9])/g, `@${ZWSP}`)
     // "#12", "GH-12" and "owner/repo#12" would link (and cross-reference) issues; colours like #111111 stay as they are

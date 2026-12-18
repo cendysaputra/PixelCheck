@@ -34,9 +34,11 @@ describe("escape helpers", () => {
   });
 
   it("keeps page text from making links or images", () => {
-    expect(escapeMarkdownCell("[Win a prize](https://evil.test) ![x](https://t.test/p.gif)")).toBe(
-      "\\[Win a prize\\](https://evil.test) !\\[x\\](https://t.test/p.gif)",
-    );
+    expect(escapeMarkdownCell("[Win a prize](evil.test) ![x](p.gif)")).toBe("\\[Win a prize\\](evil.test) !\\[x\\](p.gif)");
+  });
+
+  it("keeps bare addresses in page text from becoming links", () => {
+    expect(escapeMarkdownCell("Visit https://evil.test or WWW.Shop.test")).toBe("Visit https:\u200B//evil.test or WWW\u200B.Shop.test");
   });
 
   it("shows emphasis and code marks from page text as typed", () => {
