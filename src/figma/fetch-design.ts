@@ -33,6 +33,8 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
   }
   const client = options.client ?? new FigmaClient({ token: options.token, ...options.clientOptions });
   const cache = new DiskCache(options.cacheDir ?? ".pixelcheck-cache", options.cacheMinutes ?? 0);
+  const pruned = cache.prune();
+  if (pruned > 0) log.debug(`Removed ${pruned} old Figma cache files`);
 
   // A token only sees the files it was shared, so each token gets its own entries
   const scope = tokenScope(options.token);

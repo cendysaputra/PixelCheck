@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Figma disk cache */
@@ -53,6 +53,38 @@ export class DiskCache {
   setBuffer(key: string, value: Buffer): void {
     if (!this.enabled) return;
     this.write(this.pathFor(key, "bin"), value);
+  }
+
+  /**
+   * Delete entries nobody can use any more: older than the TTL and at least a day old (so a run with a
+   * longer cacheMinutes keeps its files), and temp files left by a run that was killed mid-write.
+   * Returns how many files were removed.
+   */
+  prune(): number {
+    if (!this.enabled) return 0;
+    const maxAge = Math.max(this.ttlMinutes * 60_000, 24 * 60 * 60_000);
+    let names: string[];
+    try {
+      names = readdirSync(this.dir);
+    } catch {
+      return 0;
+    }
+    let removed = 0;
+    for (const name of names) {
+      // Only our own files: 32 hex characters, then .json, .bin or a temp suffix
+      if (!/^[0-9a-f]{32}\.(json|bin)(\..+\.tmp)?$/.test(name)) continue;
+      const path = join(this.dir, name);
+      try {
+        const age = this.now() - statSync(path).mtimeMs;
+        if (age > (name.endsWith(".tmp") ? 60 * 60_000 : maxAge)) {
+          rmSync(path, { force: true });
+          removed++;
+        }
+      } catch {
+        // Gone already or unreadable; leave it
+      }
+    }
+    return removed;
   }
 
   /** Write via temp file so readers never see half a file; a failed write only skips caching */

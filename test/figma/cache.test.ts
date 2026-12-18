@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -45,5 +45,23 @@ describe("DiskCache", () => {
     const broken = new DiskCache(file, 10);
     expect(() => broken.setJson("k", { a: 1 })).not.toThrow();
     expect(broken.getJson("k")).toBeUndefined();
+  });
+
+  it("prunes old entries and stale temp files but nothing else", () => {
+    const d = dir();
+    const now = Date.now();
+    const cache = new DiskCache(d, 60, () => now);
+    cache.setJson("one", 1);
+    cache.setJson("two", 2);
+    const hex = "0123456789abcdef0123456789abcdef";
+    writeFileSync(join(d, `${hex}.bin.123.abc.tmp`), "half");
+    writeFileSync(join(d, "notes.txt"), "mine");
+    const twoDaysAgo = (now - 2 * 24 * 60 * 60_000) / 1000;
+    const files = readdirSync(d).filter((n) => n.endsWith(".json"));
+    utimesSync(join(d, files[1]!), twoDaysAgo, twoDaysAgo);
+    utimesSync(join(d, `${hex}.bin.123.abc.tmp`), twoDaysAgo, twoDaysAgo);
+    utimesSync(join(d, "notes.txt"), twoDaysAgo, twoDaysAgo);
+    expect(cache.prune()).toBe(2);
+    expect(readdirSync(d).sort()).toEqual([files[0]!, "notes.txt"].sort());
   });
 });
