@@ -14,5 +14,7 @@ First version.
 - Figma responses are cached on disk; requests retry on rate limits and time out after 60 seconds.
 - Colours written as `oklch()`, `oklab()`, `lab()`, `lch()` or `color()` (as Tailwind v4 does) are compared like any other colour.
 - Links and other inline text inside a sentence count as part of that sentence.
+- A password in a page URL (`https://user:pass@staging…`) is shown as `***` in logs and reports.
+- Text from the page cannot break Markdown table rows, JUnit XML or the terminal output.
 - Library API: `compare()`, `runAll()`, `runCheck()` and every building block.
 - `npm run demo` shows a report without a Figma account.
