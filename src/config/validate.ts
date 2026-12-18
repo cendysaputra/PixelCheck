@@ -63,7 +63,7 @@ export function assertValidConfig(config: PixelCheckConfig): void {
   }
 }
 
-const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor"];
+const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState"];
 const LIST_FIELDS = ["hide", "ignore", "ignoreLayers"];
 
 /** Wrong value types in a check */

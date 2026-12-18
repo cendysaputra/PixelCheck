@@ -58,6 +58,8 @@ export interface CheckConfig {
   headers?: Record<string, string>;
   /** HTTP basic auth */
   auth?: { username: string; password: string };
+  /** Playwright storage state file */
+  storageState?: string;
 }
 
 export interface VisualConfig {

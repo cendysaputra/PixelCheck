@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { Browser, BrowserContext } from "playwright";
 import type { Viewport } from "../config/types.js";
 import { CaptureError } from "../errors.js";
@@ -24,6 +25,8 @@ export interface CaptureOptions {
   maxElements?: number;
   headers?: Record<string, string>;
   httpCredentials?: { username: string; password: string };
+  /** Playwright storage state file (logged-in cookies) */
+  storageState?: string;
   /** Reuse open browser */
   browser?: Browser;
   logger?: Logger;
@@ -47,6 +50,12 @@ export interface CaptureResult {
 export async function capturePage(url: string, options: CaptureOptions): Promise<CaptureResult> {
   const log = options.logger ?? silentLogger;
   const timeout = options.timeoutMs ?? 30_000;
+  if (options.storageState && !existsSync(options.storageState)) {
+    throw new CaptureError(
+      `Storage state file ${options.storageState} does not exist.`,
+      "Save one after logging in: npx playwright codegen --save-storage=auth.json <login page>",
+    );
+  }
   const browser = options.browser ?? (await launchBrowser());
   let context: BrowserContext | undefined;
   try {
@@ -55,6 +64,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       deviceScaleFactor: 1,
       extraHTTPHeaders: options.headers,
       httpCredentials: options.httpCredentials,
+      storageState: options.storageState,
       reducedMotion: "reduce",
       // Bypass strict CSP
       bypassCSP: true,

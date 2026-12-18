@@ -66,6 +66,9 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   for (const check of config.checks ?? []) {
     // A design that is not text is reported by the config check
     if (typeof check.design === "string" && check.design && !isAbsolute(check.design)) check.design = resolve(base, check.design);
+    if (typeof check.storageState === "string" && check.storageState && !isAbsolute(check.storageState)) {
+      check.storageState = resolve(base, check.storageState);
+    }
   }
   return config;
 }

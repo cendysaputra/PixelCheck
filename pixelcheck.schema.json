@@ -355,6 +355,10 @@
             }
           },
           "description": "HTTP basic auth for a staging site. Use ${VAR} for the password so it stays out of the file."
+        },
+        "storageState": {
+          "type": "string",
+          "description": "Playwright storage state file (cookies and local storage) for pages behind a login form, relative to this file. Make one with: npx playwright codegen --save-storage=auth.json <login page>"
         }
       },
       "anyOf": [
