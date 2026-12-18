@@ -8,6 +8,7 @@ import { COMPARE_OPTIONS, parseFlags, splitList } from "../args.js";
 import { resolveCompareConfig } from "../compare-config.js";
 import { COMPARE_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
+import { resolveToken } from "../token.js";
 
 /** Test hooks */
 export type CompareDeps = Pick<RunOptions, "capture" | "launch">;
@@ -28,7 +29,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   const run = await runAll(config, {
     ...deps,
     only: splitList(values.only),
-    token: values.token ?? io.env.FIGMA_TOKEN,
+    token: resolveToken(values, io),
     cacheDir: join(io.cwd, ".pixelcheck-cache"),
     logger,
   });

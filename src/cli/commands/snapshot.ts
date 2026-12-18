@@ -6,6 +6,7 @@ import { createLogger } from "../../util/logger.js";
 import { parseFlags, SNAPSHOT_OPTIONS } from "../args.js";
 import { SNAPSHOT_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
+import { resolveToken } from "../token.js";
 
 export interface SnapshotDeps {
   fetch?: typeof fetchDesign;
@@ -19,7 +20,7 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
   }
   if (!values.figma) throw new ConfigError("snapshot needs --figma <frame link>.", "Run pixelcheck snapshot --help.");
   if (!values.out) throw new ConfigError("snapshot needs --out <file>, e.g. designs/home.json.");
-  const token = values.token ?? io.env.FIGMA_TOKEN;
+  const token = resolveToken(values, io);
   if (!token) {
     throw new ConfigError(
       "No Figma token.",
