@@ -9,6 +9,7 @@ export const COMPARE_OPTIONS = {
   name: { type: "string", short: "n" },
   root: { type: "string" },
   viewport: { type: "string" },
+  header: { type: "string", multiple: true },
   only: { type: "string", multiple: true },
   out: { type: "string", short: "o" },
   format: { type: "string", multiple: true },
@@ -60,4 +61,16 @@ export function parseViewport(value: string): { width: number; height: number } 
 /** Split list flags */
 export function splitList(values: string[] | undefined): string[] {
   return (values ?? []).flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+}
+
+/** Parse "Name: value" header flags */
+export function parseHeaders(values: string[] | undefined): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const raw of values ?? []) {
+    const at = raw.indexOf(":");
+    const name = at > 0 ? raw.slice(0, at).trim() : "";
+    if (!name) throw new ConfigError(`Header "${raw}" is not "Name: value".`, 'Example: --header "x-preview-key: abc123"');
+    headers[name] = raw.slice(at + 1).trim();
+  }
+  return headers;
 }

@@ -28,6 +28,7 @@ Options
   -n, --name <name>        Name of the one-off check
       --root <selector>    Element that matches the frame, when the frame is one section
       --viewport <WxH>     Browser size; defaults to the frame width × 900
+      --header <h>         Extra request header "Name: value" for every page (repeatable)
       --only <name>        Run only this check (repeatable)
   -o, --out <dir>          Report folder (default pixelcheck-report)
       --format <list>      html, json, markdown, junit (repeatable or comma separated)

@@ -50,6 +50,16 @@ describe("resolveCompareConfig", () => {
     expect(config.outDir).toBe(join(sub, "pixelcheck-report"));
   });
 
+  it("adds --header values to every check", () => {
+    const { config } = resolveCompareConfig(
+      { url: "http://localhost:3000", figma, header: ["x-preview-key: abc:123", "Authorization:Bearer t"] },
+      dir,
+      {},
+    );
+    expect(config.checks[0]?.headers).toEqual({ "x-preview-key": "abc:123", Authorization: "Bearer t" });
+    expect(() => resolveCompareConfig({ url: "http://localhost:3000", figma, header: ["no colon"] }, dir, {})).toThrow(/Name: value/);
+  });
+
   it("explains what is missing", () => {
     expect(() => resolveCompareConfig({}, dir, {})).toThrow(/no --url given/);
     expect(() => resolveCompareConfig({ figma }, dir, {})).toThrow(/need --url too/);

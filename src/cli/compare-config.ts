@@ -6,7 +6,7 @@ import type { CheckConfig, PixelCheckConfig, ReportFormat, UserConfig } from "..
 import { assertValidConfig } from "../config/validate.js";
 import { ConfigError } from "../errors.js";
 import type { Severity } from "../types.js";
-import { parseViewport, splitList } from "./args.js";
+import { parseHeaders, parseViewport, splitList } from "./args.js";
 
 export interface CompareFlags {
   config?: string;
@@ -16,6 +16,7 @@ export interface CompareFlags {
   name?: string;
   root?: string;
   viewport?: string;
+  header?: string[];
   out?: string;
   format?: string[];
   "fail-on"?: string;
@@ -83,6 +84,10 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
   if (flags.viewport) {
     const viewport = parseViewport(flags.viewport);
     config.checks = config.checks.map((c) => ({ ...c, viewport }));
+  }
+  const headers = parseHeaders(flags.header);
+  if (Object.keys(headers).length > 0) {
+    config.checks = config.checks.map((c) => ({ ...c, headers: { ...c.headers, ...headers } }));
   }
   if (!isAbsolute(config.outDir)) config.outDir = resolve(cwd, config.outDir);
   if (config.checks.length === 0) {
