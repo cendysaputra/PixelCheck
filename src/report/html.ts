@@ -1,7 +1,7 @@
 import type { Issue } from "../types.js";
 import { escapeHtml as h } from "./escape.js";
 import { REPORT_CSS, REPORT_JS } from "./html-assets.js";
-import { checkFailed } from "./totals.js";
+import { checkReportFailed } from "./totals.js";
 import type { CheckImages, CheckReport, RunReport } from "./types.js";
 
 const VIEWS: Array<{ key: keyof CheckImages; label: string }> = [
@@ -75,9 +75,22 @@ function issueTable(check: CheckReport): string {
   return `<div class="issues"><div class="filters">${filters}</div><table><thead><tr><th>Severity</th><th>Layer</th><th>Issue</th><th>Design</th><th>Page</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+function notRunSection(check: CheckReport): string {
+  const error = check.error!;
+  return `<section class="check not-run" id="${h(check.name)}">
+<div class="check-head">
+<div class="score bad" title="The check could not run">!</div>
+<div><h2>⛔ ${h(check.name)} <span class="muted">could not run</span></h2>
+<div class="muted"><a href="${h(check.url)}" target="_blank" rel="noopener">${h(check.url)}</a></div></div>
+</div>
+<div class="run-error"><p>${h(error.message)}</p>${error.hint ? `<p class="muted">${h(error.hint)}</p>` : ""}</div>
+</section>`;
+}
+
 function checkSection(check: CheckReport, run: RunReport): string {
+  if (check.error) return notRunSection(check);
   const s = check.summary;
-  const failed = checkFailed(check.issues, run.failOn);
+  const failed = checkReportFailed(check, run.failOn);
   const design = check.design.link
     ? `<a href="${h(check.design.link)}" target="_blank" rel="noopener">${h(check.design.frame.name)}</a>`
     : h(check.design.frame.name);
@@ -111,7 +124,7 @@ export function toHtml(run: RunReport): string {
 </head>
 <body>
 <header class="run"><h1>PixelCheck report</h1>
-<div class="muted">${t.checks} checks · ${t.failed} failed · ${t.errors} errors · ${t.warnings} warnings · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
+<div class="muted">${t.checks} checks · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${t.errors} errors · ${t.warnings} warnings · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
 <main>
 ${run.checks.map((c) => checkSection(c, run)).join("\n")}
 </main>

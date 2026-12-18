@@ -18,6 +18,7 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .score.good { background:var(--ok); } .score.mid { background:var(--warning); } .score.bad { background:var(--error); }
 .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; color:#fff; }
 .pill.error { background:var(--error); } .pill.warning { background:var(--warning); } .pill.info { background:var(--info); }
+.run-error { padding:12px 20px; background:rgba(220,38,38,.06); } .run-error p { margin:4px 0; }
 .notes { margin:0; padding:10px 20px; background:rgba(217,119,6,.08); border-bottom:1px solid var(--line); }
 .body { display:grid; grid-template-columns:minmax(0,3fr) minmax(320px,2fr); }
 @media (max-width: 1100px) { .body { grid-template-columns:1fr; } }

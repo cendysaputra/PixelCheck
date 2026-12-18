@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { solidPng, writePng } from "../../src/compare/image.js";
 import { pngSize, toHtml } from "../../src/report/html.js";
 import { buildRunReport } from "../../src/report/totals.js";
-import { sampleCheck } from "../helpers/report.js";
+import { brokenCheck, sampleCheck } from "../helpers/report.js";
 
 const page = writePng(solidPng(1280, 720, [255, 255, 255]));
 const design = writePng(solidPng(1280, 720, [250, 250, 250]));
@@ -42,5 +42,13 @@ describe("pngSize", () => {
   it("reads the header", () => {
     expect(pngSize(page)).toEqual({ width: 1280, height: 720 });
     expect(pngSize(Buffer.from("nope"))).toEqual({ width: 0, height: 0 });
+  });
+
+  it("shows why a check could not run", () => {
+    const html = toHtml(buildRunReport([brokenCheck(), sampleCheck()], "error", "0.1.0"));
+    expect(html).toContain("2 checks · 2 failed · 1 could not run");
+    expect(html).toContain('class="check not-run"');
+    expect(html).toContain("https://x.test/pricing answered with HTTP 502.");
+    expect(html).toContain('<p class="muted">Check the URL.</p>');
   });
 });
