@@ -95,6 +95,25 @@ describe("runAll", () => {
     await expect(runAll(config, { capture: bad })).rejects.toThrow("no token");
   });
 
+  it("runs several checks at once and keeps their order", async () => {
+    let running = 0;
+    let peak = 0;
+    const slow = vi.fn(async (url: string, options?: unknown) => {
+      running++;
+      peak = Math.max(peak, running);
+      await new Promise((r) => setTimeout(r, url.endsWith("/about") ? 5 : 30));
+      running--;
+      return capture(url, options);
+    });
+    const many = mergeConfig({
+      visual: { enabled: false },
+      checks: ["a", "b", "c", "d", "e"].map((name) => ({ name, url: `http://localhost/${name === "b" ? "about" : name}`, design: designPath })),
+    });
+    const run = await runAll(many, { capture: slow, concurrency: 2 });
+    expect(run.checks.map((c) => c.name)).toEqual(["a", "b", "c", "d", "e"]);
+    expect(peak).toBe(2);
+  });
+
   it("refuses an empty run", async () => {
     await expect(runAll(mergeConfig(), { capture })).rejects.toThrow(/no checks/);
   });

@@ -20,6 +20,8 @@ export interface RunOptions extends Omit<RunCheckOptions, "design" | "browser"> 
   logger?: Logger;
   /** Per-check callback */
   onCheck?: (report: CheckReport, index: number, total: number) => void;
+  /** Checks run at the same time (default 1) */
+  concurrency?: number;
 }
 
 /** Select checks */
@@ -41,25 +43,37 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
 
   const needsBrowser = !options.capture || options.launch !== undefined;
   const browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);
-  const reports: CheckReport[] = [];
-  try {
-    for (const [i, check] of checks.entries()) {
+  const reports: CheckReport[] = new Array(checks.length);
+  const workers = Math.max(1, Math.min(checks.length, Math.floor(options.concurrency ?? 1)));
+  let next = 0;
+  let failure: unknown;
+  const work = async () => {
+    while (failure === undefined && next < checks.length) {
+      const i = next++;
+      const check = checks[i]!;
       log.info(`[${i + 1}/${checks.length}] ${check.name}`);
       let report: CheckReport;
       try {
         report = await runCheck(check, config, { ...options, browser });
       } catch (err) {
         // A broken page or design fails its own check; bad settings still stop the run
-        if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
+        if (!(err instanceof PixelCheckError) || err instanceof ConfigError) {
+          failure ??= err;
+          return;
+        }
         log.error(`${check.name}: ${redact(err.message)}`);
         report = notRunReport(check, err);
       }
-      reports.push(report);
+      reports[i] = report;
       options.onCheck?.(report, i, checks.length);
     }
+  };
+  try {
+    await Promise.all(Array.from({ length: workers }, work));
   } finally {
     if (browser && !options.browser) await browser.close();
   }
+  if (failure !== undefined) throw failure;
   return buildRunReport(reports, config.failOn, pixelcheckVersion());
 }
 
