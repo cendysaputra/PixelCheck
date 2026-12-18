@@ -21,6 +21,8 @@ export interface FigmaClientOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Per-request timeout ms, body included */
   timeoutMs?: number;
+  /** Clock for Retry-After dates */
+  now?: () => number;
 }
 
 export interface ImageOptions {
@@ -44,6 +46,7 @@ export class FigmaClient {
   private readonly retryDelayMs: number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly timeoutMs: number;
+  private readonly now: () => number;
 
   constructor(options: FigmaClientOptions) {
     if (!options.token) {
@@ -60,6 +63,7 @@ export class FigmaClient {
     this.retryDelayMs = options.retryDelayMs ?? 1000;
     this.sleep = options.sleep ?? defaultSleep;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.now = options.now ?? Date.now;
   }
 
   /** Fetch file nodes */
@@ -122,15 +126,15 @@ export class FigmaClient {
       if (res.ok) return res;
       const retryable = res.status === 429 || res.status >= 500;
       if (retryable && attempt < this.retries) {
-        const retryAfter = Number(res.headers.get("retry-after"));
-        if (Number.isFinite(retryAfter) && retryAfter * 1000 > MAX_RETRY_AFTER_MS) {
+        const retryAfterMs = parseRetryAfter(res.headers.get("retry-after"), this.now());
+        if (retryAfterMs !== undefined && retryAfterMs > MAX_RETRY_AFTER_MS) {
           throw new FigmaError(
-            `Figma rate limit reached (${res.status}); it asks to wait ${Math.ceil(retryAfter / 60)} minutes.`,
+            `Figma rate limit reached (${res.status}); it asks to wait ${Math.ceil(retryAfterMs / 60_000)} minutes.`,
             res.status,
             "Try again later, enable the cache (cacheMinutes), or use a design snapshot.",
           );
         }
-        const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : this.retryDelayMs * 2 ** attempt;
+        const wait = retryAfterMs !== undefined && retryAfterMs > 0 ? retryAfterMs : this.retryDelayMs * 2 ** attempt;
         attempt++;
         await this.sleep(wait);
         continue;
@@ -138,6 +142,15 @@ export class FigmaClient {
       throw await toFigmaError(res.status, res);
     }
   }
+}
+
+/** Retry-After in ms: either seconds ("120") or an HTTP date ("Wed, 21 Oct 2026 07:28:00 GMT") */
+export function parseRetryAfter(value: string | null, now: number): number | undefined {
+  if (value === null || !value.trim()) return undefined;
+  const v = value.trim();
+  if (/^\d+(\.\d+)?$/.test(v)) return Number(v) * 1000;
+  const at = Date.parse(v);
+  return Number.isFinite(at) ? Math.max(0, at - now) : undefined;
 }
 
 function isTimeout(err: unknown): boolean {

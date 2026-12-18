@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FigmaClient, type FetchLike } from "../../src/figma/client.js";
+import { FigmaClient, type FetchLike, parseRetryAfter } from "../../src/figma/client.js";
 
 interface Reply {
   status: number;
@@ -61,6 +61,32 @@ describe("FigmaClient", () => {
     await client.getNodes("KEY", ["1:2"]);
     expect(calls).toHaveLength(3);
     expect(waits).toEqual([3000, 200]);
+  });
+
+  it("understands Retry-After given as an HTTP date", async () => {
+    const now = Date.parse("2026-12-18T06:00:00Z");
+    const waits: number[] = [];
+    const { fn } = fakeFetch([
+      { status: 429, headers: { "retry-after": "Fri, 18 Dec 2026 06:00:04 GMT" } },
+      { status: 200, body: { nodes: {} } },
+    ]);
+    const client = new FigmaClient({ token: "t", fetch: fn, now: () => now, sleep: async (ms) => void waits.push(ms) });
+    await client.getNodes("KEY", ["1:2"]);
+    expect(waits).toEqual([4000]);
+
+    const far = fakeFetch([{ status: 429, headers: { "retry-after": "Fri, 18 Dec 2026 07:00:00 GMT" } }]);
+    await expect(new FigmaClient({ token: "t", fetch: far.fn, now: () => now, sleep: noSleep }).getNodes("K", ["1:1"])).rejects.toThrow(
+      /wait 60 minutes/,
+    );
+  });
+
+  it("parses both forms of Retry-After and ignores nonsense", () => {
+    const now = Date.parse("2026-12-18T06:00:00Z");
+    expect(parseRetryAfter("2", now)).toBe(2000);
+    expect(parseRetryAfter("Fri, 18 Dec 2026 06:00:10 GMT", now)).toBe(10_000);
+    expect(parseRetryAfter("Fri, 18 Dec 2026 05:00:00 GMT", now)).toBe(0);
+    expect(parseRetryAfter("soon", now)).toBeUndefined();
+    expect(parseRetryAfter(null, now)).toBeUndefined();
   });
 
   it("gives up after the retry budget", async () => {
