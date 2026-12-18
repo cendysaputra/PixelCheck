@@ -8,7 +8,7 @@ import { COMPARE_OPTIONS, parseFlags, splitList } from "../args.js";
 import { resolveCompareConfig } from "../compare-config.js";
 import { COMPARE_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
-import { resolveToken } from "../token.js";
+import { resolveToken, TOKEN_FLAG_WARNING } from "../token.js";
 
 /** Test hooks */
 export type CompareDeps = Pick<RunOptions, "capture" | "launch">;
@@ -25,6 +25,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     write: (line) => io.stderr(line + "\n"),
   });
   if (file) logger.debug(`Using ${file}`);
+  if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
 
   const run = await runAll(config, {
     ...deps,

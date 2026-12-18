@@ -39,6 +39,16 @@ describe("snapshot", () => {
     expect(fetch).toHaveBeenLastCalledWith(link, expect.objectContaining({ token: "figd_stdin" }));
   });
 
+  it("warns that --token is visible in the process list, unless quiet", async () => {
+    const io = memoryIO(dir);
+    expect(await main(["snapshot", "--figma", link, "--out", "designs/flag.json", "--token", "figd_flag"], io, { fetch })).toBe(0);
+    expect(io.err()).toContain("process list");
+    expect(io.err()).not.toContain("figd_flag");
+    const quiet = memoryIO(dir);
+    expect(await main(["snapshot", "--figma", link, "--out", "designs/flag.json", "--token", "figd_flag", "-q"], quiet, { fetch })).toBe(0);
+    expect(quiet.err()).toBe("");
+  });
+
   it("needs a link, an output file and a token", async () => {
     for (const args of [["snapshot", "--out", "x.json"], ["snapshot", "--figma", link]]) {
       expect(await main(args, memoryIO(dir, { FIGMA_TOKEN: "t" }), { fetch })).toBe(2);

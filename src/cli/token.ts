@@ -23,3 +23,7 @@ export async function resolveToken(flags: TokenFlags, io: Pick<CliIO, "env" | "r
   const token = raw?.trim();
   return token ? token : undefined;
 }
+
+/** Printed when --token is used: the value shows up in the process list and shell history */
+export const TOKEN_FLAG_WARNING =
+  "[warn] --token is visible to other users in the process list and stays in your shell history. Prefer FIGMA_TOKEN or --token-stdin.\n";
