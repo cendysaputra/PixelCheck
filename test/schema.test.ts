@@ -22,6 +22,11 @@ describe("pixelcheck.schema.json", () => {
     expect(Object.keys(schema.definitions.check.properties).sort()).toEqual([...CHECK_KEYS].sort());
   });
 
+  it("lets defaults hold every check option except what names one page", () => {
+    const shared = CHECK_KEYS.filter((k) => !["name", "url", "figma", "design"].includes(k)).sort();
+    expect(Object.keys(schema.properties.defaults.properties).sort()).toEqual(shared);
+  });
+
   it("matches the defaults it documents", () => {
     const d = defaultConfig();
     expect(schema.properties.outDir.default).toBe(d.outDir);
