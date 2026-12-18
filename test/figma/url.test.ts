@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FigmaError } from "../../src/errors.js";
 import { figmaNodeLink, normalizeNodeId, parseFigmaUrl } from "../../src/figma/url.js";
 
 describe("parseFigmaUrl", () => {
@@ -32,6 +33,12 @@ describe("parseFigmaUrl", () => {
     expect(() => parseFigmaUrl("https://example.com/design/abc")).toThrow(/not figma.com/);
     expect(() => parseFigmaUrl("not a url")).toThrow(/not a Figma URL/);
     expect(() => parseFigmaUrl("https://www.figma.com/community")).toThrow(/file key/);
+  });
+
+  it("reports a malformed node-id as a Figma error, not a crash", () => {
+    // searchParams decodes %25 to %, leaving "%E0" that decodeURIComponent cannot read
+    expect(() => parseFigmaUrl("https://www.figma.com/design/AbC123/Name?node-id=%25E0")).toThrow(FigmaError);
+    expect(() => parseFigmaUrl("https://www.figma.com/design/AbC123/Name?node-id=%25E0")).toThrow(/not a valid Figma node id/);
   });
 });
 

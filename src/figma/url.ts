@@ -38,7 +38,13 @@ export function parseFigmaUrl(input: string): FigmaTarget {
 
 /** Normalize node id */
 export function normalizeNodeId(id: string): string {
-  return decodeURIComponent(id).replace(/-/g, ":");
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(id);
+  } catch {
+    throw new FigmaError(`"${id}" is not a valid Figma node id.`, undefined, "Copy the link from Figma with right click > Copy link to selection.");
+  }
+  return decoded.replace(/-/g, ":");
 }
 
 /** Figma node link */
