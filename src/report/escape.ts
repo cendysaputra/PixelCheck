@@ -14,13 +14,18 @@ export function escapeXml(value: unknown): string {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
 }
 
+/** Zero-width space: invisible, but stops GitHub from treating the text around it as a mention or reference */
+const ZWSP = "\u200B";
+
 /** Escape Markdown cell */
 export function escapeMarkdownCell(value: unknown): string {
   return String(value ?? "")
     .replace(/\\/g, "\\\\")
     .replace(/\|/g, "\\|")
     .replace(/\r\n?|\n/g, " ")
-    .replace(/</g, "&lt;");
+    .replace(/</g, "&lt;")
+    // Page text like "Contact @support" must not notify a GitHub user or team in a PR comment
+    .replace(/@(?=[A-Za-z0-9])/g, `@${ZWSP}`);
 }
 
 /** Drop terminal control characters (C0 except tab, DEL, C1) so page text cannot move the cursor or recolour output */

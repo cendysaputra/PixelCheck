@@ -19,6 +19,11 @@ describe("escape helpers", () => {
     expect(escapeMarkdownCell("a\r| x |\r\nb")).toBe("a \\| x \\| b");
   });
 
+  it("keeps page text from mentioning GitHub users or teams", () => {
+    expect(escapeMarkdownCell("Ask @octocat or @acme/design")).toBe("Ask @\u200Boctocat or @\u200Bacme/design");
+    expect(escapeMarkdownCell("a @ b")).toBe("a @ b");
+  });
+
   it("strips terminal control characters", () => {
     expect(stripControl("Hero\u001b[2J\u001b]0;pwned\u0007 Title")).toBe("Hero[2J]0;pwned Title");
     expect(stripControl("a\nb\tc\u009bd")).toBe("a b\tcd");

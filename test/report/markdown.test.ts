@@ -22,6 +22,13 @@ describe("toMarkdown", () => {
     expect(md).toContain("[Landing](https://www.figma.com/design/AbC123/?node-id=1-2)");
   });
 
+  it("does not let page text ping people in a PR comment", () => {
+    const issue = { kind: "text-content" as const, severity: "error" as const, message: 'Text is "Follow @acme", design has "Follow us".', designNodeName: "Footer" };
+    const md = toMarkdown(buildRunReport([sampleCheck({ issues: [issue] })], "error", "0.1.0"));
+    expect(md).not.toMatch(/@acme/);
+    expect(md).toContain("@\u200Bacme");
+  });
+
   it("cuts long tables and can hide info rows", () => {
     const md = toMarkdown(run, { maxIssues: 1, hideInfo: true });
     expect(md).toContain("…and 1 more.");
