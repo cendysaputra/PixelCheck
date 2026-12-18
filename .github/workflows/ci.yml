@@ -39,6 +39,8 @@ jobs:
           npm run build
           node dist/cli/bin.js --version
           node dist/cli/bin.js --help
+      - name: Check the package contents
+        run: npm run check:package
 
   e2e:
     name: Browser tests (Chromium)
