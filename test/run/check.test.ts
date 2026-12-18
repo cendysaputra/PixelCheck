@@ -102,6 +102,16 @@ describe("runCheck", () => {
     expect(report.notes.some((n) => n.includes("pixel diff was skipped"))).toBe(true);
   });
 
+  it("notes a Figma render that is larger than its frame", async () => {
+    const render = writePng(solidPng(1320, 760, [255, 255, 255]));
+    const report = await runCheck(check, mergeConfig(), { design: design(render), capture: fakeCapture() });
+    expect(report.notes).toContain(
+      "The Figma render is 1320×760 but the frame is 1280×720, usually because of shadows or layers outside the frame; the pixel diff may be shifted.",
+    );
+    const exact = await runCheck(check, mergeConfig(), { design: design(writePng(solidPng(1280, 720, [0, 0, 0]))), capture: fakeCapture() });
+    expect(exact.notes.some((n) => n.includes("Figma render"))).toBe(false);
+  });
+
   it("can switch the visual rule off", async () => {
     const render = writePng(solidPng(1280, 720, [0, 0, 0]));
     const report = await runCheck(check, mergeConfig({ disabledRules: ["visual"] }), { design: design(render), capture: fakeCapture() });

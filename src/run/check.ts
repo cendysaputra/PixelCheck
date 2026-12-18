@@ -7,6 +7,7 @@ import { DEFAULT_VIEWPORT_HEIGHT } from "../config/defaults.js";
 import type { CheckConfig, PixelCheckConfig } from "../config/types.js";
 import { figmaNodeLink } from "../figma/url.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
+import { pngSize } from "../report/html.js";
 import type { CheckImages, CheckReport } from "../report/types.js";
 import type { Issue } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
@@ -76,6 +77,14 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
   if (config.visual.enabled && !config.disabledRules.includes("visual")) {
     if (design.image) {
       const designPng = Buffer.from(design.image, "base64");
+      const render = pngSize(designPng);
+      const frame = design.frame;
+      if (render.width > 0 && (Math.abs(render.width - frame.width) > 1 || Math.abs(render.height - frame.height) > 1)) {
+        notes.push(
+          `The Figma render is ${render.width}×${render.height} but the frame is ${Math.round(frame.width)}×${Math.round(frame.height)}, ` +
+            "usually because of shadows or layers outside the frame; the pixel diff may be shifted.",
+        );
+      }
       const diff = visualDiff(designPng, page.screenshot, { threshold: config.visual.threshold });
       visual = { diffPercent: diff.diffPercent, diffPixels: diff.diffPixels, width: diff.width, height: diff.height };
       images = { page: diff.page, design: designPng, diff: diff.diff, overlay: diff.overlay };
