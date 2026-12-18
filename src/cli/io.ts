@@ -16,13 +16,24 @@ export function processIO(): CliIO {
     stderr: (t) => process.stderr.write(t),
     env: process.env,
     cwd: process.cwd(),
-    color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR && process.env.TERM !== "dumb",
+    color: colorEnabled(process.env, Boolean(process.stdout.isTTY)),
     readStdin: async () => {
       const chunks: Buffer[] = [];
       for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk as Buffer));
       return Buffer.concat(chunks).toString("utf8");
     },
   };
+}
+
+/**
+ * Colour output: FORCE_COLOR turns it on (CI logs are not a terminal but show colours) or off with 0/false,
+ * NO_COLOR turns it off, otherwise only for a terminal that is not "dumb".
+ */
+export function colorEnabled(env: NodeJS.ProcessEnv, isTTY: boolean): boolean {
+  const force = env.FORCE_COLOR;
+  if (force !== undefined) return !["0", "false"].includes(force.trim().toLowerCase());
+  if (env.NO_COLOR) return false;
+  return isTTY && env.TERM !== "dumb";
 }
 
 /** Stable exit codes */
