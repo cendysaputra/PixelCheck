@@ -113,4 +113,18 @@ describe("assertValidConfig", () => {
       'Check "home": unknown option "hidden" (did you mean "hide"?).',
     ]);
   });
+
+  it("checks the figma link before anything runs", () => {
+    const checks = [
+      { ...check, name: "a", figma: "https://www.figma.com/design/abc/x" },
+      { ...check, name: "b", figma: "https://example.com/design/abc" },
+      { ...check, name: "c", figma: "not a link" },
+      { ...check, name: "d", figma: "not a link", design: "d.json" },
+    ];
+    expect(findConfigProblems(mergeConfig({ checks }))).toEqual([
+      'Check "a": the figma link points at the whole file; use Copy link to selection on the frame.',
+      'Check "b": "example.com" is not figma.com.',
+      'Check "c": "not a link" is not a Figma URL.',
+    ]);
+  });
 });

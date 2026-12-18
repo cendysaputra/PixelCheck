@@ -1,4 +1,5 @@
 import { ConfigError } from "../errors.js";
+import { parseFigmaUrl } from "../figma/url.js";
 import { closestMatch } from "../util/text.js";
 import type { CheckConfig, PixelCheckConfig, ReportFormat } from "./types.js";
 
@@ -52,6 +53,10 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
       problems.push(`${label}: url must start with http://, https:// or file:.`);
     }
     if (!check.figma && !check.design) problems.push(`${label} needs either "figma" (frame URL) or "design" (snapshot file).`);
+    else if (check.figma && !check.design) {
+      const linkProblem = figmaLinkProblem(check.figma);
+      if (linkProblem) problems.push(`${label}: ${linkProblem}`);
+    }
     if (check.viewport && (!(check.viewport.width > 0) || !(check.viewport.height > 0))) {
       problems.push(`${label}: viewport width and height must be positive.`);
     }
@@ -128,6 +133,16 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
     out.push("viewport needs numeric width and height.");
   }
   return out;
+}
+
+/** What is wrong with a Figma frame link, caught before the browser starts */
+function figmaLinkProblem(link: string): string | undefined {
+  try {
+    if (!parseFigmaUrl(link).nodeId) return "the figma link points at the whole file; use Copy link to selection on the frame.";
+  } catch (err) {
+    return (err as Error).message;
+  }
+  return undefined;
 }
 
 function isHttpUrl(value: string): boolean {
