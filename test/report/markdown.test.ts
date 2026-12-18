@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toMarkdown } from "../../src/report/markdown.js";
 import { buildRunReport } from "../../src/report/totals.js";
-import { sampleCheck } from "../helpers/report.js";
+import { brokenCheck, sampleCheck } from "../helpers/report.js";
 
 describe("toMarkdown", () => {
   const run = buildRunReport(
@@ -39,5 +39,14 @@ describe("toMarkdown", () => {
     const md = toMarkdown(run, { maxIssues: 1, hideInfo: true });
     expect(md).toContain("…and 1 more.");
     expect(md).not.toContain("⚪ info");
+  });
+
+  it("says why a check could not run", () => {
+    const md = toMarkdown(buildRunReport([brokenCheck()], "error", "0.1.0"));
+    expect(md).toContain("**1 check · 1 failed · 1 could not run · 0 errors · 0 warnings**");
+    expect(md).toContain("## ⛔ pricing (could not run)");
+    expect(md).toContain("> https:\u200B//x.test/pricing answered with HTTP 502.");
+    expect(md).toContain("> Check the URL.");
+    expect(md).not.toContain("| Severity |");
   });
 });

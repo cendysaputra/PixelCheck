@@ -1,6 +1,6 @@
 import type { Severity } from "../types.js";
 import { escapeMarkdownCell as cell } from "./escape.js";
-import { checkFailed } from "./totals.js";
+import { checkReportFailed } from "./totals.js";
 import type { CheckReport, RunReport } from "./types.js";
 
 export interface MarkdownOptions {
@@ -17,7 +17,12 @@ function plural(n: number, word: string): string {
 }
 
 function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptions): string {
-  const failed = checkFailed(check.issues, run.failOn);
+  if (check.error) {
+    const lines = [`## ⛔ ${cell(check.name)} (could not run)`, "", `Page: ${check.url}`, "", `> ${cell(check.error.message)}`];
+    if (check.error.hint) lines.push(">", `> ${cell(check.error.hint)}`);
+    return lines.join("\n");
+  }
+  const failed = checkReportFailed(check, run.failOn);
   const s = check.summary;
   const lines = [
     `## ${failed ? "❌" : "✅"} ${cell(check.name)} (score ${s.score})`,
@@ -52,7 +57,7 @@ export function toMarkdown(run: RunReport, options: MarkdownOptions = {}): strin
   const head = [
     "# PixelCheck report",
     "",
-    `**${plural(t.checks, "check")} · ${t.failed} failed · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")}**`,
+    `**${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")}**`,
   ];
   const sections = run.checks.map((c) => checkSection(c, run, options));
   return [head.join("\n"), ...sections].join("\n\n") + "\n";
