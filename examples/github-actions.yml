@@ -31,10 +31,16 @@ jobs:
         run: npx pixelcheck compare --format html,markdown,junit
         env:
           SITE_URL: http://localhost:3000
+          # Coloured summary in the job log
+          FORCE_COLOR: "1"
 
       - name: Add the report to the job summary
         if: always()
-        run: cat pixelcheck-report/report.md >> "$GITHUB_STEP_SUMMARY"
+        # No report.md when the config itself is wrong (exit code 2); the step log then has the reason
+        run: |
+          if [ -f pixelcheck-report/report.md ]; then
+            cat pixelcheck-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Keep the HTML report
         if: always()
