@@ -44,7 +44,7 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   const needsBrowser = !options.capture || options.launch !== undefined;
   const browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);
   const reports: CheckReport[] = new Array(checks.length);
-  const workers = Math.max(1, Math.min(checks.length, Math.floor(options.concurrency ?? 1)));
+  const workers = Math.max(1, Math.min(checks.length, Math.floor(options.concurrency ?? config.concurrency ?? 1)));
   let next = 0;
   let failure: unknown;
   const work = async () => {

@@ -81,6 +81,8 @@ export interface PixelCheckConfig {
   visual: VisualConfig;
   /** Figma cache minutes */
   cacheMinutes: number;
+  /** Checks run at the same time */
+  concurrency: number;
   checks: CheckConfig[];
 }
 

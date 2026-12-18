@@ -11,6 +11,7 @@ export const COMPARE_OPTIONS = {
   viewport: { type: "string" },
   header: { type: "string", multiple: true },
   only: { type: "string", multiple: true },
+  concurrency: { type: "string", short: "j" },
   out: { type: "string", short: "o" },
   format: { type: "string", multiple: true },
   "fail-on": { type: "string" },

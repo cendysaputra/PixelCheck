@@ -60,6 +60,12 @@ describe("resolveCompareConfig", () => {
     expect(() => resolveCompareConfig({ url: "http://localhost:3000", figma, header: ["no colon"] }, dir, {})).toThrow(/Name: value/);
   });
 
+  it("takes --concurrency and checks it", () => {
+    expect(resolveCompareConfig({ url: "http://localhost:3000", figma, concurrency: "3" }, dir, {}).config.concurrency).toBe(3);
+    expect(() => resolveCompareConfig({ url: "http://localhost:3000", figma, concurrency: "two" }, dir, {})).toThrow(/not a whole number/);
+    expect(() => resolveCompareConfig({ url: "http://localhost:3000", figma, concurrency: "40" }, dir, {})).toThrow(/from 1 to 16/);
+  });
+
   it("explains what is missing", () => {
     expect(() => resolveCompareConfig({}, dir, {})).toThrow(/no --url given/);
     expect(() => resolveCompareConfig({ figma }, dir, {})).toThrow(/need --url too/);

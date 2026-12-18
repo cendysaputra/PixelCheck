@@ -12,6 +12,7 @@ export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelChec
     if (layer.failOn !== undefined) result.failOn = layer.failOn;
     if (layer.disabledRules !== undefined) result.disabledRules = [...layer.disabledRules];
     if (layer.cacheMinutes !== undefined) result.cacheMinutes = layer.cacheMinutes;
+    if (layer.concurrency !== undefined) result.concurrency = layer.concurrency;
     if (layer.visual) result.visual = { ...result.visual, ...stripUndefined(layer.visual) };
     if (layer.tolerances) {
       for (const [key, value] of Object.entries(layer.tolerances)) {

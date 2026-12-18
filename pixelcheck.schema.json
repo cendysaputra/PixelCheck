@@ -238,6 +238,13 @@
       "default": 60,
       "description": "Keep Figma responses on disk this long; 0 turns the cache off."
     },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "default": 1,
+      "description": "How many checks run at the same time. 2 to 4 speeds up configs with many pages."
+    },
     "defaults": {
       "type": "object",
       "additionalProperties": false,

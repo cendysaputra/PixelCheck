@@ -30,6 +30,7 @@ Options
       --viewport <WxH>     Browser size; defaults to the frame width × 900
       --header <h>         Extra request header "Name: value" for every page (repeatable)
       --only <name>        Run only this check (repeatable)
+  -j, --concurrency <n>    Check this many pages at the same time (default 1)
   -o, --out <dir>          Report folder (default pixelcheck-report)
       --format <list>      html, json, markdown, junit (repeatable or comma separated)
       --fail-on <level>    error, warning, info or never (default error)
