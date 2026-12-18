@@ -51,4 +51,13 @@ describe("pngSize", () => {
     expect(html).toContain("https://x.test/pricing answered with HTTP 502.");
     expect(html).toContain('<p class="muted">Check the URL.</p>');
   });
+
+  it("links to each check from the top when there are several", () => {
+    const html = toHtml(buildRunReport([sampleCheck({ name: "Home page" }), sampleCheck({ name: "home page!", issues: [] }), brokenCheck()], "error", "0.1.0"));
+    expect(html).toContain('<li><a href="#check-home-page">✖ Home page</a></li>');
+    expect(html).toContain('<li><a href="#check-home-page-2">✔ home page!</a></li>');
+    expect(html).toContain('<li><a href="#check-pricing">⛔ pricing</a></li>');
+    expect(html).toContain('<section class="check" id="check-home-page-2">');
+    expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain('class="toc"');
+  });
 });

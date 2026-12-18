@@ -1,5 +1,5 @@
 import type { Issue } from "../types.js";
-import { escapeHtml as h } from "./escape.js";
+import { escapeHtml as h, slugify } from "./escape.js";
 import { REPORT_CSS, REPORT_JS } from "./html-assets.js";
 import { checkReportFailed } from "./totals.js";
 import type { CheckImages, CheckReport, RunReport } from "./types.js";
@@ -76,9 +76,31 @@ function issueTable(check: CheckReport): string {
   return `<div class="issues"><div class="filters">${filters}</div><table><thead><tr><th>Severity</th><th>Layer</th><th>Issue</th><th>Design</th><th>Page</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-function notRunSection(check: CheckReport): string {
+/** Unique, valid anchor ids for the checks, in order */
+function anchorIds(checks: CheckReport[]): string[] {
+  const used = new Set<string>();
+  return checks.map((c) => {
+    const base = `check-${slugify(c.name)}`;
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    return id;
+  });
+}
+
+/** Links to each check, for runs with more than one */
+function toc(run: RunReport, ids: string[]): string {
+  if (run.checks.length < 2) return "";
+  const items = run.checks.map((c, i) => {
+    const mark = c.error ? "⛔" : checkReportFailed(c, run.failOn) ? "✖" : "✔";
+    return `<li><a href="#${ids[i]}">${mark} ${h(c.name)}</a></li>`;
+  });
+  return `<nav class="toc" aria-label="Checks"><ul>${items.join("")}</ul></nav>`;
+}
+
+function notRunSection(check: CheckReport, id: string): string {
   const error = check.error!;
-  return `<section class="check not-run" id="${h(check.name)}">
+  return `<section class="check not-run" id="${id}">
 <div class="check-head">
 <div class="score bad" title="The check could not run">!</div>
 <div><h2>⛔ ${h(check.name)} <span class="muted">could not run</span></h2>
@@ -88,8 +110,8 @@ function notRunSection(check: CheckReport): string {
 </section>`;
 }
 
-function checkSection(check: CheckReport, run: RunReport): string {
-  if (check.error) return notRunSection(check);
+function checkSection(check: CheckReport, run: RunReport, id: string): string {
+  if (check.error) return notRunSection(check, id);
   const s = check.summary;
   const failed = checkReportFailed(check, run.failOn);
   const design = check.design.link
@@ -99,7 +121,7 @@ function checkSection(check: CheckReport, run: RunReport): string {
   const unmatched = check.unmatched.length
     ? `<details><summary>${check.unmatched.length} design layers not found on the page</summary><ul>${check.unmatched.map((u) => `<li>${h(u.name)} <span class="muted">(${h(u.type)})</span></li>`).join("")}</ul></details>`
     : "";
-  return `<section class="check" id="${h(check.name)}">
+  return `<section class="check" id="${id}">
 <div class="check-head">
 <div class="score ${scoreClass(s.score)}" title="Share of layers without errors or warnings">${s.score}</div>
 <div><h2>${failed ? "✖" : "✔"} ${h(check.name)}</h2>
@@ -115,6 +137,7 @@ ${unmatched}
 /** Self-contained HTML report */
 export function toHtml(run: RunReport): string {
   const t = run.totals;
+  const ids = anchorIds(run.checks);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -127,7 +150,8 @@ export function toHtml(run: RunReport): string {
 <header class="run"><h1>PixelCheck report</h1>
 <div class="muted">${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")} · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
 <main>
-${run.checks.map((c) => checkSection(c, run)).join("\n")}
+${toc(run, ids)}
+${run.checks.map((c, i) => checkSection(c, run, ids[i]!)).join("\n")}
 </main>
 <footer>Made with pixelcheck ${h(run.tool.version)}. Fails on: ${h(run.failOn)}.</footer>
 <script>${REPORT_JS}</script>

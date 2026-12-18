@@ -11,6 +11,7 @@ header.run { padding:24px 32px; border-bottom:1px solid var(--line); background:
 header.run h1 { margin:0 0 4px; font-size:20px; }
 .muted { color:var(--muted); }
 main { padding:24px 32px; display:grid; gap:32px; }
+.toc ul { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px 16px; } .toc a { color:inherit; text-decoration:none; } .toc a:hover { text-decoration:underline; }
 section.check { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
 .check-head { padding:16px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); }
 .check-head h2 { margin:0; font-size:17px; }
