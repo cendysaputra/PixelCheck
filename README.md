@@ -48,6 +48,8 @@ You also need a Figma personal access token: Figma > Settings > Security > Perso
 export FIGMA_TOKEN=figd_...
 ```
 
+Prefer the variable (or `--token-stdin < token.txt`) over `--token`: a token on the command line is visible to other users in the process list and stays in your shell history, so PixelCheck warns when you use it. Cached Figma responses are kept apart per token, and the token itself is never written to disk, logs or reports.
+
 ## Quick start
 
 1. In Figma, select the frame, right click > **Copy link to selection**. The link must contain `node-id`.
@@ -130,6 +132,10 @@ More in [docs/matching.md](docs/matching.md), including how to name Figma layers
 | `markdown` | `report.md` | PR comments and CI job summaries |
 | `junit` | `junit.xml` | CI test tabs: one test case per layer |
 
+Text taken from the page is made safe for each format: in `report.md` it cannot @mention people, link issues, or turn into links and images when posted as a PR comment.
+
+When a page cannot be loaded (it times out, answers 502, or its snapshot is broken), that check is marked **could not run** with the reason, the other checks still run, the reports are written, and the exit code is 3.
+
 ## In CI
 
 Save snapshots once, commit them, and CI needs no Figma token:
@@ -165,6 +171,8 @@ See [examples/api.mjs](examples/api.mjs).
 - The pixel diff is the bluntest check. Text renders differently in Figma and in Chromium, so a few percent of difference is normal; `visual.maxDiffPercent` defaults to 5.
 - Layers hidden in Figma, masks and layers matching `ignoreLayers` are skipped. Decorative vectors are not compared as boxes.
 - Animations are frozen and the page is scrolled once before capture, so lazy images load.
+- Staging sites behind a header, basic auth or a login form: see [Staging sites behind a login](docs/configuration.md#staging-sites-behind-a-login).
+- Many pages? `"concurrency": 3` (or `-j 3`) checks three at a time in one browser.
 - WordPress and Elementor tips are in [docs/wordpress.md](docs/wordpress.md). Ada juga panduan singkat dalam Bahasa Indonesia: [docs/panduan-id.md](docs/panduan-id.md).
 
 ## License
