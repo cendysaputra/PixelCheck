@@ -4,6 +4,7 @@ import type { PixelCheckConfig } from "../config/types.js";
 import { summarize } from "../compare/summary.js";
 import type { CheckConfig } from "../config/types.js";
 import { ConfigError, PixelCheckError } from "../errors.js";
+import { closestMatch } from "../util/text.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
 import { buildRunReport } from "../report/totals.js";
 import type { CheckReport, RunReport } from "../report/types.js";
@@ -30,7 +31,9 @@ export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: st
   const names = new Set(config.checks.map((c) => c.name));
   const unknown = only.filter((n) => !names.has(n));
   if (unknown.length > 0) {
-    throw new ConfigError(`No check named ${unknown.map((n) => `"${n}"`).join(", ")}.`, `Known checks: ${[...names].join(", ") || "none"}.`);
+    const guesses = unknown.map((n) => closestMatch(n, [...names])).filter((g): g is string => Boolean(g));
+    const hint = guesses.length ? `Did you mean ${guesses.map((g) => `"${g}"`).join(", ")}? ` : "";
+    throw new ConfigError(`No check named ${unknown.map((n) => `"${n}"`).join(", ")}.`, `${hint}Known checks: ${[...names].join(", ") || "none"}.`);
   }
   return config.checks.filter((c) => only.includes(c.name));
 }

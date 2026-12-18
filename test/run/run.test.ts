@@ -50,6 +50,7 @@ describe("selectChecks", () => {
     expect(selectChecks(config, ["about"]).map((c) => c.name)).toEqual(["about"]);
     expect(selectChecks(config).length).toBe(2);
     expect(() => selectChecks(config, ["contact"])).toThrow(/No check named "contact"/);
+    expect(() => selectChecks(config, ["abuot"])).toThrow(expect.objectContaining({ hint: 'Did you mean "about"? Known checks: home, about.' }));
   });
 });
 
