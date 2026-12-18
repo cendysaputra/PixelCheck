@@ -39,6 +39,12 @@ describe("escape helpers", () => {
     );
   });
 
+  it("shows emphasis and code marks from page text as typed", () => {
+    expect(escapeMarkdownCell("**Sale** _now_ `x` ~~old~~ snake_case")).toBe(
+      "\\*\\*Sale\\*\\* \\_now\\_ \\`x\\` \\~\\~old\\~\\~ snake\\_case",
+    );
+  });
+
   it("strips terminal control characters", () => {
     expect(stripControl("Hero\u001b[2J\u001b]0;pwned\u0007 Title")).toBe("Hero[2J]0;pwned Title");
     expect(stripControl("a\nb\tc\u009bd")).toBe("a b\tcd");
