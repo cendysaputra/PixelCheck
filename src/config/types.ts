@@ -84,9 +84,13 @@ export interface PixelCheckConfig {
   checks: CheckConfig[];
 }
 
+/** Options every check starts with */
+export type CheckDefaults = Partial<Omit<CheckConfig, "name" | "url" | "figma" | "design">>;
+
 /** User config shape */
 export type UserConfig = Partial<Omit<PixelCheckConfig, "tolerances" | "visual" | "checks">> & {
   tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
   visual?: Partial<VisualConfig>;
+  defaults?: CheckDefaults;
   checks?: CheckConfig[];
 };

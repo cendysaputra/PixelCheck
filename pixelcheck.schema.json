@@ -238,6 +238,102 @@
       "default": 60,
       "description": "Keep Figma responses on disk this long; 0 turns the cache off."
     },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Options every check starts with, such as hide, headers or auth. A check's own value wins; lists are joined and headers merged.",
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CSS selector of the element that matches the frame, when the frame is one section of the page."
+        },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "description": "Defaults to the frame width and 900px height."
+        },
+        "hide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors hidden before capture, such as cookie banners."
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors whose elements are never compared."
+        },
+        "ignoreLayers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Figma layer names to skip; * matches anything."
+        },
+        "selectors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Figma layer name to CSS selector, for pairs PixelCheck cannot guess."
+        },
+        "waitFor": {
+          "type": "string",
+          "description": "Wait for this selector before capturing."
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Extra wait in ms after load."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra HTTP headers sent with every request of the page, e.g. a staging access token. Use ${VAR} for secrets."
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "username",
+            "password"
+          ],
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            }
+          },
+          "description": "HTTP basic auth for a staging site. Use ${VAR} for the password so it stays out of the file."
+        },
+        "storageState": {
+          "type": "string",
+          "description": "Playwright storage state file (cookies and local storage) for pages behind a login form, relative to this file. Make one with: npx playwright codegen --save-storage=auth.json <login page>"
+        }
+      }
+    },
     "checks": {
       "type": "array",
       "items": {

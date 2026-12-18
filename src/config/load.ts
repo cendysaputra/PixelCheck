@@ -56,14 +56,15 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
     if (shape[key] !== undefined && !Array.isArray(shape[key])) throw new ConfigError(`Config file ${path}: "${key}" must be a list.`);
   }
   if (shape.outDir !== undefined && typeof shape.outDir !== "string") throw new ConfigError(`Config file ${path}: "outDir" must be a folder path.`);
-  for (const key of ["tolerances", "visual"]) {
+  for (const key of ["tolerances", "visual", "defaults"]) {
     const v = shape[key];
     if (v !== undefined && (!v || typeof v !== "object" || Array.isArray(v))) throw new ConfigError(`Config file ${path}: "${key}" must be an object.`);
   }
   const config = expandDeep(parsed as UserConfig, env);
   const base = dirname(resolve(path));
   if (config.outDir && !isAbsolute(config.outDir)) config.outDir = resolve(base, config.outDir);
-  for (const check of config.checks ?? []) {
+  const withPaths: Array<{ design?: unknown; storageState?: unknown }> = [...(config.checks ?? []), ...(config.defaults ? [config.defaults] : [])];
+  for (const check of withPaths) {
     // A design that is not text is reported by the config check
     if (typeof check.design === "string" && check.design && !isAbsolute(check.design)) check.design = resolve(base, check.design);
     if (typeof check.storageState === "string" && check.storageState && !isAbsolute(check.storageState)) {

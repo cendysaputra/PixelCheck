@@ -35,4 +35,31 @@ describe("mergeConfig", () => {
     const c = mergeConfig({ tolerances: { nope: { warn: 1 } } as never });
     expect(Object.keys(c.tolerances)).not.toContain("nope");
   });
+
+  it("starts every check from the shared defaults", () => {
+    const config = mergeConfig({
+      defaults: {
+        hide: ["#cookie-banner"],
+        headers: { "x-preview-key": "abc", "x-team": "web" },
+        auth: { username: "qa", password: "pw" },
+        delay: 200,
+      },
+      checks: [
+        { name: "home", url: "https://x.test/", design: "a.json" },
+        { name: "pricing", url: "https://x.test/p", design: "b.json", hide: [".chat"], headers: { "x-team": "growth" }, delay: 0 },
+      ],
+    });
+    expect(config.checks[0]).toMatchObject({ hide: ["#cookie-banner"], headers: { "x-preview-key": "abc", "x-team": "web" }, delay: 200 });
+    expect(config.checks[1]).toMatchObject({
+      hide: ["#cookie-banner", ".chat"],
+      headers: { "x-preview-key": "abc", "x-team": "growth" },
+      auth: { username: "qa", password: "pw" },
+      delay: 0,
+    });
+  });
+
+  it("applies file defaults to a one-off check from flags", () => {
+    const config = mergeConfig({ defaults: { hide: ["#cookie-banner"] } }, { checks: [{ name: "x", url: "https://x.test", design: "a.json" }] });
+    expect(config.checks[0]?.hide).toEqual(["#cookie-banner"]);
+  });
 });

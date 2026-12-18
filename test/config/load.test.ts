@@ -70,4 +70,11 @@ describe("loadConfigFile", () => {
     writeFileSync(path, JSON.stringify({ checks: [{ name: "a", url: "https://x.test", design: "d.json", storageState: "auth/staging.json" }] }));
     expect(loadConfigFile(path, {}).checks?.[0]?.storageState).toBe(join(dir, "auth", "staging.json"));
   });
+
+  it("resolves a storage state path in defaults too", () => {
+    const dir = tempDir();
+    const path = join(dir, "pixelcheck.config.json");
+    writeFileSync(path, JSON.stringify({ defaults: { storageState: "auth.json" }, checks: [] }));
+    expect(loadConfigFile(path, {}).defaults?.storageState).toBe(join(dir, "auth.json"));
+  });
 });
