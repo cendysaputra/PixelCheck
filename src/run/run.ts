@@ -1,7 +1,10 @@
 import type { Browser } from "playwright";
 import { launchBrowser } from "../capture/browser.js";
 import type { PixelCheckConfig } from "../config/types.js";
-import { ConfigError } from "../errors.js";
+import { summarize } from "../compare/summary.js";
+import type { CheckConfig } from "../config/types.js";
+import { ConfigError, PixelCheckError } from "../errors.js";
+import { redactUrlCredentials as redact } from "../util/url.js";
 import { buildRunReport } from "../report/totals.js";
 import type { CheckReport, RunReport } from "../report/types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
@@ -42,7 +45,15 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   try {
     for (const [i, check] of checks.entries()) {
       log.info(`[${i + 1}/${checks.length}] ${check.name}`);
-      const report = await runCheck(check, config, { ...options, browser });
+      let report: CheckReport;
+      try {
+        report = await runCheck(check, config, { ...options, browser });
+      } catch (err) {
+        // A broken page or design fails its own check; bad settings still stop the run
+        if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
+        log.error(`${check.name}: ${redact(err.message)}`);
+        report = notRunReport(check, err);
+      }
       reports.push(report);
       options.onCheck?.(report, i, checks.length);
     }
@@ -50,4 +61,24 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
     if (browser && !options.browser) await browser.close();
   }
   return buildRunReport(reports, config.failOn, pixelcheckVersion());
+}
+
+/** Report for a check whose page or design could not be loaded */
+export function notRunReport(check: CheckConfig, err: PixelCheckError, now: Date = new Date()): CheckReport {
+  return {
+    name: check.name,
+    url: redact(check.url),
+    finalUrl: redact(check.url),
+    title: "",
+    design: { source: null, frame: { name: "", width: 0, height: 0 } },
+    viewport: check.viewport ?? { width: 0, height: 0 },
+    startedAt: now.toISOString(),
+    durationMs: 0,
+    summary: { ...summarize([], 0, 0), score: 0 },
+    issues: [],
+    matches: [],
+    unmatched: [],
+    notes: [],
+    error: { message: redact(err.message), hint: err.hint },
+  };
 }

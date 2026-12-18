@@ -16,7 +16,7 @@ describe("buildRunReport", () => {
   it("adds up every check", () => {
     const clean = sampleCheck({ name: "about", issues: [] });
     const run = buildRunReport([sampleCheck(), clean], "error", "0.1.0", new Date("2026-12-08T02:00:00Z"));
-    expect(run.totals).toEqual({ checks: 2, failed: 1, errors: 1, warnings: 1, infos: 1 });
+    expect(run.totals).toEqual({ checks: 2, failed: 1, errors: 1, warnings: 1, infos: 1, notRun: 0 });
     expect(run.generatedAt).toBe("2026-12-08T02:00:00.000Z");
     expect(run.tool).toEqual({ name: "pixelcheck", version: "0.1.0" });
   });

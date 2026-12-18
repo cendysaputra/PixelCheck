@@ -75,6 +75,26 @@ describe("runAll", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("keeps going when one page cannot be loaded", async () => {
+    const { CaptureError } = await import("../../src/errors.js");
+    const flaky = vi.fn(async (url: string, options?: unknown) => {
+      if (url.endsWith("/about")) throw new CaptureError("http://qa:pw@localhost/about answered with HTTP 502.", "Check the URL.");
+      return capture(url, options);
+    });
+    const run = await runAll(config, { capture: flaky });
+    expect(run.checks.map((c) => c.name)).toEqual(["home", "about"]);
+    expect(run.checks[1]?.error).toEqual({ message: "http://qa:***@localhost/about answered with HTTP 502.", hint: "Check the URL." });
+    expect(run.totals).toMatchObject({ checks: 2, failed: 2, notRun: 1 });
+  });
+
+  it("still stops on a settings problem", async () => {
+    const { ConfigError } = await import("../../src/errors.js");
+    const bad = vi.fn(async () => {
+      throw new ConfigError("no token");
+    });
+    await expect(runAll(config, { capture: bad })).rejects.toThrow("no token");
+  });
+
   it("refuses an empty run", async () => {
     await expect(runAll(mergeConfig(), { capture })).rejects.toThrow(/no checks/);
   });

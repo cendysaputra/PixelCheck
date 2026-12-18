@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toConsole } from "../../src/report/console.js";
 import { buildRunReport } from "../../src/report/totals.js";
-import { sampleCheck } from "../helpers/report.js";
+import { brokenCheck, sampleCheck } from "../helpers/report.js";
 
 describe("toConsole", () => {
   const run = buildRunReport([sampleCheck({ notes: ["Capture stopped at 3000 elements."] })], "error", "0.1.0");
@@ -33,5 +33,12 @@ describe("toConsole", () => {
     const text = toConsole(run, { color: true, minSeverity: "info", maxIssues: 2 });
     expect(text).toContain("\u001b[31m");
     expect(text).toContain("…and 1 more in the report");
+  });
+
+  it("shows why a check could not run", () => {
+    const text = toConsole(buildRunReport([sampleCheck(), brokenCheck()], "error", "0.1.0"));
+    expect(text).toContain("✖ pricing could not run: https://x.test/pricing answered with HTTP 502.");
+    expect(text).toContain("  Check the URL.");
+    expect(text).toContain("2 checks, 2 failed, 1 could not run,");
   });
 });

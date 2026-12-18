@@ -53,3 +53,17 @@ export function sampleCheck(overrides: Partial<CheckReport> = {}): CheckReport {
     ...overrides,
   };
 }
+
+/** A check that could not run */
+export function brokenCheck(name = "pricing"): CheckReport {
+  return sampleCheck({
+    name,
+    title: "",
+    design: { source: null, frame: { name: "", width: 0, height: 0 } },
+    issues: [],
+    summary: { ...summarize([], 0, 0), score: 0 },
+    matches: [],
+    unmatched: [],
+    error: { message: "https://x.test/pricing answered with HTTP 502.", hint: "Check the URL." },
+  });
+}

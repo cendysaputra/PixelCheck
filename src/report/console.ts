@@ -1,7 +1,7 @@
 import { atLeast } from "../compare/severity.js";
 import type { Severity } from "../types.js";
 import { stripControl as safe } from "./escape.js";
-import { checkFailed } from "./totals.js";
+import { checkReportFailed } from "./totals.js";
 import type { RunReport } from "./types.js";
 
 export interface ConsoleOptions {
@@ -32,8 +32,13 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
   const lines: string[] = [];
 
   for (const check of run.checks) {
-    const failed = checkFailed(check.issues, run.failOn);
+    const failed = checkReportFailed(check, run.failOn);
     const s = check.summary;
+    if (check.error) {
+      lines.push(`${paint("red", "✖")} ${paint("bold", safe(check.name))} ${paint("red", "could not run:")} ${safe(check.error.message)}`);
+      if (check.error.hint) lines.push(paint("dim", `  ${safe(check.error.hint)}`));
+      continue;
+    }
     lines.push(
       `${failed ? paint("red", "✖") : paint("green", "✔")} ${paint("bold", safe(check.name))} ` +
         paint("dim", `score ${s.score} · ${s.errors} errors · ${s.warnings} warnings · ${s.matched}/${s.layers} layers matched`) +
@@ -52,6 +57,7 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
   lines.push(
     "",
     `${t.checks} check${t.checks === 1 ? "" : "s"}, ${t.failed} failed, ` +
+      (t.notRun ? `${paint("red", `${t.notRun} could not run`)}, ` : "") +
       `${paint(t.errors ? "red" : "dim", `${t.errors} errors`)}, ${paint(t.warnings ? "yellow" : "dim", `${t.warnings} warnings`)}`,
   );
   return lines.join("\n") + "\n";

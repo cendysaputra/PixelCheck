@@ -1,6 +1,6 @@
 import { join, relative } from "node:path";
 import { toConsole } from "../../report/console.js";
-import { checkFailed } from "../../report/totals.js";
+import { checkReportFailed } from "../../report/totals.js";
 import { writeReports } from "../../report/write.js";
 import { type RunOptions, runAll } from "../../run/run.js";
 import { createLogger } from "../../util/logger.js";
@@ -38,12 +38,13 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   const written = writeReports(run, config.outDir, config.formats);
   if (values.quiet) {
     const t = run.totals;
-    io.stdout(`${t.checks} checks, ${t.failed} failed, ${t.errors} errors, ${t.warnings} warnings\n`);
+    io.stdout(`${t.checks} checks, ${t.failed} failed, ${t.notRun ? `${t.notRun} could not run, ` : ""}${t.errors} errors, ${t.warnings} warnings\n`);
   } else {
     io.stdout(toConsole(run, { color: io.color }));
     const html = written.find((p) => p.endsWith("report.html"));
     const shown = html ?? config.outDir;
     io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);
   }
-  return run.checks.some((c) => checkFailed(c.issues, run.failOn)) ? EXIT.failed : EXIT.ok;
+  if (run.totals.notRun > 0) return EXIT.error;
+  return run.checks.some((c) => checkReportFailed(c, run.failOn)) ? EXIT.failed : EXIT.ok;
 }

@@ -80,7 +80,13 @@ describe("main", () => {
     const failing = vi.fn(async () => {
       throw new CaptureError("net::ERR_CONNECTION_REFUSED at http://localhost:9", "Is the dev server running?");
     });
-    expect(await main(["--url", "http://localhost:9", "--design", "landing.json"], io, { capture: failing })).toBe(3);
-    expect(io.err()).toContain("Is the dev server running?");
+    expect(await main(["--url", "http://localhost:9", "--design", "landing.json", "--out", "broken"], io, { capture: failing })).toBe(3);
+    expect(io.err()).toContain("ERR_CONNECTION_REFUSED");
+    expect(io.out()).toContain("could not run");
+    expect(io.out()).toContain("Is the dev server running?");
+    // The report is still written, so CI artifacts show what went wrong
+    const json = JSON.parse(readFileSync(join(dir, "broken", "report.json"), "utf8"));
+    expect(json.totals).toMatchObject({ checks: 1, failed: 1, notRun: 1 });
+    expect(json.checks[0].error.message).toContain("ERR_CONNECTION_REFUSED");
   });
 });

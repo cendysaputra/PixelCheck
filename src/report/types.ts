@@ -43,13 +43,15 @@ export interface CheckReport {
   /** Reader notes */
   notes: string[];
   images?: CheckImages;
+  /** Set when the check could not run (page or design failed to load) */
+  error?: { message: string; hint?: string };
 }
 
 export interface RunReport {
   tool: { name: "pixelcheck"; version: string };
   generatedAt: string;
   checks: CheckReport[];
-  totals: { checks: number; failed: number; errors: number; warnings: number; infos: number };
+  totals: { checks: number; failed: number; errors: number; warnings: number; infos: number; notRun: number };
   /** Failing severity level */
   failOn: Severity | "never";
 }
