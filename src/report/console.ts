@@ -3,6 +3,7 @@ import type { Severity } from "../types.js";
 import { stripControl as safe } from "./escape.js";
 import { checkReportFailed } from "./totals.js";
 import type { RunReport } from "./types.js";
+import { plural } from "./words.js";
 
 export interface ConsoleOptions {
   color?: boolean;
@@ -41,7 +42,7 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     }
     lines.push(
       `${failed ? paint("red", "✖") : paint("green", "✔")} ${paint("bold", safe(check.name))} ` +
-        paint("dim", `score ${s.score} · ${s.errors} errors · ${s.warnings} warnings · ${s.matched}/${s.layers} layers matched`) +
+        paint("dim", `score ${s.score} · ${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched`) +
         (check.visual ? paint("dim", ` · ${check.visual.diffPercent}% pixels differ`) : ""),
     );
     for (const note of check.notes) lines.push(`  ${paint("yellow", "!")} ${safe(note)}`);
@@ -56,9 +57,9 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
   const t = run.totals;
   lines.push(
     "",
-    `${t.checks} check${t.checks === 1 ? "" : "s"}, ${t.failed} failed, ` +
+    `${plural(t.checks, "check")}, ${t.failed} failed, ` +
       (t.notRun ? `${paint("red", `${t.notRun} could not run`)}, ` : "") +
-      `${paint(t.errors ? "red" : "dim", `${t.errors} errors`)}, ${paint(t.warnings ? "yellow" : "dim", `${t.warnings} warnings`)}`,
+      `${paint(t.errors ? "red" : "dim", plural(t.errors, "error"))}, ${paint(t.warnings ? "yellow" : "dim", plural(t.warnings, "warning"))}`,
   );
   return lines.join("\n") + "\n";
 }

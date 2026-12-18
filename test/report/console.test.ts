@@ -8,12 +8,12 @@ describe("toConsole", () => {
 
   it("lists warnings and errors without colors by default", () => {
     const text = toConsole(run);
-    expect(text).toContain("✖ landing score 80 · 1 errors · 1 warnings · 9/10 layers matched");
+    expect(text).toContain("✖ landing score 80 · 1 error · 1 warning · 9/10 layers matched");
     expect(text).toContain("error   Hero Copy Text color is #6b7280");
     expect(text).toContain("warning CTA <primary> Corner radius");
     expect(text).not.toContain("Decoration layer");
     expect(text).toContain("! Capture stopped at 3000 elements.");
-    expect(text).toContain("1 check, 1 failed, 1 errors, 1 warnings");
+    expect(text).toContain("1 check, 1 failed, 1 error, 1 warning");
     expect(text).not.toContain("\u001b[");
   });
 

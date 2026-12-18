@@ -1,6 +1,7 @@
 import type { Severity } from "../types.js";
 import { escapeMarkdownCell as cell } from "./escape.js";
 import { checkReportFailed } from "./totals.js";
+import { plural } from "./words.js";
 import type { CheckReport, RunReport } from "./types.js";
 
 export interface MarkdownOptions {
@@ -11,10 +12,6 @@ export interface MarkdownOptions {
 }
 
 const LABEL: Record<Severity, string> = { error: "🔴 error", warning: "🟡 warning", info: "⚪ info" };
-
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
 
 function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptions): string {
   if (check.error) {

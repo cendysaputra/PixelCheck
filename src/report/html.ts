@@ -3,6 +3,7 @@ import { escapeHtml as h } from "./escape.js";
 import { REPORT_CSS, REPORT_JS } from "./html-assets.js";
 import { checkReportFailed } from "./totals.js";
 import type { CheckImages, CheckReport, RunReport } from "./types.js";
+import { plural } from "./words.js";
 
 const VIEWS: Array<{ key: keyof CheckImages; label: string }> = [
   { key: "page", label: "Page" },
@@ -103,7 +104,7 @@ function checkSection(check: CheckReport, run: RunReport): string {
 <div class="score ${scoreClass(s.score)}" title="Share of layers without errors or warnings">${s.score}</div>
 <div><h2>${failed ? "✖" : "✔"} ${h(check.name)}</h2>
 <div class="muted"><a href="${h(check.finalUrl)}" target="_blank" rel="noopener">${h(check.finalUrl)}</a> · design ${design} · ${check.viewport.width}×${check.viewport.height}</div></div>
-<div class="muted">${s.errors} errors · ${s.warnings} warnings · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}</div>
+<div class="muted">${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}</div>
 </div>
 ${notes}
 <div class="body">${viewer(check)}${issueTable(check)}</div>
@@ -119,12 +120,12 @@ export function toHtml(run: RunReport): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PixelCheck report · ${t.errors} errors, ${t.warnings} warnings</title>
+<title>PixelCheck report · ${plural(t.errors, "error")}, ${plural(t.warnings, "warning")}</title>
 <style>${REPORT_CSS}</style>
 </head>
 <body>
 <header class="run"><h1>PixelCheck report</h1>
-<div class="muted">${t.checks} checks · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${t.errors} errors · ${t.warnings} warnings · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
+<div class="muted">${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")} · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
 <main>
 ${run.checks.map((c) => checkSection(c, run)).join("\n")}
 </main>
