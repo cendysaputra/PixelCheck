@@ -1,9 +1,11 @@
 import { join, relative, resolve } from "node:path";
-import { ConfigError } from "../../errors.js";
+import { ConfigError, PixelCheckError } from "../../errors.js";
+import { selectChecks } from "../../run/run.js";
+import { resolveCompareConfig } from "../compare-config.js";
 import { fetchDesign } from "../../figma/fetch-design.js";
 import { filterIgnoredLayers, saveSnapshot } from "../../figma/snapshot.js";
 import { createLogger } from "../../util/logger.js";
-import { parseFlags, SNAPSHOT_OPTIONS } from "../args.js";
+import { parseFlags, SNAPSHOT_OPTIONS, splitList } from "../args.js";
 import { SNAPSHOT_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
 import { resolveToken, TOKEN_FLAG_WARNING } from "../token.js";
@@ -18,7 +20,8 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
     io.stdout(SNAPSHOT_HELP);
     return EXIT.ok;
   }
-  if (!values.figma) throw new ConfigError("snapshot needs --figma <frame link>.", "Run pixelcheck snapshot --help.");
+  if (values.all) return snapshotAll(values, io, deps);
+  if (!values.figma) throw new ConfigError("snapshot needs --figma <frame link>, or --all to refresh the snapshots in the config.", "Run pixelcheck snapshot --help.");
   if (!values.out) throw new ConfigError("snapshot needs --out <file>, e.g. designs/home.json.");
   const token = await resolveToken(values, io);
   if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
@@ -45,4 +48,41 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
     );
   }
   return EXIT.ok;
+}
+
+type SnapshotValues = ReturnType<typeof parseFlags<typeof SNAPSHOT_OPTIONS>>["values"];
+
+/** Refresh the snapshot of every check that has both a figma link and a design file */
+async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps): Promise<number> {
+  if (values.figma || values.out) throw new ConfigError("--all takes the links and files from the config; leave out --figma and --out.");
+  const { config, file } = resolveCompareConfig({ config: values.config }, io.cwd, io.env);
+  const checks = selectChecks(config, splitList(values.only)).filter((c) => c.figma && c.design);
+  if (checks.length === 0) {
+    throw new ConfigError(`No check in ${file ?? "the config"} has both "figma" and "design".`, "Give a check its frame link and the snapshot file to keep it in.");
+  }
+  const token = await resolveToken(values, io);
+  if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
+  if (!token) {
+    throw new ConfigError("No Figma token.", "Set FIGMA_TOKEN (Figma > Settings > Security > Personal access tokens, scope file_content:read).");
+  }
+  const logger = createLogger({ level: values.quiet ? "error" : "info", write: (line) => io.stderr(line + "\n") });
+  let failed = 0;
+  for (const check of checks) {
+    try {
+      const snapshot = await (deps.fetch ?? fetchDesign)(check.figma!, {
+        token,
+        withImage: !values["no-image"],
+        cacheDir: join(io.cwd, ".pixelcheck-cache"),
+        cacheMinutes: 0,
+        logger,
+      });
+      saveSnapshot(check.design!, snapshot);
+      if (!values.quiet) io.stdout(`${check.name}: saved "${snapshot.frame.name}" to ${relative(io.cwd, check.design!) || check.design}\n`);
+    } catch (err) {
+      if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
+      failed++;
+      io.stderr(`pixelcheck: ${check.name}: ${err.message}\n`);
+    }
+  }
+  return failed > 0 ? EXIT.error : EXIT.ok;
 }

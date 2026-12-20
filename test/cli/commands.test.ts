@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -47,6 +47,31 @@ describe("snapshot", () => {
     const quiet = memoryIO(dir);
     expect(await main(["snapshot", "--figma", link, "--out", "designs/flag.json", "--token", "figd_flag", "-q"], quiet, { fetch })).toBe(0);
     expect(quiet.err()).toBe("");
+  });
+
+  it("refreshes every snapshot in the config with --all", async () => {
+    const project = mkdtempSync(join(tmpdir(), "pixelcheck-snap-all-"));
+    writeFileSync(
+      join(project, "pixelcheck.config.json"),
+      JSON.stringify({
+        checks: [
+          { name: "home", url: "https://x.test/", figma: link, design: "designs/home.json" },
+          { name: "about", url: "https://x.test/about", figma: link, design: "designs/about.json" },
+          { name: "live", url: "https://x.test/live", figma: link },
+        ],
+      }),
+    );
+    const io = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
+    expect(await main(["snapshot", "--all", "--only", "about"], io, { fetch })).toBe(0);
+    expect(io.out()).toBe('about: saved "Landing" to designs/about.json\n');
+    expect(loadSnapshot(join(project, "designs", "about.json")).frame.name).toBe("Landing");
+    expect(existsSync(join(project, "designs", "home.json"))).toBe(false);
+
+    const all = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
+    expect(await main(["snapshot", "--all"], all, { fetch })).toBe(0);
+    expect(all.out()).toContain("home: saved");
+    expect(await main(["snapshot", "--all", "--out", "x.json"], memoryIO(project, { FIGMA_TOKEN: "t" }), { fetch })).toBe(2);
+    rmSync(project, { recursive: true, force: true });
   });
 
   it("needs a link, an output file and a token", async () => {

@@ -28,6 +28,9 @@ export const COMPARE_OPTIONS = {
 export const SNAPSHOT_OPTIONS = {
   figma: { type: "string", short: "f" },
   out: { type: "string", short: "o" },
+  all: { type: "boolean" },
+  config: { type: "string", short: "c" },
+  only: { type: "string", multiple: true },
   "no-image": { type: "boolean" },
   "ignore-layer": { type: "string", multiple: true },
   token: { type: "string" },
