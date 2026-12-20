@@ -6,6 +6,7 @@ import {
   primaryFontFamily,
   resolveLetterSpacing,
   resolveLineHeight,
+  canonicalFontFamily,
   sameFontFamily,
 } from "../../src/util/units.js";
 
@@ -60,6 +61,15 @@ describe("font family helpers", () => {
     expect(sameFontFamily("Inter", "inter, sans-serif")).toBe(true);
     expect(sameFontFamily("Open Sans", "OpenSans")).toBe(true);
     expect(sameFontFamily("Inter", "Roboto")).toBe(false);
+  });
+
+  it("sees through Next.js font hashes and variable font names", () => {
+    expect(sameFontFamily("Inter", "'__Inter_d65c78', '__Inter_Fallback_d65c78'")).toBe(true);
+    expect(sameFontFamily("Plus Jakarta Sans", "__Plus_Jakarta_Sans_8b3f2a, sans-serif")).toBe(true);
+    expect(sameFontFamily("Inter", '"Inter Variable", sans-serif')).toBe(true);
+    expect(sameFontFamily("Roboto Flex", "Roboto Flex VF")).toBe(true);
+    expect(sameFontFamily("Inter", "__Roboto_d65c78")).toBe(false);
+    expect(canonicalFontFamily("__Inter_Fallback_d65c78")).toBe("Inter");
   });
 });
 

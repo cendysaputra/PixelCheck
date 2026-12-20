@@ -40,9 +40,20 @@ export function primaryFontFamily(value: string): string {
   return first.trim().replace(/^["']|["']$/g, "");
 }
 
+/**
+ * Family name as a person would write it: drops the hash that Next.js (next/font) adds ("__Inter_d65c78"),
+ * and the "Variable"/"VF" suffix of variable font packages ("Inter Variable").
+ */
+export function canonicalFontFamily(value: string): string {
+  let name = primaryFontFamily(value);
+  const next = /^__(.+?)(?:_Fallback)?_[0-9a-f]{5,8}$/i.exec(name);
+  if (next) name = next[1]!.replace(/_/g, " ");
+  return name.replace(/[\s_-]+(?:variable|vf)$/i, "").trim();
+}
+
 /** Loose family comparison */
 export function sameFontFamily(a: string, b: string): boolean {
-  const norm = (s: string) => primaryFontFamily(s).toLowerCase().replace(/[\s_-]+/g, "");
+  const norm = (s: string) => canonicalFontFamily(s).toLowerCase().replace(/[\s_-]+/g, "");
   return norm(a) === norm(b);
 }
 
