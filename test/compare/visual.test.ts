@@ -12,6 +12,13 @@ describe("image helpers", () => {
     expect(Array.from(cropped.data.subarray(lastRow, lastRow + 4))).toEqual([255, 255, 255, 255]);
   });
 
+  it("shows transparent pixels on white in the overlay", () => {
+    const clear = solidPng(1, 1, [0, 0, 0]);
+    clear.data[3] = 0;
+    const mixed = blend(clear, solidPng(1, 1, [255, 255, 255]));
+    expect([...mixed.data]).toEqual([255, 255, 255, 255]);
+  });
+
   it("blends two images", () => {
     const mixed = blend(solidPng(1, 1, [0, 0, 0]), solidPng(1, 1, [200, 100, 50]));
     expect(Array.from(mixed.data)).toEqual([100, 50, 25, 255]);

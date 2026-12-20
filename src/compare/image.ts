@@ -26,7 +26,14 @@ export function blend(a: PNG, b: PNG, alpha = 0.5): PNG {
   if (a.width !== b.width || a.height !== b.height) throw new Error("blend needs images of the same size");
   const out = new PNG({ width: a.width, height: a.height });
   for (let i = 0; i < a.data.length; i += 4) {
-    for (let c = 0; c < 3; c++) out.data[i + c] = Math.round(a.data[i + c]! * (1 - alpha) + b.data[i + c]! * alpha);
+    // Transparent pixels (a frame without a fill) are shown on white, as Figma and the page show them
+    const aa = a.data[i + 3]! / 255;
+    const ba = b.data[i + 3]! / 255;
+    for (let c = 0; c < 3; c++) {
+      const av = a.data[i + c]! * aa + 255 * (1 - aa);
+      const bv = b.data[i + c]! * ba + 255 * (1 - ba);
+      out.data[i + c] = Math.round(av * (1 - alpha) + bv * alpha);
+    }
     out.data[i + 3] = 255;
   }
   return out;
