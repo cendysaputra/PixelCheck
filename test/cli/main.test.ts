@@ -74,6 +74,13 @@ describe("main", () => {
     expect(io2.err()).toContain("FIGMA_TOKEN");
   });
 
+  it("suggests the command that was meant", async () => {
+    const io = memoryIO(dir);
+    expect(await main(["comapre"], io)).toBe(2);
+    expect(io.err()).toContain('Unknown command "comapre".');
+    expect(io.err()).toContain('Did you mean "compare"?');
+  });
+
   it("returns 3 when the page cannot be captured", async () => {
     const { CaptureError } = await import("../../src/errors.js");
     const io = memoryIO(dir);

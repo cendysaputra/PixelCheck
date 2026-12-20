@@ -1,5 +1,6 @@
 import { ConfigError, PixelCheckError } from "../errors.js";
 import { pixelcheckVersion } from "../run/version.js";
+import { closestMatch } from "../util/text.js";
 import { type CompareDeps, compareCommand } from "./commands/compare.js";
 import { initCommand } from "./commands/init.js";
 import { type SnapshotDeps, snapshotCommand } from "./commands/snapshot.js";
@@ -7,6 +8,8 @@ import { MAIN_HELP } from "./help.js";
 import { type CliIO, EXIT } from "./io.js";
 
 export type MainDeps = CompareDeps & SnapshotDeps;
+
+const COMMANDS = ["compare", "snapshot", "init"];
 
 /** CLI entry point */
 export async function main(argv: string[], io: CliIO, deps: MainDeps = {}): Promise<number> {
@@ -30,7 +33,10 @@ export async function main(argv: string[], io: CliIO, deps: MainDeps = {}): Prom
       default:
         // Default compare command
         if (first.startsWith("-")) return await compareCommand(argv, io, deps);
-        throw new ConfigError(`Unknown command "${first}".`, "Commands: compare, snapshot, init.");
+        {
+          const near = closestMatch(first, COMMANDS);
+          throw new ConfigError(`Unknown command "${first}".`, `${near ? `Did you mean "${near}"? ` : ""}Commands: ${COMMANDS.join(", ")}.`);
+        }
     }
   } catch (err) {
     return reportError(err, io);
