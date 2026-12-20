@@ -1,5 +1,6 @@
 import { join, relative, resolve } from "node:path";
 import { withEnvFile } from "../../config/env-file.js";
+import { ConfigError } from "../../errors.js";
 import { toConsole } from "../../report/console.js";
 import { toGithubAnnotations } from "../../report/github.js";
 import { checkReportFailed } from "../../report/totals.js";
@@ -25,6 +26,10 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   }
   if (values["env-file"]) io = { ...io, env: withEnvFile(resolve(io.cwd, values["env-file"]), io.env) };
   const { config, file } = resolveCompareConfig(values, io.cwd, io.env);
+  const maxIssues = values["max-issues"] === undefined ? undefined : Number(values["max-issues"]);
+  if (maxIssues !== undefined && (!Number.isInteger(maxIssues) || maxIssues < 0)) {
+    throw new ConfigError(`--max-issues "${values["max-issues"]}" is not a whole number.`);
+  }
   const logger = createLogger({
     level: values.quiet ? "error" : values.verbose ? "debug" : "info",
     write: (line) => io.stderr(line + "\n"),
@@ -59,7 +64,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     const t = run.totals;
     io.stdout(`${t.checks} checks, ${t.failed} failed, ${t.notRun ? `${t.notRun} could not run, ` : ""}${t.errors} errors, ${t.warnings} warnings\n`);
   } else {
-    io.stdout(toConsole(run, { color: io.color }));
+    io.stdout(toConsole(run, { color: io.color, maxIssues, minSeverity: values["show-info"] ? "info" : "warning" }));
     const html = written.find((p) => p.endsWith("report.html"));
     const shown = html ?? config.outDir;
     io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);

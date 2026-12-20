@@ -24,6 +24,8 @@ export const COMPARE_OPTIONS = {
   "no-annotations": { type: "boolean" },
   token: { type: "string" },
   "token-stdin": { type: "boolean" },
+  "max-issues": { type: "string" },
+  "show-info": { type: "boolean" },
   quiet: { type: "boolean", short: "q" },
   verbose: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },

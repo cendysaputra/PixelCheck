@@ -137,6 +137,17 @@ describe("main", () => {
     expect(off.out()).not.toContain("::error");
   });
 
+  it("lists as many issues as --max-issues says, info ones with --show-info", async () => {
+    const one = memoryIO(dir);
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "cut", "--max-issues", "1"], one, { capture });
+    expect(one.out()).toMatch(/…and \d+ more in the report/);
+    expect(one.out().match(/^  (error|warning) /gm)).toHaveLength(1);
+    const info = memoryIO(dir);
+    expect(await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "cut", "--show-info"], info, { capture })).toBe(1);
+    expect(info.err()).not.toContain("pixelcheck:");
+    expect(await main(["--url", "http://localhost:3000", "--design", "landing.json", "--max-issues", "lots"], memoryIO(dir), { capture })).toBe(2);
+  });
+
   it("suggests the command that was meant", async () => {
     const io = memoryIO(dir);
     expect(await main(["comapre"], io)).toBe(2);
