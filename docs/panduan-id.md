@@ -64,6 +64,14 @@ Kalau ada halaman yang gagal dibuka (timeout, error 502, atau file snapshot rusa
 
 Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck tidak pernah menulisnya ke log atau laporan.
 
+## Perintah yang membantu
+
+- `npx pixelcheck init --url http://localhost:3000 --figma "<link frame>"`: bikin config dengan check pertama sudah terisi.
+- `npx pixelcheck compare --dry-run`: cek config dan lihat daftar check tanpa membuka browser.
+- `npx pixelcheck snapshot --all`: perbarui semua snapshot desain sekaligus.
+- `--env-file .env`: baca `FIGMA_TOKEN` dan `SITE_URL` dari file `.env`.
+- Tekan Ctrl+C sekali: check yang sedang jalan diselesaikan, laporan tetap ditulis (exit code 130).
+
 ## Membaca hasil
 
 - **error**: beda jelas, misalnya warna dengan ΔE di atas 5, font family lain, atau teks yang hilang.
@@ -80,6 +88,10 @@ Exit code: 0 lolos, 1 ada check yang gagal, 2 opsi atau config salah, 3 Figma at
 - **Banner cookie atau pop-up ikut terhitung:** masukkan selector-nya ke `hide`.
 - **Error "unknown option":** ada nama opsi yang salah ketik di config; pesan error-nya menyebut nama yang benar.
 - **Halaman lambat dan kena timeout:** naikkan `"timeout": 60000` (milidetik) di check itu atau di `defaults`.
+- **Harga, tanggal, nama user selalu "beda":** masukkan nama layer-nya ke `"dynamicText"`; hanya gaya teksnya yang dibandingkan.
+- **Satu halaman perlu toleransi lebih longgar:** isi `tolerances` atau `disabledRules` di check itu saja.
+- **Desain mode gelap atau situs dua bahasa:** pakai `"colorScheme": "dark"` atau `"locale": "id-ID"`.
+- **Banyak situs dengan setelan sama:** simpan setelan bersama di satu file dan tulis `"extends": "../shared/pixelcheck.base.json"` di config tiap situs.
 - **WordPress/Elementor:** lihat [wordpress.md](wordpress.md).
 
 ## Di CI tanpa token
