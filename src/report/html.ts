@@ -52,7 +52,8 @@ function viewer(check: CheckReport): string {
     .map((v, i) => `<button type="button" data-view="${v.key}" aria-pressed="${i === 0}">${v.label}</button>`)
     .join("");
   const imgs = views
-    .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" src="${dataUri(images[v.key]!)}"${i === 0 ? "" : " hidden"}>`)
+    // Decoding off the main thread keeps a report with many full-page screenshots responsive
+    .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" decoding="async"${i === 0 ? "" : ' loading="lazy" hidden'} src="${dataUri(images[v.key]!)}">`)
     .join("");
   const size = pngSize(images.page);
   return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div></div>`;

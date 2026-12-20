@@ -77,4 +77,11 @@ describe("pngSize", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(html).toMatch(/<div class="kinds muted"><span>(color|radius|missing) 1<\/span> · /);
   });
+
+  it("decodes screenshots off the main thread and loads hidden views late", () => {
+    const page = writePng(solidPng(4, 4, [255, 255, 255]));
+    const html = toHtml(buildRunReport([sampleCheck({ images: { page, design: page } })], "error", "0.1.0"));
+    expect(html).toContain('<img data-view="page" alt="Page" decoding="async" src="data:image/png;base64,');
+    expect(html).toContain('<img data-view="design" alt="Design" decoding="async" loading="lazy" hidden src=');
+  });
 });
