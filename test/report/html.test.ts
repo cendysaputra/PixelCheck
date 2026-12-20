@@ -90,4 +90,11 @@ describe("pngSize", () => {
     expect(html).toContain('<button type="button" class="copy" data-copy="p.copy" title="Copy selector"');
     expect(html).toContain("navigator.clipboard.writeText");
   });
+
+  it("prints every issue, not only the part that fits on screen or the current filter", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    const print = html.slice(html.indexOf("@media print"));
+    expect(print).toContain(".stage, .issues { max-height:none; overflow:visible; }");
+    expect(print).toContain("tr.issue[hidden] { display:table-row; }");
+  });
 });

@@ -50,7 +50,13 @@ code { font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
 .swatch { display:inline-block; width:10px; height:10px; border-radius:2px; border:1px solid var(--line); vertical-align:middle; margin-right:4px; }
 details { padding:0 20px 16px; } summary { cursor:pointer; padding:10px 0; color:var(--muted); }
 footer { padding:16px 32px 32px; color:var(--muted); font-size:12px; }
-@media print { .tabs, .filters { display:none; } .stage { max-height:none; } }
+@media print {
+  .tabs, .filters, button.copy { display:none; }
+  .stage, .issues { max-height:none; overflow:visible; }
+  .body { grid-template-columns:1fr; }
+  tr.issue[hidden] { display:table-row; }
+  .box[hidden] { display:block; }
+}
 `;
 
 /** Report interactions */
