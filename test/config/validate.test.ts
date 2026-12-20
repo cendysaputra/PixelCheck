@@ -137,4 +137,11 @@ describe("assertValidConfig", () => {
       'Check "home": timeout must be a number of milliseconds.',
     ]);
   });
+
+  it("checks the colour scheme", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, colorScheme: "dark" }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, colorScheme: "night" } as never] }))).toEqual([
+      'Check "home": colorScheme must be "light" or "dark".',
+    ]);
+  });
 });

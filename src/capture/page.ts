@@ -27,6 +27,8 @@ export interface CaptureOptions {
   httpCredentials?: { username: string; password: string };
   /** Playwright storage state file (logged-in cookies) */
   storageState?: string;
+  /** prefers-color-scheme (default light) */
+  colorScheme?: "light" | "dark";
   /** Reuse open browser */
   browser?: Browser;
   logger?: Logger;
@@ -65,6 +67,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       extraHTTPHeaders: options.headers,
       httpCredentials: options.httpCredentials,
       storageState: options.storageState,
+      colorScheme: options.colorScheme ?? "light",
       reducedMotion: "reduce",
       // Bypass strict CSP
       bypassCSP: true,

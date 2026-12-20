@@ -62,6 +62,8 @@ export interface CheckConfig {
   auth?: { username: string; password: string };
   /** Playwright storage state file */
   storageState?: string;
+  /** prefers-color-scheme for the page */
+  colorScheme?: "light" | "dark";
 }
 
 export interface VisualConfig {

@@ -58,6 +58,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     headers: check.headers,
     httpCredentials: check.auth,
     storageState: check.storageState,
+    colorScheme: check.colorScheme,
     browser: options.browser,
     logger: log,
   });

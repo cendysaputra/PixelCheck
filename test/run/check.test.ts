@@ -85,6 +85,12 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ timeoutMs: 90_000 });
   });
 
+  it("shows the page in the check's colour scheme", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, colorScheme: "dark" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ colorScheme: "dark" });
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

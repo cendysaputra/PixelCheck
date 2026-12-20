@@ -344,6 +344,14 @@
           "minimum": 1000,
           "default": 30000,
           "description": "How long to wait for the page to load and for waitFor, in ms."
+        },
+        "colorScheme": {
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "default": "light",
+          "description": "Colour scheme the page is shown in (prefers-color-scheme), for checking a dark-mode design."
         }
       }
     },
@@ -474,6 +482,14 @@
           "minimum": 1000,
           "default": 30000,
           "description": "How long to wait for the page to load and for waitFor, in ms."
+        },
+        "colorScheme": {
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "default": "light",
+          "description": "Colour scheme the page is shown in (prefers-color-scheme), for checking a dark-mode design."
         }
       },
       "anyOf": [
