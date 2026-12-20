@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildPrepareCss, scrollThroughPage } from "../../src/capture/prepare.js";
+import { buildPrepareCss, scrollThroughPage, waitForImages } from "../../src/capture/prepare.js";
 
 describe("buildPrepareCss", () => {
   it("always freezes animations and transitions", () => {
@@ -31,5 +31,38 @@ describe("scrollThroughPage", () => {
     await done;
     vi.useRealTimers();
     expect(stops).toEqual([0, 10_000, 20_000, 0]);
+  });
+});
+
+describe("waitForImages", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function fakeImage(complete: boolean) {
+    const listeners: Record<string, () => void> = {};
+    return {
+      complete,
+      addEventListener: (type: string, fn: () => void) => void (listeners[type] = fn),
+      fire(type: string) {
+        this.complete = true;
+        listeners[type]?.();
+      },
+    };
+  }
+
+  it("returns at once when every image is loaded", async () => {
+    vi.stubGlobal("document", { images: [fakeImage(true)] });
+    expect(await waitForImages({ timeoutMs: 1000 })).toBe(0);
+  });
+
+  it("waits for loading images and counts the ones that never finish", async () => {
+    const slow = fakeImage(false);
+    const stuck = fakeImage(false);
+    vi.stubGlobal("document", { images: [slow, stuck] });
+    vi.useFakeTimers();
+    const done = waitForImages({ timeoutMs: 1000 });
+    slow.fire("load");
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
+    expect(await done).toBe(1);
   });
 });

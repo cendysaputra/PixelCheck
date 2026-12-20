@@ -29,3 +29,19 @@ export async function scrollThroughPage({ stepPx, maxPx = 40_000 }: { stepPx: nu
   window.scrollTo(0, 0);
   await new Promise((r) => setTimeout(r, 50));
 }
+
+/** Wait (up to timeoutMs) for images that are still loading, so lazy images appear in the screenshot */
+export async function waitForImages({ timeoutMs }: { timeoutMs: number }): Promise<number> {
+  // Runs inside the page through page.evaluate
+  const pending = Array.from(document.images).filter((img) => !img.complete);
+  if (pending.length === 0) return 0;
+  const settled = pending.map(
+    (img) =>
+      new Promise<void>((resolve) => {
+        img.addEventListener("load", () => resolve(), { once: true });
+        img.addEventListener("error", () => resolve(), { once: true });
+      }),
+  );
+  await Promise.race([Promise.all(settled), new Promise((r) => setTimeout(r, timeoutMs))]);
+  return pending.filter((img) => !img.complete).length;
+}
