@@ -42,7 +42,7 @@ export function toJunit(run: RunReport): string {
       out.push(`    <testcase classname="${x(check.name)}" name="${x(layer)}">`);
       for (const i of issues) {
         if (fails(i)) {
-          out.push(`      <failure type="${x(i.kind)}" message="${x(i.message)}">${x(`${i.severity}: ${i.message}`)}</failure>`);
+          out.push(`      <failure type="${x(i.kind)}" message="${x(i.message)}">${x(failureBody(i))}</failure>`);
         }
       }
       const rest = issues.filter((i) => !fails(i));
@@ -58,4 +58,13 @@ export function toJunit(run: RunReport): string {
   }
   out.push("</testsuites>");
   return out.join("\n") + "\n";
+}
+
+/** Body of a failure: what a CI test view shows when the row is opened */
+function failureBody(i: Issue): string {
+  const lines = [`${i.severity}: ${i.message}`];
+  if (i.expected !== undefined) lines.push(`design: ${i.expected}`);
+  if (i.actual !== undefined) lines.push(`page:   ${i.actual}`);
+  if (i.elementSelector) lines.push(`element: ${i.elementSelector}`);
+  return lines.join("\n");
 }

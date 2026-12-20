@@ -32,4 +32,9 @@ describe("toJunit", () => {
     expect(xml).toContain('<error type="not-run" message="https://x.test/pricing answered with HTTP 502.">');
     expect(xml).toContain("Check the URL.</error>");
   });
+
+  it("puts the design value, page value and element in the failure body", () => {
+    const xml = toJunit(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(xml).toContain("error: Text color is #6b7280, design has #4b5563 (ΔE 9.1).\ndesign: #4b5563\npage:   #6b7280\nelement: p.copy</failure>");
+  });
 });
