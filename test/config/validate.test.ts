@@ -54,6 +54,11 @@ describe("findConfigProblems", () => {
     ]);
   });
 
+  it("flags empty selectors in selectors and waitFor", () => {
+    const p = findConfigProblems(mergeConfig({ checks: [{ ...check, selectors: { "Hero Card": "", CTA: "a.cta" }, waitFor: "" }] }));
+    expect(p).toEqual(['Check "home": selectors maps "Hero Card" to an empty selector.', 'Check "home": waitFor must be a CSS selector, not empty.']);
+  });
+
   it("accepts a root selector and flags an empty one", () => {
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, root: "#pricing" }] }))).toEqual([]);
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, root: " " }] }))).toEqual([

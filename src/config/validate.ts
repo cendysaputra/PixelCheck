@@ -79,6 +79,10 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     for (const key of ["hide", "remove", "click", "ignore"] as const) {
       if (check[key]?.some((sel) => !sel.trim())) problems.push(`${label}: ${key} has an empty selector.`);
     }
+    for (const [layer, sel] of Object.entries(check.selectors ?? {})) {
+      if (!sel.trim()) problems.push(`${label}: selectors maps "${layer}" to an empty selector.`);
+    }
+    if (check.waitFor !== undefined && !check.waitFor.trim()) problems.push(`${label}: waitFor must be a CSS selector, not empty.`);
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
     if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
     for (const p of checkToleranceProblems(check.tolerances, config.tolerances)) problems.push(`${label}: ${p}`);
