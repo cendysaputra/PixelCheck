@@ -148,6 +148,18 @@ describe("main", () => {
     expect(await main(["--url", "http://localhost:3000", "--design", "landing.json", "--max-issues", "lots"], memoryIO(dir), { capture })).toBe(2);
   });
 
+  it("opens the HTML report with --open, except on CI or without the html format", async () => {
+    const opened: string[] = [];
+    const openFile = (path: string) => opened.push(path);
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "open", "--open", "-q"], memoryIO(dir), { capture, openFile });
+    expect(opened).toEqual([join(dir, "open", "report.html")]);
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "open", "--open", "-q"], memoryIO(dir, { CI: "true" }), { capture, openFile });
+    const noHtml = memoryIO(dir);
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "open", "--open", "--format", "json"], noHtml, { capture, openFile });
+    expect(opened).toHaveLength(1);
+    expect(noHtml.err()).toContain("--open needs the html report");
+  });
+
   it("suggests the command that was meant", async () => {
     const io = memoryIO(dir);
     expect(await main(["comapre"], io)).toBe(2);

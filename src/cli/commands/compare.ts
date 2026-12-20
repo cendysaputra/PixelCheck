@@ -13,10 +13,14 @@ import { COMPARE_OPTIONS, parseFlags, splitList } from "../args.js";
 import { resolveCompareConfig } from "../compare-config.js";
 import { COMPARE_HELP } from "../help.js";
 import { cacheDirFor, type CliIO, EXIT } from "../io.js";
+import { openFile } from "../open-file.js";
 import { resolveToken, TOKEN_FLAG_WARNING } from "../token.js";
 
 /** Test hooks */
-export type CompareDeps = Pick<RunOptions, "capture" | "launch">;
+export type CompareDeps = Pick<RunOptions, "capture" | "launch"> & {
+  /** Opens the HTML report for --open */
+  openFile?: (path: string) => void;
+};
 
 export async function compareCommand(args: string[], io: CliIO, deps: CompareDeps = {}): Promise<number> {
   const { values } = parseFlags(args, COMPARE_OPTIONS);
@@ -47,7 +51,8 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     controller.abort();
   });
   const run = await runAll(config, {
-    ...deps,
+    capture: deps.capture,
+    launch: deps.launch,
     signal: controller.signal,
     only: splitList(values.only),
     skip: splitList(values.skip),
@@ -68,6 +73,12 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     const html = written.find((p) => p.endsWith("report.html"));
     const shown = html ?? config.outDir;
     io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);
+  }
+  if (values.open) {
+    const html = written.find((p) => p.endsWith("report.html"));
+    if (!html) logger.warn('--open needs the html report; add "html" to formats or --format html.');
+    else if (io.env.CI) logger.debug("Not opening the report on a CI machine.");
+    else (deps.openFile ?? openFile)(html);
   }
   if (run.stopped) return EXIT.interrupted;
   if (run.totals.notRun > 0) return EXIT.error;

@@ -52,6 +52,7 @@ Options
       --token-stdin        Read the Figma token from standard input
       --max-issues <n>     Issues listed per check in the terminal (default 20; the reports have all)
       --show-info          List info notes in the terminal too
+      --open               Open the HTML report in the browser when the run ends
   -q, --quiet              Print only the summary line
   -v, --verbose            Print debug details
 

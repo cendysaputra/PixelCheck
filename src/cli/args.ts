@@ -26,6 +26,7 @@ export const COMPARE_OPTIONS = {
   "token-stdin": { type: "boolean" },
   "max-issues": { type: "string" },
   "show-info": { type: "boolean" },
+  open: { type: "boolean" },
   quiet: { type: "boolean", short: "q" },
   verbose: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },
