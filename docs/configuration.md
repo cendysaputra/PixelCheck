@@ -17,10 +17,11 @@ Add `"$schema": "./node_modules/pixelcheck/pixelcheck.schema.json"` at the top a
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `outDir` | `"pixelcheck-report"` | Report folder |
-| `formats` | `["html", "json"]` | Any of `html`, `json`, `markdown`, `junit` |
+| `formats` | `["html", "json"]` | Any of `html`, `json`, `markdown`, `junit`, `csv` |
 | `failOn` | `"error"` | Exit with code 1 when an issue at or above this level is found: `error`, `warning`, `info` or `never` |
 | `tolerances` | see below | When a difference becomes a warning or an error |
 | `disabledRules` | `[]` | Issue kinds to skip, e.g. `["letter-spacing", "visual"]` |
+| `severity` | `{}` | Fixed level for an issue kind, e.g. `{ "letter-spacing": "info", "missing": "error" }`; see below |
 | `visual.enabled` | `true` | Run the pixel diff (needs the Figma render) |
 | `visual.threshold` | `0.1` | How different two pixels must be to count, 0 to 1 |
 | `visual.maxDiffPercent` | `5` | Share of differing pixels that raises a warning; twice that is an error |
@@ -51,6 +52,16 @@ A difference up to `warn` passes, above `warn` it is a warning, above `error` it
 ```
 
 Some checks have fixed rules instead of a tolerance: a different font family is always an error, a font weight off by 200 or more is an error (100 is a warning), and a missing text layer is an error while a missing box is a warning.
+
+## Severity
+
+Tolerances decide how big a difference must be before it counts. `severity` overrides the level an issue kind ends up at, whatever its size. Each value is `error`, `warning` or `info`:
+
+```json
+{ "severity": { "letter-spacing": "info", "text-content": "error" } }
+```
+
+Here letter spacing never fails the run, and any copy change does. A kind in `disabledRules` is skipped altogether, which `severity` cannot undo.
 
 ## Checks
 
