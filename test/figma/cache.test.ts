@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,6 +14,18 @@ describe("DiskCache", () => {
     expect(cache.getJson("a")).toEqual({ x: 1 });
     expect(cache.getBuffer("b")?.toString()).toBe("png");
     expect(cache.getJson("missing")).toBeUndefined();
+  });
+
+  it("keeps itself out of git with a .gitignore of its own", () => {
+    const d = join(dir(), "cache");
+    const cache = new DiskCache(d, 10);
+    cache.setJson("a", 1);
+    expect(readFileSync(join(d, ".gitignore"), "utf8")).toContain("\n*\n");
+    writeFileSync(join(d, ".gitignore"), "custom\n");
+    cache.setJson("b", 2);
+    expect(readFileSync(join(d, ".gitignore"), "utf8")).toBe("custom\n");
+    expect(cache.prune()).toBe(0);
+    expect(readdirSync(d)).toContain(".gitignore");
   });
 
   it("expires entries after the TTL", () => {
@@ -62,6 +74,6 @@ describe("DiskCache", () => {
     utimesSync(join(d, `${hex}.bin.123.abc.tmp`), twoDaysAgo, twoDaysAgo);
     utimesSync(join(d, "notes.txt"), twoDaysAgo, twoDaysAgo);
     expect(cache.prune()).toBe(2);
-    expect(readdirSync(d).sort()).toEqual([files[0]!, "notes.txt"].sort());
+    expect(readdirSync(d).sort()).toEqual([files[0]!, "notes.txt", ".gitignore"].sort());
   });
 });

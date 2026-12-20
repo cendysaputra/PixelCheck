@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Figma disk cache */
@@ -87,11 +87,18 @@ export class DiskCache {
     return removed;
   }
 
+  /** A .gitignore inside the folder keeps cached Figma responses out of commits, wherever the folder is */
+  private ignoreInGit(): void {
+    const path = join(this.dir, ".gitignore");
+    if (!existsSync(path)) writeFileSync(path, "# Figma responses cached by pixelcheck\n*\n");
+  }
+
   /** Write via temp file so readers never see half a file; a failed write only skips caching */
   private write(path: string, data: string | Buffer): void {
     const tmp = `${path}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
     try {
       mkdirSync(this.dir, { recursive: true });
+      this.ignoreInGit();
       writeFileSync(tmp, data);
       renameSync(tmp, path);
     } catch {
