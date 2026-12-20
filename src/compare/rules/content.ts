@@ -5,7 +5,7 @@ import { issueFor, pageBox, type Rule } from "./context.js";
 /** Text content rule */
 export const textContentRule: Rule = (match) => {
   const { design, element } = match;
-  if (design.type !== "text" || design.text === undefined || element.text === undefined) return [];
+  if (design.type !== "text" || design.text === undefined || element.text === undefined || design.dynamicText) return [];
   const want = applyTextTransform(design.text, design.textStyle?.textTransform);
   if (normalizeText(want) === normalizeText(element.text)) return [];
   const similarity = textSimilarity(want, element.text);

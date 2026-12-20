@@ -61,6 +61,8 @@ export interface DesignNode {
   itemSpacing?: number;
   layoutMode?: "horizontal" | "vertical" | "none";
   opacity?: number;
+  /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
+  dynamicText?: boolean;
 }
 
 /** Captured DOM element */

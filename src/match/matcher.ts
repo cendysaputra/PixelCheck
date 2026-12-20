@@ -1,4 +1,5 @@
 import type { DesignNode, Match, PageElement } from "../types.js";
+import { iou } from "../util/geometry.js";
 import { normalizeText } from "../util/text.js";
 import { boxScore, designMatchText, proximity, textBoxOf, textScoreNormalized } from "./score.js";
 
@@ -69,7 +70,7 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   const textCandidates: Candidate[] = [];
   const textElements = elements.filter((el) => el.text).map((el) => ({ el, text: normalizeText(el.text ?? "") }));
   for (const node of layers) {
-    if (node.type !== "text" || usedDesign.has(node.id) || !node.text) continue;
+    if (node.type !== "text" || usedDesign.has(node.id) || !node.text || node.dynamicText) continue;
     const designText = designMatchText(node);
     for (const { el, text } of textElements) {
       const score = textScoreNormalized(node, designText, el, text, options.minTextSimilarity);
@@ -77,6 +78,17 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
     }
   }
   matches.push(...assign(textCandidates, usedDesign, usedForText));
+
+  // Text that changes on the page (dates, prices): pair with a text element in the same place
+  const dynamicCandidates: Candidate[] = [];
+  for (const node of layers) {
+    if (!node.dynamicText || usedDesign.has(node.id)) continue;
+    for (const { el } of textElements) {
+      const overlap = iou(node.box, textBoxOf(el));
+      if (overlap >= 0.3) dynamicCandidates.push({ design: node, element: el, score: 0.5 + 0.5 * overlap, method: "geometry" });
+    }
+  }
+  matches.push(...assign(dynamicCandidates, usedDesign, usedForText));
 
   // Box pass
   const boxCandidates: Candidate[] = [];

@@ -528,6 +528,13 @@
           },
           "uniqueItems": true,
           "description": "Issue kinds to skip on this page only, added to the top-level disabledRules."
+        },
+        "dynamicText": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Figma text layers whose words change on the page (dates, prices, user names); * matches anything. They are paired by position and their text is not compared, but their style still is."
         }
       }
     },
@@ -838,6 +845,13 @@
           },
           "uniqueItems": true,
           "description": "Issue kinds to skip on this page only, added to the top-level disabledRules."
+        },
+        "dynamicText": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Figma text layers whose words change on the page (dates, prices, user names); * matches anything. They are paired by position and their text is not compared, but their style still is."
         }
       },
       "anyOf": [

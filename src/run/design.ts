@@ -2,6 +2,7 @@ import type { CheckConfig } from "../config/types.js";
 import { ConfigError } from "../errors.js";
 import { fetchDesign } from "../figma/fetch-design.js";
 import { type DesignSnapshot, filterIgnoredLayers, loadSnapshot } from "../figma/snapshot.js";
+import { matchesAny } from "../util/glob.js";
 import type { Logger } from "../util/logger.js";
 
 export interface LoadDesignOptions {
@@ -37,5 +38,8 @@ export async function loadDesign(check: CheckConfig, options: LoadDesignOptions)
   } else {
     throw new ConfigError(`Check "${check.name}" needs either a figma link or a design snapshot.`);
   }
-  return { ...snapshot, nodes: filterIgnoredLayers(snapshot.nodes, check.ignoreLayers) };
+  const nodes = filterIgnoredLayers(snapshot.nodes, check.ignoreLayers).map((n) =>
+    n.type === "text" && matchesAny(n.name, check.dynamicText) ? { ...n, dynamicText: true } : n,
+  );
+  return { ...snapshot, nodes };
 }

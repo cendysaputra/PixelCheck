@@ -48,6 +48,8 @@ export interface CheckConfig {
   ignore?: string[];
   /** Ignored layer globs */
   ignoreLayers?: string[];
+  /** Text layer globs whose words change on the page */
+  dynamicText?: string[];
   /** Layer selector map */
   selectors?: Record<string, string>;
   /** Wait for selector */

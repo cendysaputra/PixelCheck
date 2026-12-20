@@ -31,6 +31,14 @@ describe("loadDesign", () => {
     expect(design.nodes.some((n) => n.name === "Hero Title")).toBe(true);
   });
 
+  it("marks the check's dynamic text layers", async () => {
+    const path = join(dir, "dynamic.json");
+    saveSnapshot(path, snapshot);
+    const design = await loadDesign({ name: "landing", url: "http://x", design: path, dynamicText: ["Hero T*"] }, { withImage: false });
+    expect(design.nodes.find((n) => n.name === "Hero Title")?.dynamicText).toBe(true);
+    expect(design.nodes.find((n) => n.name === "Hero Copy")?.dynamicText).toBeUndefined();
+  });
+
   it("fetches from Figma with the token", async () => {
     const fetch = vi.fn(async () => snapshot);
     const link = "https://www.figma.com/design/AbC123/Site?node-id=1-2";

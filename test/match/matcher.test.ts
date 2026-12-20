@@ -71,4 +71,18 @@ describe("matchDesignToPage", () => {
     expect(r.matches[0]?.element.box.y).toBe(1);
     expect(r.matches[1]?.element.box.y).toBe(102);
   });
+
+  it("pairs text that changes on the page by position instead of by its words", () => {
+    const layers = [
+      designNode({ id: "0", type: "frame", depth: 0, box: box(0, 0, 400, 200) }),
+      designNode({ id: "1", type: "text", depth: 1, name: "Price", text: "Rp 99.000", box: box(20, 20, 100, 24), dynamicText: true }),
+    ];
+    const els = [
+      element({ id: "a", text: "Rp 149.000", box: box(22, 21, 110, 24) }),
+      element({ id: "b", text: "Rp 99.000", box: box(300, 150, 100, 24) }),
+    ];
+    const { matches, unmatched } = matchDesignToPage(layers, els);
+    expect(unmatched).toEqual([]);
+    expect(matches[0]).toMatchObject({ element: { id: "a" }, method: "geometry" });
+  });
 });

@@ -25,6 +25,11 @@ describe("textContentRule", () => {
     expect(issue).toMatchObject({ kind: "text-content", severity: "warning", expected: "Start free trial", actual: "Start your free trial" });
     expect(issue?.delta).toBeGreaterThan(0);
   });
+
+  it("leaves the words of dynamic text alone", () => {
+    const m = pair("Rp 99.000", "Rp 149.000");
+    expect(textContentRule({ ...m, design: { ...m.design, dynamicText: true } }, ctx)).toEqual([]);
+  });
 });
 
 describe("missingIssues", () => {
