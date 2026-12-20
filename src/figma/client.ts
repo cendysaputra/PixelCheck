@@ -76,6 +76,11 @@ export class FigmaClient {
     return (await this.getJson(`/v1/files/${encodeURIComponent(fileKey)}/nodes?${params}`)) as FigmaNodesResponse;
   }
 
+  /** The account the token belongs to; a cheap way to test a token */
+  async getMe(): Promise<{ handle: string; email?: string }> {
+    return (await this.getJson("/v1/me")) as { handle: string; email?: string };
+  }
+
   /** Fetch render URLs */
   async getImageUrls(fileKey: string, ids: string[], options: ImageOptions = {}): Promise<Record<string, string | null>> {
     const params = new URLSearchParams({

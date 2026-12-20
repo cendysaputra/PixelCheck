@@ -1,0 +1,87 @@
+import { existsSync } from "node:fs";
+import { findConfigFile, loadConfigFile } from "../../config/load.js";
+import { mergeConfig } from "../../config/merge.js";
+import { findConfigProblems } from "../../config/validate.js";
+import { PixelCheckError } from "../../errors.js";
+import { FigmaClient } from "../../figma/client.js";
+import { parseFlags } from "../args.js";
+import { DOCTOR_HELP } from "../help.js";
+import { type CliIO, EXIT } from "../io.js";
+import { resolveToken } from "../token.js";
+
+export const DOCTOR_OPTIONS = {
+  help: { type: "boolean", short: "h" },
+  offline: { type: "boolean" },
+} as const;
+
+export interface DoctorDeps {
+  /** Path of the Chromium Playwright would start, or an error */
+  chromiumPath?: () => Promise<string>;
+  /** Account of a Figma token */
+  figmaMe?: (token: string) => Promise<{ handle: string }>;
+  nodeVersion?: string;
+}
+
+type Status = "ok" | "warn" | "fail";
+
+/** Check the setup: Node, the browser, the Figma token and the config file */
+export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps = {}): Promise<number> {
+  const { values } = parseFlags(args, DOCTOR_OPTIONS);
+  if (values.help) {
+    io.stdout(DOCTOR_HELP);
+    return EXIT.ok;
+  }
+  const results: Array<[Status, string]> = [];
+
+  const node = deps.nodeVersion ?? process.versions.node;
+  const major = Number(node.split(".")[0]);
+  results.push(major >= 20 ? ["ok", `Node ${node}`] : ["fail", `Node ${node} is too old; PixelCheck needs Node 20 or newer.`]);
+
+  try {
+    const path = await (deps.chromiumPath ?? defaultChromiumPath)();
+    results.push(existsSync(path) ? ["ok", `Chromium at ${path}`] : ["fail", `Chromium is not installed (looked for ${path}). Run: npx playwright install chromium`]);
+  } catch (err) {
+    results.push(["fail", `Playwright is not usable: ${(err as Error).message.split("\n")[0]}. Run: npm install playwright`]);
+  }
+
+  const token = await resolveToken({}, io);
+  if (!token) {
+    results.push(["warn", "FIGMA_TOKEN is not set. Checks with a figma link need it; checks with a design snapshot do not."]);
+  } else if (values.offline) {
+    results.push(["ok", "FIGMA_TOKEN is set (not tested with --offline)"]);
+  } else {
+    try {
+      const me = await (deps.figmaMe ?? ((t: string) => new FigmaClient({ token: t, retries: 0 }).getMe()))(token);
+      results.push(["ok", `FIGMA_TOKEN works (Figma account ${me.handle})`]);
+    } catch (err) {
+      results.push(["fail", `FIGMA_TOKEN did not work: ${(err as Error).message}`]);
+    }
+  }
+
+  const file = findConfigFile(io.cwd);
+  if (!file) {
+    results.push(["warn", "No pixelcheck.config.json here. Run pixelcheck init, or pass --url and --figma to compare."]);
+  } else {
+    try {
+      const config = mergeConfig(loadConfigFile(file, io.env));
+      const problems = findConfigProblems(config);
+      results.push(
+        problems.length === 0
+          ? ["ok", `${file} is valid (${config.checks.length} check${config.checks.length === 1 ? "" : "s"})`]
+          : ["fail", `${file} has problems:\n      ${problems.join("\n      ")}`],
+      );
+    } catch (err) {
+      results.push(["fail", err instanceof PixelCheckError ? err.message : String(err)]);
+    }
+  }
+
+  const mark: Record<Status, string> = { ok: "✔", warn: "!", fail: "✖" };
+  io.stdout(results.map(([status, text]) => `${mark[status]} ${text}`).join("\n") + "\n");
+  return results.some(([status]) => status === "fail") ? EXIT.error : EXIT.ok;
+}
+
+async function defaultChromiumPath(): Promise<string> {
+  if (process.env.PIXELCHECK_CHROMIUM) return process.env.PIXELCHECK_CHROMIUM;
+  const { chromium } = await import("playwright");
+  return chromium.executablePath();
+}

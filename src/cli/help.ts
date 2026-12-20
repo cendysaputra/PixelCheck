@@ -4,6 +4,7 @@ Usage
   pixelcheck compare [options]     Check pages against Figma frames (default command)
   pixelcheck snapshot [options]    Save a Figma frame to a file, so checks run without a token
   pixelcheck init [options]        Write a starter pixelcheck.config.json
+  pixelcheck doctor                Check Node, the browser, the Figma token and the config
 
 Quick start
   export FIGMA_TOKEN=figd_...
@@ -89,4 +90,13 @@ Options
   -u, --url <url>      Page of the first check (default \${SITE_URL}/)
   -f, --figma <link>   Figma frame link of the first check
       --force          Overwrite an existing config file
+`;
+
+export const DOCTOR_HELP = `pixelcheck doctor: check that everything PixelCheck needs is in place
+
+  pixelcheck doctor [--offline]
+
+Checks the Node version, that Playwright's Chromium is installed, that FIGMA_TOKEN is set and
+accepted by Figma (skipped with --offline), and that pixelcheck.config.json in this folder is valid.
+Exits with 3 when something needs fixing.
 `;

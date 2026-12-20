@@ -118,6 +118,12 @@ describe("FigmaClient", () => {
     expect(expired.calls).toHaveLength(1);
   });
 
+  it("reads the token's account from /v1/me", async () => {
+    const { fn, calls } = fakeFetch([{ status: 200, body: { handle: "cendi" } }]);
+    expect(await new FigmaClient({ token: "t", fetch: fn }).getMe()).toEqual({ handle: "cendi" });
+    expect(calls[0]?.url).toBe("https://api.figma.com/v1/me");
+  });
+
   it("downloads images without the token header", async () => {
     const { fn, calls } = fakeFetch([{ status: 200, body: "PNGDATA" }]);
     const buf = await new FigmaClient({ token: "t", fetch: fn }).download("https://s3/x.png");

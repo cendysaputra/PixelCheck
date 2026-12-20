@@ -136,7 +136,7 @@ describe("init", () => {
   });
 
   it("shows help for each command", async () => {
-    for (const cmd of ["compare", "snapshot", "init"]) {
+    for (const cmd of ["compare", "snapshot", "init", "doctor"]) {
       const io = memoryIO(dir);
       expect(await main([cmd, "--help"], io)).toBe(0);
       expect(io.out()).toContain(`pixelcheck ${cmd}`);
