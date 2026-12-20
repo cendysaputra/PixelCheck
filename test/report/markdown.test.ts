@@ -22,6 +22,11 @@ describe("toMarkdown", () => {
     expect(md).toContain("[Landing](https://www.figma.com/design/AbC123/?node-id=1-2)");
   });
 
+  it("lists page, design and totals on their own lines", () => {
+    const md = toMarkdown(run);
+    expect(md).toMatch(/\n- Page: \S+\n- Design: \[Landing\]\([^)]+\)\n- Viewport: \d+×\d+\n- 1 error, 1 warning, \d+ of \d+ layers matched/);
+  });
+
   it("does not let page text ping people in a PR comment", () => {
     const issue = { kind: "text-content" as const, severity: "error" as const, message: 'Text is "Follow @acme", design has "Follow us".', designNodeName: "Footer" };
     const md = toMarkdown(buildRunReport([sampleCheck({ issues: [issue] })], "error", "0.1.0"));

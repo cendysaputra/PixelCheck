@@ -22,7 +22,7 @@ const LABEL: Record<Severity, string> = { error: "🔴 error", warning: "🟡 wa
 
 function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptions): string {
   if (check.error) {
-    const lines = [`## ⛔ ${cell(check.name)} (could not run)`, "", `Page: ${check.url}`, "", `> ${cell(check.error.message)}`];
+    const lines = [`## ⛔ ${cell(check.name)} (could not run)`, "", `- Page: ${check.url}`, "", `> ${cell(check.error.message)}`];
     if (check.error.hint) lines.push(">", `> ${cell(check.error.hint)}`);
     return lines.join("\n");
   }
@@ -31,12 +31,14 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
   const lines = [
     `## ${failed ? "❌" : "✅"} ${cell(check.name)} (score ${s.score})`,
     "",
-    `Page: ${check.finalUrl}`,
-    check.design.link ? `Design: [${cell(check.design.frame.name)}](${check.design.link})` : `Design: ${cell(check.design.frame.name)}`,
-    `Viewport: ${check.viewport.width}×${check.viewport.height}`,
-    `${plural(s.errors, "error")}, ${plural(s.warnings, "warning")}, ${s.matched} of ${s.layers} layers matched` +
+    // A list, since single line breaks would run these into one line on GitHub
+    `- Page: ${check.finalUrl}`,
+    check.design.link ? `- Design: [${cell(check.design.frame.name)}](${check.design.link})` : `- Design: ${cell(check.design.frame.name)}`,
+    `- Viewport: ${check.viewport.width}×${check.viewport.height}`,
+    `- ${plural(s.errors, "error")}, ${plural(s.warnings, "warning")}, ${s.matched} of ${s.layers} layers matched` +
       (check.visual ? `, ${check.visual.diffPercent}% pixels differ` : ""),
   ];
+  if (check.notes.length) lines.push("");
   // Notes can quote the page (a JavaScript error it threw), so they get the same escaping as table cells
   for (const note of check.notes) lines.push(`> ${cell(note)}`);
 
