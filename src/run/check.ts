@@ -98,6 +98,11 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       disabledRules: [...config.disabledRules, ...(check.disabledRules ?? [])],
     },
   });
+  const by = (method: string) => result.matches.filter((m) => m.method === method).length;
+  log.debug(
+    `Paired ${result.matches.length} of ${result.matches.length + result.unmatched.length} layers: ` +
+      `${by("hint") + by("selector")} by tag, ${by("text")} by text, ${by("geometry")} by position`,
+  );
   const issues: Issue[] = [...result.issues];
   const notes: string[] = [];
   let images: CheckImages = { page: page.screenshot };

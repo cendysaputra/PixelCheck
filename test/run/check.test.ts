@@ -157,6 +157,13 @@ describe("runCheck", () => {
     expect(looksLikeLogin("https://x.test/pricing")).toBe(false);
   });
 
+  it("logs how the layers were paired with --verbose", async () => {
+    const lines: string[] = [];
+    const logger = createLogger({ level: "debug", write: (line) => lines.push(line) });
+    await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture: fakeCapture(), logger });
+    expect(lines.some((l) => /^\[debug\] Paired \d+ of \d+ layers: \d+ by tag, \d+ by text, \d+ by position$/.test(l))).toBe(true);
+  });
+
   it("notes a page that shows no text at all", async () => {
     const capture = vi.fn(async (url: string, options?: unknown) => ({ ...(await fakeCapture()(url, options)), elements: [] }));
     const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
