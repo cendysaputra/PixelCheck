@@ -71,6 +71,19 @@ describe("init", () => {
     expect(readFileSync(join(dir, "pixelcheck.config.json"), "utf8")).toContain('"checks"');
   });
 
+  it("fills in the first check from --url and --figma", async () => {
+    const project = mkdtempSync(join(tmpdir(), "pixelcheck-init-"));
+    const io = memoryIO(project);
+    expect(await main(["init", "--url", "http://localhost:3000/pricing", "--figma", link], io)).toBe(0);
+    const config = JSON.parse(readFileSync(join(project, "pixelcheck.config.json"), "utf8"));
+    expect(config.checks[0]).toMatchObject({ name: "localhost-3000-pricing", url: "http://localhost:3000/pricing", figma: link });
+    expect(io.out()).toContain("Next: set FIGMA_TOKEN, then run pixelcheck compare.");
+    const bad = memoryIO(project);
+    expect(await main(["init", "--force", "--figma", "https://www.figma.com/design/AbC123/Site"], bad)).toBe(2);
+    expect(bad.err()).toContain("Copy link to selection");
+    rmSync(project, { recursive: true, force: true });
+  });
+
   it("adds the cache and report folders to an existing .gitignore once", async () => {
     const project = mkdtempSync(join(tmpdir(), "pixelcheck-init-"));
     writeFileSync(join(project, ".gitignore"), "node_modules\n/pixelcheck-report");

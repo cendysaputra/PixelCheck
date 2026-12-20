@@ -2,7 +2,9 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs
 import { join } from "node:path";
 import { CONFIG_FILE_NAMES } from "../../config/defaults.js";
 import { ConfigError } from "../../errors.js";
+import { parseFigmaUrl } from "../../figma/url.js";
 import { INIT_OPTIONS, parseFlags } from "../args.js";
+import { nameFromUrl } from "../compare-config.js";
 import { INIT_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
 
@@ -38,12 +40,32 @@ export async function initCommand(args: string[], io: CliIO): Promise<number> {
   if (existsSync(path) && !values.force) {
     throw new ConfigError(`${CONFIG_FILE_NAMES[0]} already exists.`, "Use --force to overwrite it.");
   }
-  writeFileSync(path, JSON.stringify(STARTER_CONFIG, null, 2) + "\n");
+  const config = structuredClone(STARTER_CONFIG);
+  const first = config.checks[0]!;
+  if (values.url) {
+    first.url = values.url;
+    first.name = nameFromUrl(values.url);
+  }
+  if (values.figma) {
+    try {
+      if (!parseFigmaUrl(values.figma).nodeId) throw new Error("no node");
+    } catch {
+      throw new ConfigError(`--figma "${values.figma}" is not a link to a Figma frame.`, "In Figma, right click the frame > Copy link to selection.");
+    }
+    first.figma = values.figma;
+  }
+  writeFileSync(path, JSON.stringify(config, null, 2) + "\n");
   const ignored = addToGitignore(io.cwd, [".pixelcheck-cache/", `${STARTER_CONFIG.outDir}/`]);
   io.stdout(
     `Wrote ${CONFIG_FILE_NAMES[0]}.\n` +
       (ignored.length ? `Added ${ignored.join(" and ")} to .gitignore.\n` : "") +
-      "Next: set SITE_URL and FIGMA_TOKEN, paste your frame link into \"figma\", then run pixelcheck compare.\n",
+      `Next: ${[
+        !values.url && "set SITE_URL",
+        "set FIGMA_TOKEN",
+        !values.figma && 'paste your frame link into "figma"',
+      ]
+        .filter(Boolean)
+        .join(", ")}, then run pixelcheck compare.\n`,
   );
   return EXIT.ok;
 }

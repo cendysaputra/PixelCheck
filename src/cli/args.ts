@@ -38,6 +38,8 @@ export const SNAPSHOT_OPTIONS = {
 
 export const INIT_OPTIONS = {
   force: { type: "boolean" },
+  url: { type: "string", short: "u" },
+  figma: { type: "string", short: "f" },
   help: { type: "boolean", short: "h" },
 } as const;
 

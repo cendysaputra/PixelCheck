@@ -3,7 +3,7 @@ export const MAIN_HELP = `pixelcheck: compare a live web page with its Figma des
 Usage
   pixelcheck compare [options]     Check pages against Figma frames (default command)
   pixelcheck snapshot [options]    Save a Figma frame to a file, so checks run without a token
-  pixelcheck init [--force]        Write a starter pixelcheck.config.json
+  pixelcheck init [options]        Write a starter pixelcheck.config.json
 
 Quick start
   export FIGMA_TOKEN=figd_...
@@ -69,6 +69,10 @@ Options
 
 export const INIT_HELP = `pixelcheck init: write a starter pixelcheck.config.json in this folder
 
+  pixelcheck init [--url http://localhost:3000 --figma "<frame link>"]
+
 Options
-      --force   Overwrite an existing config file
+  -u, --url <url>      Page of the first check (default \${SITE_URL}/)
+  -f, --figma <link>   Figma frame link of the first check
+      --force          Overwrite an existing config file
 `;
