@@ -107,6 +107,7 @@ Then `npx pixelcheck compare` runs every check, or `--only pricing` runs one. `$
 | `pixelcheck snapshot --figma <link> --out designs/home.json` | Saves a frame (layers and render) so checks run without a token |
 | `pixelcheck snapshot --all` | Refreshes the snapshot of every check that has both `figma` and `design` |
 | `pixelcheck init [--url <page> --figma <link>]` | Writes a starter `pixelcheck.config.json`, with the first check filled in |
+| `pixelcheck doctor` | Checks Node, the Chromium download, the Figma token and the config file, and says what to fix |
 
 `pixelcheck <command> --help` lists the options. Exit codes: 0 passed, 1 a check failed at `failOn`, 2 bad options or config, 3 Figma or the browser failed, 130 stopped with Ctrl+C (the report still holds the checks that finished).
 
@@ -134,6 +135,7 @@ More in [docs/matching.md](docs/matching.md), including how to name Figma layers
 | `json` | `report.json` | Scripts and dashboards; images are saved next to it |
 | `markdown` | `report.md` | PR comments and CI job summaries |
 | `junit` | `junit.xml` | CI test tabs: one test case per layer |
+| `csv` | `issues.csv` | Spreadsheets: one row per issue, opens in Excel and Google Sheets |
 
 Text taken from the page is made safe for each format: in `report.md` it cannot @mention people, link issues, or turn into links and images when posted as a PR comment.
 
