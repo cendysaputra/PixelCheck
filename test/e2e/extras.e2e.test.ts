@@ -62,6 +62,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const result = await capturePage(extras, { viewport: { width: 390, height: 844 }, mobile: true });
     expect(result.viewport.width).toBe(390);
     expect(result.title).toBe("Capture extras fixture");
+    expect(result.elements.some((e) => e.text === "Phone with touch")).toBe(true);
+    const desktop = await capture();
+    expect(desktop.elements.some((e) => e.text === "Desktop with mouse")).toBe(true);
   });
 
   it("clicks the given selectors before capture and skips ones that are missing", async () => {

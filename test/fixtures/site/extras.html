@@ -34,9 +34,12 @@
     <p id="tab" hidden style="margin:20px">Tab content</p>
     <p class="theme">Theme text</p>
     <p id="lang" style="margin: 20px"></p>
+    <p id="device" style="margin: 20px"></p>
     <product-card></product-card>
     <script>
       document.getElementById("lang").textContent = "Language " + navigator.language;
+      document.getElementById("device").textContent =
+        (/Mobile/.test(navigator.userAgent) ? "Phone" : "Desktop") + " with " + (navigator.maxTouchPoints > 0 ? "touch" : "mouse");
     </script>
     <script>
       setTimeout(() => {
