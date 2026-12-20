@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toMarkdown } from "../../src/report/markdown.js";
 import { buildRunReport } from "../../src/report/totals.js";
-import { brokenCheck, sampleCheck } from "../helpers/report.js";
+import { brokenCheck, SAMPLE_ISSUES, sampleCheck } from "../helpers/report.js";
 
 describe("toMarkdown", () => {
   const run = buildRunReport(
@@ -53,5 +53,15 @@ describe("toMarkdown", () => {
   it("says when the run was stopped early", () => {
     const md = toMarkdown({ ...buildRunReport([sampleCheck()], "error", "0.1.0"), stopped: { planned: 3 } });
     expect(md).toContain("> Stopped early: 1 of 3 checks ran.");
+  });
+
+  it("cuts tables so the report fits in a GitHub comment", () => {
+    const many = Array.from({ length: 2000 }, (_, i) => ({ ...SAMPLE_ISSUES[0]!, designNodeName: `Layer ${i}` }));
+    const md = toMarkdown(buildRunReport([sampleCheck({ issues: many }), sampleCheck({ name: "about", issues: many })], "error", "0.1.0"));
+    expect(md.length).toBeLessThanOrEqual(60_000);
+    expect(md).toContain("## ❌ landing");
+    expect(md).toContain("## ❌ about");
+    expect(md).toMatch(/…and \d+ more\./);
+    expect(toMarkdown(buildRunReport([sampleCheck()], "error", "0.1.0"), { maxLength: 100 }).length).toBeLessThanOrEqual(100);
   });
 });

@@ -9,7 +9,12 @@ export interface MarkdownOptions {
   maxIssues?: number;
   /** Hide info issues */
   hideInfo?: boolean;
+  /** Longest output in characters; tables are cut to fit (default 60000, under GitHub's 65536 limit for a comment) */
+  maxLength?: number;
 }
+
+/** GitHub refuses comments and job summaries longer than 65536 characters */
+const DEFAULT_MAX_LENGTH = 60_000;
 
 const LABEL: Record<Severity, string> = { error: "🔴 error", warning: "🟡 warning", info: "⚪ info" };
 
@@ -48,8 +53,21 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
   return lines.join("\n");
 }
 
-/** Markdown report */
+/** Markdown report, cut to fit maxLength */
 export function toMarkdown(run: RunReport, options: MarkdownOptions = {}): string {
+  const limit = options.maxLength ?? DEFAULT_MAX_LENGTH;
+  let text = render(run, options);
+  // Halve the rows per table until it fits; every check keeps its heading and totals
+  let rows = Math.max(...run.checks.map((c) => c.issues.length), 0);
+  while (text.length > limit && rows > 0) {
+    rows = Math.floor(rows / 2);
+    text = render(run, { ...options, maxIssues: Math.min(rows, options.maxIssues ?? Infinity) });
+  }
+  if (text.length > limit) text = text.slice(0, limit - 80).replace(/\n[^\n]*$/, "") + "\n\n…report cut to fit; see the HTML report for the rest.\n";
+  return text;
+}
+
+function render(run: RunReport, options: MarkdownOptions): string {
   const t = run.totals;
   const head = [
     "# PixelCheck report",
