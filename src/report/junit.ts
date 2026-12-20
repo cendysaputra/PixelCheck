@@ -3,6 +3,8 @@ import type { Issue } from "../types.js";
 import { escapeXml as x } from "./escape.js";
 import type { RunReport } from "./types.js";
 
+const PAGE = "(page)";
+
 /** JUnit XML report */
 export function toJunit(run: RunReport): string {
   const out = ['<?xml version="1.0" encoding="UTF-8"?>'];
@@ -28,7 +30,7 @@ export function toJunit(run: RunReport): string {
     }
     const byLayer = new Map<string, typeof check.issues>();
     for (const issue of check.issues) {
-      const key = issue.designNodeName ?? "(page)";
+      const key = issue.designNodeName ?? PAGE;
       const list = byLayer.get(key);
       if (list) list.push(issue);
       else byLayer.set(key, [issue]);
@@ -37,7 +39,9 @@ export function toJunit(run: RunReport): string {
     out.push(
       `  <testsuite name="${x(check.name)}" tests="${Math.max(1, check.summary.layers)}" failures="${failing.length}" time="${(check.durationMs / 1000).toFixed(3)}" timestamp="${x(check.startedAt)}">`,
     );
-    const cleanLayers = Math.max(0, check.summary.layers - byLayer.size);
+    // Page-wide issues (the pixel diff) belong to no layer, so they do not make a layer unclean
+    const layersWithIssues = [...byLayer.keys()].filter((k) => k !== PAGE).length;
+    const cleanLayers = Math.max(0, check.summary.layers - layersWithIssues);
     for (const [layer, issues] of byLayer) {
       out.push(`    <testcase classname="${x(check.name)}" name="${x(layer)}">`);
       for (const i of issues) {

@@ -37,4 +37,11 @@ describe("toJunit", () => {
     const xml = toJunit(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(xml).toContain("error: Text color is #6b7280, design has #4b5563 (ΔE 9.1).\ndesign: #4b5563\npage:   #6b7280\nelement: p.copy</failure>");
   });
+
+  it("does not count the page-wide pixel diff as a layer with issues", () => {
+    const visual = { kind: "visual" as const, severity: "warning" as const, message: "7.2% of pixels differ from the Figma render." };
+    const xml = toJunit(buildRunReport([sampleCheck({ issues: [...sampleCheck().issues, visual] })], "error", "0.1.0"));
+    expect(xml).toContain('<testcase classname="landing" name="(page)">');
+    expect(xml).toContain('name="7 matching layers"');
+  });
 });
