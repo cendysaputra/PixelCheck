@@ -91,4 +91,10 @@ describe("parseElement", () => {
     expect(parseElement(rawElement({ styles: { backgroundImage: "none" } })).backgroundImage).toBeUndefined();
     expect(parseElement(rawElement()).backgroundImage).toBeUndefined();
   });
+
+  it("takes the largest corner radius, as the design side does", () => {
+    expect(parseElement(rawElement({ styles: { borderTopLeftRadius: "0px", borderTopRightRadius: "12px", borderBottomRightRadius: "12px" } })).borderRadius).toBe(12);
+    expect(parseElement(rawElement({ styles: { borderTopLeftRadius: "8px 4px" } })).borderRadius).toBe(8);
+    expect(parseElement(rawElement()).borderRadius).toBeUndefined();
+  });
 });

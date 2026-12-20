@@ -21,6 +21,10 @@ export interface RawStyles {
   textTransform: string;
   textAlign: string;
   borderTopLeftRadius: string;
+  /** Other corners; optional for older captures */
+  borderTopRightRadius?: string;
+  borderBottomRightRadius?: string;
+  borderBottomLeftRadius?: string;
   borderColor: string;
   borderWidth: string;
   borderStyle: string;

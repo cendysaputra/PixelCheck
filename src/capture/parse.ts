@@ -33,6 +33,12 @@ function opaqueColor(value: string): RGBA | undefined {
   return c && !isTransparent(c) ? c : undefined;
 }
 
+/** One corner radius; an elliptical corner ("8px 4px") counts by its first value */
+function cornerRadius(value: string | undefined): number {
+  if (!value) return 0;
+  return parsePx(value.trim().split(/\s+/)[0]) ?? 0;
+}
+
 /** Parse raw element */
 export function parseElement(raw: RawElement): PageElement {
   const s = raw.styles;
@@ -56,7 +62,9 @@ export function parseElement(raw: RawElement): PageElement {
   if (bg) el.background = bg;
   const image = s.backgroundImage?.trim();
   if (image && image !== "none") el.backgroundImage = /gradient\(/i.test(image) ? "gradient" : "image";
-  const radius = parsePx(s.borderTopLeftRadius);
+  // Largest corner, as the design side does with per-corner radii
+  const corners = [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius];
+  const radius = Math.max(0, ...corners.map(cornerRadius));
   if (radius) el.borderRadius = radius;
   const borderWidth = parsePx(s.borderWidth) ?? 0;
   if (borderWidth > 0 && s.borderStyle !== "none") {
