@@ -51,10 +51,21 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     return typeSuffix.get(el) ?? "";
   };
 
+  // Computed styles are live objects; asking once per element saves a style lookup for every inline child
+  const styles = new Map<Element, CSSStyleDeclaration>();
+  const styleOf = (node: Element): CSSStyleDeclaration => {
+    let st = styles.get(node);
+    if (!st) {
+      st = getComputedStyle(node);
+      styles.set(node, st);
+    }
+    return st;
+  };
+
   // Inline children that read as part of the parent's text, like links in a sentence
   const isInlineText = (node: Element): boolean => {
     if (SKIP.has(node.tagName) || isIgnored(node)) return false;
-    const st = getComputedStyle(node);
+    const st = styleOf(node);
     return st.display === "inline" && st.visibility !== "hidden" && st.visibility !== "collapse" && parseFloat(st.opacity) !== 0;
   };
   const hasOwnText = (el: Element): boolean =>
@@ -179,7 +190,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       return;
     }
     if (SKIP.has(el.tagName) || isIgnored(el)) return;
-    const style = getComputedStyle(el);
+    const style = styleOf(el);
     if (style.display === "none" || parseFloat(style.opacity) === 0) return;
     // Cumulative subtree opacity
     const ownOpacity = parseFloat(style.opacity);
