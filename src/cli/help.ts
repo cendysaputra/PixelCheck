@@ -14,6 +14,7 @@ Run "pixelcheck <command> --help" for the options of one command.
 Environment
   FIGMA_TOKEN           Figma personal access token (scope file_content:read)
   PIXELCHECK_CHROMIUM   Path to a Chrome or Chromium to use instead of Playwright's
+  PIXELCHECK_CACHE_DIR  Folder for cached Figma responses (default .pixelcheck-cache)
   FORCE_COLOR, NO_COLOR Turn coloured output on (FORCE_COLOR=1) or off
 `;
 

@@ -8,7 +8,7 @@ import { filterIgnoredLayers, saveSnapshot } from "../../figma/snapshot.js";
 import { createLogger } from "../../util/logger.js";
 import { parseFlags, SNAPSHOT_OPTIONS, splitList } from "../args.js";
 import { SNAPSHOT_HELP } from "../help.js";
-import { type CliIO, EXIT } from "../io.js";
+import { cacheDirFor, type CliIO, EXIT } from "../io.js";
 import { resolveToken, TOKEN_FLAG_WARNING } from "../token.js";
 
 export interface SnapshotDeps {
@@ -37,7 +37,7 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
   const snapshot = await (deps.fetch ?? fetchDesign)(values.figma, {
     token,
     withImage: !values["no-image"],
-    cacheDir: join(io.cwd, ".pixelcheck-cache"),
+    cacheDir: cacheDirFor(io),
     cacheMinutes: 0,
     logger,
   });
@@ -74,7 +74,7 @@ async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps
       const snapshot = await (deps.fetch ?? fetchDesign)(check.figma!, {
         token,
         withImage: !values["no-image"],
-        cacheDir: join(io.cwd, ".pixelcheck-cache"),
+        cacheDir: cacheDirFor(io),
         cacheMinutes: 0,
         logger,
       });

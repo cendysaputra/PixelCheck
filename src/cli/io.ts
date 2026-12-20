@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 /** CLI side effects */
 export interface CliIO {
   stdout: (text: string) => void;
@@ -54,3 +55,8 @@ export const EXIT = {
   /** Stopped with Ctrl+C (128 + SIGINT) */
   interrupted: 130,
 } as const;
+
+/** Figma cache folder: PIXELCHECK_CACHE_DIR, or .pixelcheck-cache in the working folder */
+export function cacheDirFor(io: Pick<CliIO, "cwd" | "env">): string {
+  return resolve(io.cwd, io.env.PIXELCHECK_CACHE_DIR?.trim() || ".pixelcheck-cache");
+}

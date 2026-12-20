@@ -11,7 +11,7 @@ import { createLogger } from "../../util/logger.js";
 import { COMPARE_OPTIONS, parseFlags, splitList } from "../args.js";
 import { resolveCompareConfig } from "../compare-config.js";
 import { COMPARE_HELP } from "../help.js";
-import { type CliIO, EXIT } from "../io.js";
+import { cacheDirFor, type CliIO, EXIT } from "../io.js";
 import { resolveToken, TOKEN_FLAG_WARNING } from "../token.js";
 
 /** Test hooks */
@@ -46,7 +46,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     signal: controller.signal,
     only: splitList(values.only),
     token: await resolveToken(values, io),
-    cacheDir: join(io.cwd, ".pixelcheck-cache"),
+    cacheDir: cacheDirFor(io),
     logger,
   }).finally(() => removeInterrupt?.());
 
