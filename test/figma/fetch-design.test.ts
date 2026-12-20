@@ -84,4 +84,18 @@ describe("fetchDesign", () => {
     expect(client.download).not.toHaveBeenCalled();
     expect(lines.some((l) => l.includes('Figma returned no render for "Landing" (1:2); the pixel diff is skipped.'))).toBe(true);
   });
+
+  it("does not reuse renders cached before frames were rendered at their own bounds", async () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), "fd-cache-abs-"));
+    const client = fakeClient();
+    const opts = { token: "t", withImage: true, client: client as unknown as FigmaClient, cacheDir, cacheMinutes: 5 };
+    // What an older version wrote: same file, node and version, without the bounds marker
+    const { DiskCache } = await import("../../src/figma/cache.js");
+    const { tokenScope } = await import("../../src/figma/fetch-design.js");
+    const version = (landingNodes() as { version?: string }).version;
+    new DiskCache(cacheDir, 5).setBuffer(`image:${tokenScope("t")}:KEY1234567:1:2:${version}`, Buffer.from("OLD"));
+    const snap = await fetchDesign(URL_, opts);
+    expect(Buffer.from(snap.image ?? "", "base64").toString()).toBe("PNG");
+    expect(client.download).toHaveBeenCalledTimes(1);
+  });
 });

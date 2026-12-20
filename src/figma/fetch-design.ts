@@ -67,7 +67,8 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
   };
 
   if (options.withImage) {
-    const imageKey = `image:${scope}:${fileKey}:${nodeId}:${response.version}`;
+    // "abs": rendered with use_absolute_bounds; renders cached before that had room for shadows around them
+    const imageKey = `image:abs:${scope}:${fileKey}:${nodeId}:${response.version}`;
     let png = cache.getBuffer(imageKey);
     if (!png) {
       const urls = await client.getImageUrls(fileKey, [nodeId], { format: "png", scale: 1 });
