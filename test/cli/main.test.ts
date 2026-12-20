@@ -80,6 +80,20 @@ describe("main", () => {
     for (const name of ["FIGMA_TOKEN", "PIXELCHECK_CHROMIUM", "FORCE_COLOR"]) expect(io.out()).toContain(name);
   });
 
+  it("checks the config and lists the checks with --dry-run", async () => {
+    const io = memoryIO(dir);
+    const failing = vi.fn(async () => {
+      throw new Error("must not capture");
+    });
+    const code = await main(["compare", "--url", "https://qa:pw@staging.test/", "--design", "landing.json", "--root", "#hero", "--dry-run"], io, { capture: failing });
+    expect(code).toBe(0);
+    expect(failing).not.toHaveBeenCalled();
+    expect(io.out()).toContain("1 check would run:");
+    expect(io.out()).toContain("https://qa:***@staging.test/ vs snapshot");
+    expect(io.out()).toContain("(root #hero)");
+    expect(io.out()).not.toContain("pw@");
+  });
+
   it("suggests the command that was meant", async () => {
     const io = memoryIO(dir);
     expect(await main(["comapre"], io)).toBe(2);

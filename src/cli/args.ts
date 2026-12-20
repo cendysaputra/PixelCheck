@@ -17,6 +17,7 @@ export const COMPARE_OPTIONS = {
   "fail-on": { type: "string" },
   "no-visual": { type: "boolean" },
   "no-cache": { type: "boolean" },
+  "dry-run": { type: "boolean" },
   token: { type: "string" },
   "token-stdin": { type: "boolean" },
   quiet: { type: "boolean", short: "q" },

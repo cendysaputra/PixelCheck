@@ -41,6 +41,7 @@ Options
       --fail-on <level>    error, warning, info or never (default error)
       --no-visual          Skip the pixel diff
       --no-cache           Always fetch from Figma
+      --dry-run            Check the config and list the checks, without running them
       --token <token>      Figma token; prefer the FIGMA_TOKEN variable
       --token-stdin        Read the Figma token from standard input
   -q, --quiet              Print only the summary line

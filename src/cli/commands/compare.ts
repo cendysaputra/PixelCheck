@@ -2,7 +2,9 @@ import { join, relative } from "node:path";
 import { toConsole } from "../../report/console.js";
 import { checkReportFailed } from "../../report/totals.js";
 import { writeReports } from "../../report/write.js";
-import { type RunOptions, runAll } from "../../run/run.js";
+import { type RunOptions, runAll, selectChecks } from "../../run/run.js";
+import { redactUrlCredentials } from "../../util/url.js";
+import type { PixelCheckConfig } from "../../config/types.js";
 import { createLogger } from "../../util/logger.js";
 import { COMPARE_OPTIONS, parseFlags, splitList } from "../args.js";
 import { resolveCompareConfig } from "../compare-config.js";
@@ -25,6 +27,10 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     write: (line) => io.stderr(line + "\n"),
   });
   if (file) logger.debug(`Using ${file}`);
+  if (values["dry-run"]) {
+    io.stdout(describeChecks(config, splitList(values.only), file));
+    return EXIT.ok;
+  }
   if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
 
   const run = await runAll(config, {
@@ -47,4 +53,17 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   }
   if (run.totals.notRun > 0) return EXIT.error;
   return run.checks.some((c) => checkReportFailed(c, run.failOn)) ? EXIT.failed : EXIT.ok;
+}
+
+/** What a run would do, without opening a browser or calling Figma */
+export function describeChecks(config: PixelCheckConfig, only: string[], file: string | null): string {
+  const checks = selectChecks(config, only);
+  const lines = [`Config ${file ?? "from flags"} is valid. ${checks.length} check${checks.length === 1 ? "" : "s"} would run:`];
+  for (const c of checks) {
+    const design = c.design ? `snapshot ${c.design}` : `Figma ${c.figma}`;
+    const extras = [c.root && `root ${c.root}`, c.viewport && `${c.viewport.width}×${c.viewport.height}`].filter(Boolean).join(", ");
+    lines.push(`  ${c.name}: ${redactUrlCredentials(c.url)} vs ${design}${extras ? ` (${extras})` : ""}`);
+  }
+  lines.push(`Reports: ${config.formats.join(", ")} in ${config.outDir}`);
+  return lines.join("\n") + "\n";
 }
