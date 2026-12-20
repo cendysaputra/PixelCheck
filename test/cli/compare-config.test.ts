@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { nameFromUrl, resolveCompareConfig } from "../../src/cli/compare-config.js";
+import { nameFromUrl, normalizeUrlFlag, resolveCompareConfig } from "../../src/cli/compare-config.js";
 
 const dir = mkdtempSync(join(tmpdir(), "pixelcheck-cli-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -72,5 +73,27 @@ describe("resolveCompareConfig", () => {
     expect(() => resolveCompareConfig({ url: "http://x", figma, format: ["pdf"] }, dir, {})).toThrow(/Unknown report format "pdf"/);
     expect(() => resolveCompareConfig({ config: "nope.json" }, dir, {})).toThrow(/does not exist/);
     expect(() => resolveCompareConfig({ url: "http://x" }, dir, {})).toThrow(/figma/);
+  });
+});
+
+describe("normalizeUrlFlag", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "pixelcheck-url-"));
+  writeFileSync(join(cwd, "index.html"), "<h1>Hi</h1>");
+
+  it("adds the scheme people leave out", () => {
+    expect(normalizeUrlFlag("localhost:3000", cwd)).toBe("http://localhost:3000");
+    expect(normalizeUrlFlag("127.0.0.1:8080/about", cwd)).toBe("http://127.0.0.1:8080/about");
+    expect(normalizeUrlFlag("staging.example.com/pricing", cwd)).toBe("https://staging.example.com/pricing");
+  });
+
+  it("turns an HTML file on disk into a file URL", () => {
+    expect(normalizeUrlFlag("index.html", cwd)).toBe(pathToFileURL(join(cwd, "index.html")).href);
+  });
+
+  it("leaves full URLs and unknown text alone", () => {
+    expect(normalizeUrlFlag("https://x.test/", cwd)).toBe("https://x.test/");
+    expect(normalizeUrlFlag("file:///tmp/a.html", cwd)).toBe("file:///tmp/a.html");
+    expect(normalizeUrlFlag("missing.html", cwd)).toBe("missing.html");
+    expect(normalizeUrlFlag("not a url", cwd)).toBe("not a url");
   });
 });

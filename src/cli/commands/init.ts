@@ -4,7 +4,7 @@ import { CONFIG_FILE_NAMES } from "../../config/defaults.js";
 import { ConfigError } from "../../errors.js";
 import { parseFigmaUrl } from "../../figma/url.js";
 import { INIT_OPTIONS, parseFlags } from "../args.js";
-import { nameFromUrl } from "../compare-config.js";
+import { nameFromUrl, normalizeUrlFlag } from "../compare-config.js";
 import { INIT_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
 
@@ -43,8 +43,8 @@ export async function initCommand(args: string[], io: CliIO): Promise<number> {
   const config = structuredClone(STARTER_CONFIG);
   const first = config.checks[0]!;
   if (values.url) {
-    first.url = values.url;
-    first.name = nameFromUrl(values.url);
+    first.url = normalizeUrlFlag(values.url, io.cwd);
+    first.name = nameFromUrl(first.url);
   }
   if (values.figma) {
     try {

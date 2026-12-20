@@ -1,5 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { findConfigFile, loadConfigFile } from "../config/load.js";
 import { mergeConfig } from "../config/merge.js";
 import type { CheckConfig, PixelCheckConfig, ReportFormat, UserConfig } from "../config/types.js";
@@ -34,6 +35,21 @@ const FORMAT_ALIASES: Record<string, ReportFormat> = {
   xml: "junit",
   csv: "csv",
 };
+
+/**
+ * A page address typed on the command line: "localhost:3000" and "127.0.0.1:8080" get http://,
+ * a bare domain such as "staging.example.com" gets https://, and a path to an HTML file on disk
+ * becomes a file: URL. Anything with a scheme is left alone.
+ */
+export function normalizeUrlFlag(value: string, cwd: string): string {
+  const v = value.trim();
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /^file:/i.test(v)) return v;
+  const path = resolve(cwd, v);
+  if (/\.x?html?$/i.test(v)) return existsSync(path) && statSync(path).isFile() ? pathToFileURL(path).href : v;
+  if (/^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(v)) return `http://${v}`;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(v)) return `https://${v}`;
+  return v;
+}
 
 /** Name from URL */
 export function nameFromUrl(url: string): string {
@@ -77,7 +93,8 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
   }
 
   if (flags.url) {
-    const check: CheckConfig = { name: flags.name ?? nameFromUrl(flags.url), url: flags.url };
+    const url = normalizeUrlFlag(flags.url, cwd);
+    const check: CheckConfig = { name: flags.name ?? nameFromUrl(url), url };
     if (flags.figma) check.figma = flags.figma;
     if (flags.design) check.design = resolve(cwd, flags.design);
     if (flags.root) check.root = flags.root;
