@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildPrepareCss, scrollThroughPage, waitForImages } from "../../src/capture/prepare.js";
+import { buildPrepareCss, freezeMedia, scrollThroughPage, waitForImages } from "../../src/capture/prepare.js";
 
 describe("buildPrepareCss", () => {
   it("always freezes animations and transitions", () => {
@@ -64,5 +64,25 @@ describe("waitForImages", () => {
     await vi.advanceTimersByTimeAsync(1000);
     vi.useRealTimers();
     expect(await done).toBe(1);
+  });
+});
+
+describe("freezeMedia", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("pauses videos at their first frame", () => {
+    const video = { autoplay: true, currentTime: 12, pause: vi.fn() };
+    const unseekable = {
+      autoplay: true,
+      pause: vi.fn(),
+      set currentTime(_v: number) {
+        throw new Error("not seekable");
+      },
+    };
+    vi.stubGlobal("document", { querySelectorAll: () => [video, unseekable] });
+    expect(freezeMedia()).toBe(2);
+    expect(video).toMatchObject({ autoplay: false, currentTime: 0 });
+    expect(video.pause).toHaveBeenCalled();
+    expect(unseekable.pause).toHaveBeenCalled();
   });
 });

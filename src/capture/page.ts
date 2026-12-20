@@ -9,7 +9,7 @@ import { launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
 import { applySelectorHints } from "./hints.js";
 import { parseElements } from "./parse.js";
-import { buildPrepareCss, MAX_SCROLL_PX, scrollThroughPage, waitForImages } from "./prepare.js";
+import { buildPrepareCss, freezeMedia, MAX_SCROLL_PX, scrollThroughPage, waitForImages } from "./prepare.js";
 
 export interface CaptureOptions {
   viewport: Viewport;
@@ -82,6 +82,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     }
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => log.debug("Network did not go idle, continuing"));
     await page.addStyleTag({ content: buildPrepareCss(options.hide) });
+    const media = await page.evaluate(freezeMedia);
+    if (media > 0) log.debug(`Paused ${media} video/audio element(s) at the start`);
     await page.evaluate(scrollThroughPage, { stepPx: Math.max(200, options.viewport.height), maxPx: MAX_SCROLL_PX });
     const stillLoading = await page.evaluate(waitForImages, { timeoutMs: 5_000 });
     if (stillLoading > 0) log.warn(`${stillLoading} image(s) on ${redact(url)} were still loading after 5s; the screenshot may show gaps.`);

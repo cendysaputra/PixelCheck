@@ -45,3 +45,19 @@ export async function waitForImages({ timeoutMs }: { timeoutMs: number }): Promi
   await Promise.race([Promise.all(settled), new Promise((r) => setTimeout(r, timeoutMs))]);
   return pending.filter((img) => !img.complete).length;
 }
+
+/** Stop videos and audio at their first frame so two runs see the same picture; returns how many were stopped */
+export function freezeMedia(): number {
+  // Runs inside the page through page.evaluate
+  const media = Array.from(document.querySelectorAll("video, audio")) as HTMLMediaElement[];
+  for (const m of media) {
+    m.autoplay = false;
+    m.pause();
+    try {
+      m.currentTime = 0;
+    } catch {
+      // Not seekable yet; paused is enough
+    }
+  }
+  return media.length;
+}
