@@ -548,6 +548,13 @@
           "type": "boolean",
           "default": false,
           "description": "Open the page as a phone (mobile browser name, touch, meta viewport), for sites that serve different markup to phones, such as WordPress themes using wp_is_mobile()."
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors removed from the layout before capture (display: none), for notice bars and banners that push the page down. hide keeps their space instead."
         }
       }
     },
@@ -874,6 +881,13 @@
           "type": "boolean",
           "default": false,
           "description": "Open the page as a phone (mobile browser name, touch, meta viewport), for sites that serve different markup to phones, such as WordPress themes using wp_is_mobile()."
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors removed from the layout before capture (display: none), for notice bars and banners that push the page down. hide keeps their space instead."
         }
       },
       "anyOf": [

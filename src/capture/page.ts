@@ -16,6 +16,8 @@ export interface CaptureOptions {
   /** Frame root selector */
   root?: string | null;
   hide?: string[];
+  /** Selectors taken out of the layout (display: none) */
+  remove?: string[];
   ignore?: string[];
   /** Layer selector hints */
   selectors?: Record<string, string>;
@@ -96,7 +98,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       throw new CaptureError(`${redact(url)} answered with HTTP ${response.status()}.`, "Check the URL, or pass headers/credentials for staging sites.");
     }
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => log.debug("Network did not go idle, continuing"));
-    await page.addStyleTag({ content: buildPrepareCss(options.hide) });
+    await page.addStyleTag({ content: buildPrepareCss(options.hide, options.remove) });
     const media = await page.evaluate(freezeMedia);
     if (media > 0) log.debug(`Paused ${media} video/audio element(s) at the start`);
     await page.evaluate(scrollThroughPage, { stepPx: Math.max(200, options.viewport.height), maxPx: MAX_SCROLL_PX });

@@ -16,6 +16,12 @@ describe("buildPrepareCss", () => {
     // One rule each
     expect(css).not.toContain(",\n");
   });
+
+  it("takes removed selectors out of the layout", () => {
+    const css = buildPrepareCss(["#chat"], [".notice-bar", " "]);
+    expect(css).toContain("#chat {\n  visibility: hidden !important;\n}");
+    expect(css).toContain(".notice-bar {\n  display: none !important;\n}");
+  });
 });
 
 describe("scrollThroughPage", () => {

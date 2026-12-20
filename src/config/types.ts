@@ -44,6 +44,8 @@ export interface CheckConfig {
   viewport?: Viewport;
   /** Hidden selectors */
   hide?: string[];
+  /** Selectors taken out of the layout */
+  remove?: string[];
   /** Ignored selectors */
   ignore?: string[];
   /** Ignored layer globs */

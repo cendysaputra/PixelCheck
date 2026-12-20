@@ -126,6 +126,12 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ mobile: true });
   });
 
+  it("passes the selectors to remove to the capture", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, remove: [".notice-bar"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ remove: [".notice-bar"] });
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

@@ -1,5 +1,5 @@
 /** Capture prep CSS */
-export function buildPrepareCss(hide: readonly string[] = []): string {
+export function buildPrepareCss(hide: readonly string[] = [], remove: readonly string[] = []): string {
   const freeze = [
     "*, *::before, *::after {",
     "  animation-duration: 0s !important;",
@@ -9,10 +9,13 @@ export function buildPrepareCss(hide: readonly string[] = []): string {
     "  scroll-behavior: auto !important;",
     "}",
   ].join("\n");
-  const valid = hide.map((s) => s.trim()).filter(Boolean);
-  if (valid.length === 0) return freeze;
-  // One rule each
-  return [freeze, ...valid.map((s) => `${s} {\n  visibility: hidden !important;\n}`)].join("\n");
+  const clean = (list: readonly string[]) => list.map((s) => s.trim()).filter(Boolean);
+  // One rule each, so one bad selector does not cancel the others
+  return [
+    freeze,
+    ...clean(hide).map((s) => `${s} {\n  visibility: hidden !important;\n}`),
+    ...clean(remove).map((s) => `${s} {\n  display: none !important;\n}`),
+  ].join("\n");
 }
 
 /** Longest stretch scrolled to trigger lazy loading; infinite-scroll pages would otherwise never end */

@@ -75,6 +75,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     viewport,
     root: check.root,
     hide: check.hide,
+    remove: check.remove,
     ignore: check.ignore,
     selectors: check.selectors,
     waitFor: check.waitFor,
