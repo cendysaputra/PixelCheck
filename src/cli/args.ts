@@ -38,6 +38,7 @@ export const SNAPSHOT_OPTIONS = {
   config: { type: "string", short: "c" },
   "env-file": { type: "string" },
   only: { type: "string", multiple: true },
+  skip: { type: "string", multiple: true },
   "no-image": { type: "boolean" },
   "ignore-layer": { type: "string", multiple: true },
   token: { type: "string" },

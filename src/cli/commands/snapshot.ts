@@ -58,7 +58,7 @@ type SnapshotValues = ReturnType<typeof parseFlags<typeof SNAPSHOT_OPTIONS>>["va
 async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps): Promise<number> {
   if (values.figma || values.out) throw new ConfigError("--all takes the links and files from the config; leave out --figma and --out.");
   const { config, file } = resolveCompareConfig({ config: values.config }, io.cwd, io.env);
-  const checks = selectChecks(config, splitList(values.only)).filter((c) => c.figma && c.design);
+  const checks = selectChecks(config, splitList(values.only), splitList(values.skip)).filter((c) => c.figma && c.design);
   if (checks.length === 0) {
     throw new ConfigError(`No check in ${file ?? "the config"} has both "figma" and "design".`, "Give a check its frame link and the snapshot file to keep it in.");
   }

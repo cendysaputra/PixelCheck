@@ -62,7 +62,7 @@ Exit codes: 0 passed, 1 a check failed, 2 bad options or config, 3 Figma or brow
 export const SNAPSHOT_HELP = `pixelcheck snapshot: save a Figma frame for offline checks
 
   pixelcheck snapshot --figma <frame link> --out designs/home.json
-  pixelcheck snapshot --all [--only home]
+  pixelcheck snapshot --all [--only home] [--skip "blog-*"]
 
 The file holds the layers and a PNG render of the frame. Commit it, point a check's
 "design" at it, and CI no longer needs a Figma token. Make it again when the design changes.
@@ -74,7 +74,8 @@ Options
       --all                  Refresh every snapshot listed in the config instead
   -c, --config <file>        Config file to use with --all
       --env-file <file>      Read variables such as FIGMA_TOKEN from a .env file
-      --only <name>          With --all, refresh only this check (repeatable)
+      --only <name>          With --all, refresh only this check (repeatable; * matches anything)
+      --skip <name>          With --all, leave this check out (repeatable)
       --no-image             Leave out the PNG render (no pixel diff later)
       --ignore-layer <glob>  Drop layers by name, e.g. "Annotations/*" (repeatable)
       --token <token>        Figma token; prefer the FIGMA_TOKEN variable

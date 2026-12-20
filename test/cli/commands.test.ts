@@ -66,6 +66,9 @@ describe("snapshot", () => {
     expect(io.out()).toBe(`about: saved "Landing" to ${join("designs", "about.json")}\n`);
     expect(loadSnapshot(join(project, "designs", "about.json")).frame.name).toBe("Landing");
     expect(existsSync(join(project, "designs", "home.json"))).toBe(false);
+    const skipped = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
+    expect(await main(["snapshot", "--all", "--skip", "home"], skipped, { fetch })).toBe(0);
+    expect(existsSync(join(project, "designs", "home.json"))).toBe(false);
 
     const all = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
     expect(await main(["snapshot", "--all"], all, { fetch })).toBe(0);
