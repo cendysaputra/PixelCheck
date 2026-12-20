@@ -245,6 +245,10 @@
       "default": 1,
       "description": "How many checks run at the same time. 2 to 4 speeds up configs with many pages."
     },
+    "extends": {
+      "type": "string",
+      "description": "Another config file to start from, relative to this one. This file's options win; tolerances and defaults are merged, and its checks replace the base file's checks when it has any."
+    },
     "defaults": {
       "type": "object",
       "additionalProperties": false,

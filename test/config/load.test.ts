@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -90,5 +90,46 @@ describe("loadConfigFile", () => {
     const path = join(dir, "pixelcheck.config.json");
     writeFileSync(path, JSON.stringify({ tolerance: { color: { warn: 1 } }, failon: "warning", banana: 1, checks: [] }));
     expect(() => loadConfigFile(path, {})).toThrow(/unknown options "tolerance" \(did you mean "tolerances"\?\), "failon" \(did you mean "failOn"\?\), "banana"\./);
+  });
+
+  it("starts from the file named in extends", () => {
+    const dir = tempDir();
+    mkdirSync(join(dir, "shared"));
+    writeFileSync(
+      join(dir, "shared", "agency.json"),
+      JSON.stringify({
+        failOn: "warning",
+        tolerances: { color: { warn: 3, error: 6 }, position: { warn: 4 } },
+        defaults: { hide: ["#cookie-banner"], storageState: "auth.json" },
+        checks: [{ name: "base", url: "https://base.test", design: "base.json" }],
+      }),
+    );
+    const path = join(dir, "pixelcheck.config.json");
+    writeFileSync(
+      path,
+      JSON.stringify({
+        extends: "./shared/agency.json",
+        tolerances: { position: { error: 12 } },
+        defaults: { hide: [".chat"] },
+        checks: [{ name: "home", url: "https://site.test", design: "home.json" }],
+      }),
+    );
+    const config = loadConfigFile(path, {});
+    expect(config.failOn).toBe("warning");
+    expect(config.tolerances).toEqual({ color: { warn: 3, error: 6 }, position: { warn: 4, error: 12 } });
+    expect(config.defaults).toEqual({ hide: ["#cookie-banner", ".chat"], storageState: join(dir, "shared", "auth.json") });
+    expect(config.checks?.map((c) => c.name)).toEqual(["home"]);
+    expect(config.checks?.[0]?.design).toBe(join(dir, "home.json"));
+    expect("extends" in config).toBe(false);
+  });
+
+  it("keeps the base file's checks when the file has none, and stops on a loop", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "base.json"), JSON.stringify({ checks: [{ name: "base", url: "https://base.test", design: "b.json" }] }));
+    writeFileSync(join(dir, "ci.json"), JSON.stringify({ extends: "base.json", formats: ["junit"] }));
+    expect(loadConfigFile(join(dir, "ci.json"), {}).checks?.map((c) => c.name)).toEqual(["base"]);
+    writeFileSync(join(dir, "a.json"), JSON.stringify({ extends: "b.json" }));
+    writeFileSync(join(dir, "b.json"), JSON.stringify({ extends: "a.json" }));
+    expect(() => loadConfigFile(join(dir, "a.json"), {})).toThrow(/extend each other in a loop/);
   });
 });

@@ -3,10 +3,11 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { ConfigError } from "../errors.js";
 import { closestMatch } from "../util/text.js";
 import { CONFIG_FILE_NAMES } from "./defaults.js";
+import { combineUserConfigs } from "./merge.js";
 import type { UserConfig } from "./types.js";
 
 /** Options a config file may set */
-export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "visual", "cacheMinutes", "concurrency", "defaults", "checks"];
+export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "visual", "cacheMinutes", "concurrency", "extends", "defaults", "checks"];
 
 /** Find config file */
 export function findConfigFile(dir: string): string | null {
@@ -37,8 +38,10 @@ function expandDeep<T>(value: T, env: NodeJS.ProcessEnv): T {
   return value;
 }
 
-/** Load config file */
-export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.env): UserConfig {
+/** Load config file, with the files it extends */
+export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.env, seen: string[] = []): UserConfig {
+  const full = resolve(path);
+  if (seen.includes(full)) throw new ConfigError(`Config files extend each other in a loop: ${[...seen, full].join(" -> ")}.`);
   let raw: string;
   try {
     raw = readFileSync(path, "utf8");
@@ -69,6 +72,7 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   for (const key of ["formats", "disabledRules"]) {
     if (shape[key] !== undefined && !Array.isArray(shape[key])) throw new ConfigError(`Config file ${path}: "${key}" must be a list.`);
   }
+  if (shape.extends !== undefined && typeof shape.extends !== "string") throw new ConfigError(`Config file ${path}: "extends" must be the path of another config file.`);
   if (shape.outDir !== undefined && typeof shape.outDir !== "string") throw new ConfigError(`Config file ${path}: "outDir" must be a folder path.`);
   for (const key of ["tolerances", "visual", "defaults"]) {
     const v = shape[key];
@@ -84,6 +88,12 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
     if (typeof check.storageState === "string" && check.storageState && !isAbsolute(check.storageState)) {
       check.storageState = resolve(base, check.storageState);
     }
+  }
+  if (typeof config.extends === "string") {
+    const parentPath = resolve(base, config.extends);
+    const parent = loadConfigFile(parentPath, env, [...seen, full]);
+    const { extends: _done, ...own } = config;
+    return combineUserConfigs(parent, own);
   }
   return config;
 }

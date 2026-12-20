@@ -99,6 +99,8 @@ export type CheckDefaults = Partial<Omit<CheckConfig, "name" | "url" | "figma" |
 export type UserConfig = Partial<Omit<PixelCheckConfig, "tolerances" | "visual" | "checks">> & {
   tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
   visual?: Partial<VisualConfig>;
+  /** Base config file to start from */
+  extends?: string;
   defaults?: CheckDefaults;
   checks?: CheckConfig[];
 };

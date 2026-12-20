@@ -53,3 +53,25 @@ function isPlainObject(v: unknown): v is Record<string, string> {
 function stripUndefined<T extends object>(obj: T): Partial<T> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
 }
+
+/**
+ * One user config on top of another (for "extends"): plain options are replaced, tolerances and visual
+ * are merged field by field, defaults are combined like a check on top of defaults, and checks are
+ * replaced only when the top config lists its own.
+ */
+export function combineUserConfigs(base: UserConfig, top: UserConfig): UserConfig {
+  const out: UserConfig = { ...base, ...stripUndefined(top) };
+  if (base.visual || top.visual) out.visual = { ...base.visual, ...top.visual };
+  if (base.tolerances || top.tolerances) {
+    const tolerances: NonNullable<UserConfig["tolerances"]> = { ...base.tolerances };
+    for (const [key, value] of Object.entries(top.tolerances ?? {})) {
+      const k = key as keyof Tolerances;
+      tolerances[k] = { ...tolerances[k], ...value };
+    }
+    out.tolerances = tolerances;
+  }
+  if (base.defaults && top.defaults) out.defaults = applyDefaults(top.defaults, base.defaults);
+  out.checks = top.checks ?? base.checks;
+  if (out.checks === undefined) delete out.checks;
+  return out;
+}
