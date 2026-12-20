@@ -91,6 +91,12 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ colorScheme: "dark" });
   });
 
+  it("opens the page in the check's language", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, locale: "id-ID" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ locale: "id-ID" });
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

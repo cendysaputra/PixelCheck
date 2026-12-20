@@ -29,6 +29,8 @@ export interface CaptureOptions {
   storageState?: string;
   /** prefers-color-scheme (default light) */
   colorScheme?: "light" | "dark";
+  /** Browser locale */
+  locale?: string;
   /** Reuse open browser */
   browser?: Browser;
   logger?: Logger;
@@ -68,6 +70,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       httpCredentials: options.httpCredentials,
       storageState: options.storageState,
       colorScheme: options.colorScheme ?? "light",
+      locale: options.locale,
       reducedMotion: "reduce",
       // Bypass strict CSP
       bypassCSP: true,

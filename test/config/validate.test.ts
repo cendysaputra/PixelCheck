@@ -144,4 +144,11 @@ describe("assertValidConfig", () => {
       'Check "home": colorScheme must be "light" or "dark".',
     ]);
   });
+
+  it("checks the locale", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, locale: "id-ID" }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, locale: "indonesian please" }] }))).toEqual([
+      'Check "home": locale "indonesian please" is not a language tag like "en-US" or "id-ID".',
+    ]);
+  });
 });

@@ -64,6 +64,8 @@ export interface CheckConfig {
   storageState?: string;
   /** prefers-color-scheme for the page */
   colorScheme?: "light" | "dark";
+  /** Browser locale, e.g. id-ID */
+  locale?: string;
 }
 
 export interface VisualConfig {

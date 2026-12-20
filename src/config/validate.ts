@@ -65,6 +65,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     }
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
     if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
+    if (check.locale !== undefined && !isLocale(check.locale)) problems.push(`${label}: locale "${check.locale}" is not a language tag like "en-US" or "id-ID".`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
 
@@ -98,9 +99,10 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "auth",
   "storageState",
   "colorScheme",
+  "locale",
 ];
 
-const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState"];
+const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
 const LIST_FIELDS = ["hide", "ignore", "ignoreLayers"];
 
 /** Wrong value types in a check */
@@ -151,6 +153,14 @@ function figmaLinkProblem(link: string): string | undefined {
     return (err as Error).message;
   }
   return undefined;
+}
+
+function isLocale(value: string): boolean {
+  try {
+    return Intl.getCanonicalLocales(value).length === 1;
+  } catch {
+    return false;
+  }
 }
 
 function isHttpUrl(value: string): boolean {
