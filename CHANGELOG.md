@@ -57,3 +57,12 @@ First version.
 - Ctrl+C stops after the checks in progress and still writes the reports (exit code 130); each check's time is shown.
 - An unknown command suggests the right one, and `--verbose` logs how layers were paired.
 
+### Reports
+
+- New `csv` format: `issues.csv` with one row per issue, safe to open in a spreadsheet.
+- Inside GitHub Actions, issues and notes are printed as annotations (`--no-annotations` turns them off).
+- HTML: issues can be filtered by kind, reached with the keyboard, and their selector copied; printing includes every issue.
+- Markdown: long tables fold away, the report is cut to fit a GitHub comment, and notes are escaped like the rest of the page text.
+- JUnit: failures show the design and page values and the element; notes go in each suite's output.
+- `report.json` has a `reportVersion` and the time each check took; a stopped run says how many checks were planned.
+
