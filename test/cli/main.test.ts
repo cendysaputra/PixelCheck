@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -92,6 +92,34 @@ describe("main", () => {
     expect(io.out()).toContain("https://qa:***@staging.test/ vs snapshot");
     expect(io.out()).toContain("(root #hero)");
     expect(io.out()).not.toContain("pw@");
+  });
+
+  it("finishes the running check on Ctrl+C, writes the report and exits with 130", async () => {
+    let interrupt: () => void = () => {};
+    const io = { ...memoryIO(dir), onInterrupt: (fn: () => void) => ((interrupt = fn), () => {}) };
+    const two = join(dir, "two.config.json");
+    writeFileSync(
+      two,
+      JSON.stringify({
+        formats: ["json"],
+        outDir: "stopped",
+        visual: { enabled: false },
+        checks: [
+          { name: "a", url: "http://localhost/a", design: "landing.json" },
+          { name: "b", url: "http://localhost/b", design: "landing.json" },
+        ],
+      }),
+    );
+    const slow = vi.fn(async (url: string, options?: unknown) => {
+      interrupt();
+      return capture(url, options);
+    });
+    expect(await main(["compare", "--config", two], io, { capture: slow })).toBe(130);
+    expect(io.err()).toContain("Stopping after the checks that are running");
+    expect(io.out()).toContain("Stopped after 1 of 2 checks.");
+    const json = JSON.parse(readFileSync(join(dir, "stopped", "report.json"), "utf8"));
+    expect(json.checks).toHaveLength(1);
+    expect(json.stopped).toEqual({ planned: 2 });
   });
 
   it("suggests the command that was meant", async () => {

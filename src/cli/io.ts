@@ -8,6 +8,8 @@ export interface CliIO {
   color: boolean;
   /** Read all of standard input (for --token-stdin) */
   readStdin?: () => Promise<string>;
+  /** Call fn on the first Ctrl+C; returns a function that removes the handler */
+  onInterrupt?: (fn: () => void) => () => void;
 }
 
 export function processIO(): CliIO {
@@ -17,6 +19,10 @@ export function processIO(): CliIO {
     env: process.env,
     cwd: process.cwd(),
     color: colorEnabled(process.env, Boolean(process.stdout.isTTY)),
+    onInterrupt: (fn) => {
+      process.once("SIGINT", fn);
+      return () => process.removeListener("SIGINT", fn);
+    },
     readStdin: async () => {
       const chunks: Buffer[] = [];
       for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk as Buffer));
@@ -45,4 +51,6 @@ export const EXIT = {
   usage: 2,
   /** Runtime error */
   error: 3,
+  /** Stopped with Ctrl+C (128 + SIGINT) */
+  interrupted: 130,
 } as const;

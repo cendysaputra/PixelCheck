@@ -35,13 +35,19 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   }
   if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
 
+  const controller = new AbortController();
+  const removeInterrupt = io.onInterrupt?.(() => {
+    io.stderr("Stopping after the checks that are running; press Ctrl+C again to quit now.\n");
+    controller.abort();
+  });
   const run = await runAll(config, {
     ...deps,
+    signal: controller.signal,
     only: splitList(values.only),
     token: await resolveToken(values, io),
     cacheDir: join(io.cwd, ".pixelcheck-cache"),
     logger,
-  });
+  }).finally(() => removeInterrupt?.());
 
   const written = writeReports(run, config.outDir, config.formats);
   if (values.quiet) {
@@ -53,6 +59,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     const shown = html ?? config.outDir;
     io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);
   }
+  if (run.stopped) return EXIT.interrupted;
   if (run.totals.notRun > 0) return EXIT.error;
   return run.checks.some((c) => checkReportFailed(c, run.failOn)) ? EXIT.failed : EXIT.ok;
 }

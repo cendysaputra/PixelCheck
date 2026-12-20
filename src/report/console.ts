@@ -55,6 +55,7 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
   }
 
   const t = run.totals;
+  if (run.stopped) lines.push("", paint("yellow", `Stopped after ${t.checks} of ${run.stopped.planned} checks.`));
   lines.push(
     "",
     `${plural(t.checks, "check")}, ${t.failed} failed, ` +

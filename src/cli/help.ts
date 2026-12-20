@@ -48,7 +48,8 @@ Options
   -q, --quiet              Print only the summary line
   -v, --verbose            Print debug details
 
-Exit codes: 0 passed, 1 a check failed, 2 bad options or config, 3 Figma or browser error.
+Exit codes: 0 passed, 1 a check failed, 2 bad options or config, 3 Figma or browser error,
+130 stopped with Ctrl+C (the report then holds the checks that finished).
 `;
 
 export const SNAPSHOT_HELP = `pixelcheck snapshot: save a Figma frame for offline checks
