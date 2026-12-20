@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FigmaClient, type FetchLike, parseRetryAfter } from "../../src/figma/client.js";
+import { FigmaClient, type FetchLike, figmaReason, parseRetryAfter } from "../../src/figma/client.js";
 
 interface Reply {
   status: number;
@@ -113,6 +113,15 @@ describe("FigmaClient", () => {
     const missing = fakeFetch([{ status: 404 }]);
     await expect(new FigmaClient({ token: "t", fetch: missing.fn }).getNodes("K", ["1:1"])).rejects.toThrow(/not found/);
     expect(missing.calls).toHaveLength(1);
+  });
+
+  it("passes on Figma's own reason for a refusal", async () => {
+    const scope = fakeFetch([{ status: 403, body: { status: 403, err: "Invalid scope" } }]);
+    await expect(new FigmaClient({ token: "t", fetch: scope.fn }).getNodes("K", ["1:1"])).rejects.toThrow("Figma refused the token (403). Figma says: Invalid scope.");
+    expect(figmaReason('{"status":400,"err":"Invalid parameter: ids"}')).toBe("Invalid parameter: ids");
+    expect(figmaReason("<html><body>Bad gateway</body></html>")).toBe("");
+    expect(figmaReason("  plain\ntext ")).toBe("plain text");
+    expect(figmaReason("")).toBe("");
   });
 
   it("explains an expired or revoked token (401) without retrying", async () => {

@@ -191,25 +191,40 @@ function networkError(err: unknown, doing: string, timeoutMs?: number): FigmaErr
   );
 }
 
+/** Figma's own reason from an error body like {"status":403,"err":"Invalid token"}, or the start of a text body */
+export function figmaReason(body: string): string {
+  const text = body.trim();
+  if (!text) return "";
+  try {
+    const parsed = JSON.parse(text) as { err?: unknown; message?: unknown };
+    const reason = typeof parsed.err === "string" ? parsed.err : typeof parsed.message === "string" ? parsed.message : "";
+    return reason.replace(/\s+/g, " ").slice(0, 160);
+  } catch {
+    // An HTML error page says nothing useful
+    return /^</.test(text) ? "" : text.replace(/\s+/g, " ").slice(0, 160);
+  }
+}
+
 async function toFigmaError(status: number, res: { text(): Promise<string> }): Promise<FigmaError> {
   let detail = "";
   try {
-    detail = (await res.text()).slice(0, 200);
+    detail = figmaReason(await res.text());
   } catch {
     // Ignore unreadable body
   }
+  const says = detail ? ` Figma says: ${detail}.`.replace(/\.\.$/, ".") : "";
   switch (status) {
     case 400:
-      return new FigmaError(`Figma rejected the request (400). ${detail}`, status, "Check that the node-id in the link exists.");
+      return new FigmaError(`Figma rejected the request (400).${says}`, status, "Check that the node-id in the link exists.");
     case 401:
       return new FigmaError("Figma did not accept the token (401).", status, "The token may be expired or revoked; create a new one and update FIGMA_TOKEN.");
     case 403:
-      return new FigmaError("Figma refused the token (403).", status, "Check FIGMA_TOKEN and that it can read this file.");
+      return new FigmaError(`Figma refused the token (403).${says}`, status, "Check FIGMA_TOKEN, that it has the file_content:read scope, and that its account can open this file.");
     case 404:
-      return new FigmaError("Figma file not found (404).", status, "Check the file key in the link and your access to it.");
+      return new FigmaError(`Figma file not found (404).${says}`, status, "Check the file key in the link and your access to it.");
     case 429:
       return new FigmaError("Figma rate limit reached (429).", status, "Wait a minute or enable the cache (cacheMinutes).");
     default:
-      return new FigmaError(`Figma API error ${status}. ${detail}`.trim(), status);
+      return new FigmaError(`Figma API error ${status}.${says}`, status);
   }
 }
