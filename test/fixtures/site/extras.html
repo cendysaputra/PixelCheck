@@ -14,6 +14,8 @@
       .drawer { position: fixed; top: 0; left: 100%; width: 300px; height: 400px; background: #111; color: #fff; }
       .field { display: block; margin: 20px; width: 300px; height: 40px; font: 16px sans-serif; color: rgb(17, 24, 39); }
       .field::placeholder { color: rgb(156, 163, 175); }
+      .theme { margin: 20px; color: rgb(17, 17, 17); }
+      @media (prefers-color-scheme: dark) { .theme { color: rgb(250, 250, 250); } }
       .notice { height: 40px; margin: 0; background: #fde68a; font-size: 14px; line-height: 40px; }
     </style>
   </head>
@@ -30,7 +32,12 @@
     <img class="broken" src="no-such-picture.png" alt="" style="display:block;margin:20px;width:120px;height:80px" />
     <button id="open-tab" type="button" style="margin:20px" onclick="document.getElementById('tab').hidden = false">Details</button>
     <p id="tab" hidden style="margin:20px">Tab content</p>
+    <p class="theme">Theme text</p>
+    <p id="lang" style="margin: 20px"></p>
     <product-card></product-card>
+    <script>
+      document.getElementById("lang").textContent = "Language " + navigator.language;
+    </script>
     <script>
       setTimeout(() => {
         throw new Error("fixture error for the capture test");

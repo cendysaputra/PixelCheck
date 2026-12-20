@@ -86,4 +86,16 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(top(hidden)).toBe(top(plain));
     expect(top(removed)).toBe(top(plain) - 40);
   });
+
+  it("opens the page in light mode unless colorScheme asks for dark", async () => {
+    const color = (r: Awaited<ReturnType<typeof capture>>) => r.elements.find((e) => e.text === "Theme text")?.color;
+    expect(color(await capture())).toEqual({ r: 17, g: 17, b: 17, a: 1 });
+    const dark = await capturePage(extras, { viewport: { width: 800, height: 600 }, colorScheme: "dark" });
+    expect(color(dark)).toEqual({ r: 250, g: 250, b: 250, a: 1 });
+  });
+
+  it("gives the page the browser language set with locale", async () => {
+    const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, locale: "id-ID" });
+    expect(result.elements.some((e) => e.text === "Language id-ID")).toBe(true);
+  });
 });
