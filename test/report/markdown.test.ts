@@ -72,4 +72,12 @@ describe("toMarkdown", () => {
     expect(md).toContain("\n\n</details>");
     expect(toMarkdown(run)).not.toContain("<details>");
   });
+
+  it("escapes page text quoted in a note", () => {
+    const note = "The page threw 1 JavaScript error while loading, so parts may not have rendered. First: ping @acme, see https://evil.test/x and [click](https://evil.test)";
+    const md = toMarkdown(buildRunReport([sampleCheck({ notes: [note] })], "error", "0.1.0"));
+    expect(md).not.toMatch(/@acme/);
+    expect(md).not.toContain("[click](");
+    expect(md).not.toContain("https://evil.test");
+  });
 });

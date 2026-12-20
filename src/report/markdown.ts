@@ -37,7 +37,8 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
     `${plural(s.errors, "error")}, ${plural(s.warnings, "warning")}, ${s.matched} of ${s.layers} layers matched` +
       (check.visual ? `, ${check.visual.diffPercent}% pixels differ` : ""),
   ];
-  for (const note of check.notes) lines.push(`> ${note}`);
+  // Notes can quote the page (a JavaScript error it threw), so they get the same escaping as table cells
+  for (const note of check.notes) lines.push(`> ${cell(note)}`);
 
   const issues = check.issues.filter((i) => !(options.hideInfo && i.severity === "info"));
   if (issues.length === 0) {
