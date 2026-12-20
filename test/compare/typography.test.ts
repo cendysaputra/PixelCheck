@@ -71,4 +71,10 @@ describe("typographyRule", () => {
     expect(issue?.designNodeName).toBe("Title");
     expect(issue?.elementSelector).toMatch(/^div/);
   });
+
+  it("flags italic text that the design sets upright, and the reverse", () => {
+    expect(kinds(pair({ italic: false }, { italic: true }))).toEqual(["font-style:warning"]);
+    expect(kinds(pair({ italic: true }, { italic: false }))).toEqual(["font-style:warning"]);
+    expect(kinds(pair({ italic: true }, { italic: true }))).toEqual([]);
+  });
 });

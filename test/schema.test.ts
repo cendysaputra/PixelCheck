@@ -22,6 +22,12 @@ describe("pixelcheck.schema.json", () => {
     expect(Object.keys(schema.definitions.check.properties).sort()).toEqual([...CHECK_KEYS].sort());
   });
 
+  it("offers every issue kind for disabledRules, at the top and in checks", () => {
+    for (const list of [schema.properties.disabledRules, schema.definitions.check.properties.disabledRules]) {
+      expect([...list.items.enum].sort()).toEqual([...ISSUE_KINDS].sort());
+    }
+  });
+
   it("lets defaults hold every check option except what names one page", () => {
     const shared = CHECK_KEYS.filter((k) => !["name", "url", "figma", "design"].includes(k)).sort();
     expect(Object.keys(schema.properties.defaults.properties).sort()).toEqual(shared);

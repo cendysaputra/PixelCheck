@@ -79,6 +79,16 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
+  if ((want.italic ?? false) !== (got.italic ?? false)) {
+    issues.push(
+      issueFor(match, "font-style", "warning", got.italic ? "Text is italic, design is upright." : "Text is upright, design is italic.", {
+        expected: want.italic ? "italic" : "normal",
+        actual: got.italic ? "italic" : "normal",
+        box,
+      }),
+    );
+  }
+
   const wantTransform = want.textTransform ?? "none";
   const gotTransform = got.textTransform ?? "none";
   // Compare rendered case
