@@ -1,6 +1,7 @@
 import { ConfigError } from "../errors.js";
 import { parseFigmaUrl } from "../figma/url.js";
 import { closestMatch } from "../util/text.js";
+import type { IssueKind } from "../types.js";
 import type { CheckConfig, PixelCheckConfig, ReportFormat } from "./types.js";
 
 const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit"];
@@ -129,7 +130,11 @@ export const ISSUE_KINDS = [
   "border",
   "missing",
   "visual",
-];
+] as const satisfies readonly IssueKind[];
+
+// Does not compile when a new IssueKind is missing from ISSUE_KINDS
+const allKindsListed: Exclude<IssueKind, (typeof ISSUE_KINDS)[number]> extends never ? true : never = true;
+void allKindsListed;
 
 /** Wrong value types in a check */
 function checkFieldTypes(check: Record<string, unknown>): string[] {
@@ -176,7 +181,7 @@ export function ruleProblems(rules: unknown): string[] {
   if (rules === undefined) return [];
   if (!Array.isArray(rules)) return ["disabledRules must be a list of issue kinds."];
   return rules
-    .filter((r) => !ISSUE_KINDS.includes(r))
+    .filter((r) => !(ISSUE_KINDS as readonly unknown[]).includes(r))
     .map((r) => {
       const near = typeof r === "string" ? closestMatch(r, ISSUE_KINDS) : undefined;
       return `unknown issue kind "${String(r)}" in disabledRules${near ? ` (did you mean "${near}"?)` : ""}.`;

@@ -7,7 +7,7 @@ import { STARTER_CONFIG } from "../src/cli/commands/init.js";
 import { DEFAULT_TOLERANCES, defaultConfig } from "../src/config/defaults.js";
 import { loadConfigFile } from "../src/config/load.js";
 import { mergeConfig } from "../src/config/merge.js";
-import { CHECK_KEYS, findConfigProblems } from "../src/config/validate.js";
+import { CHECK_KEYS, findConfigProblems, ISSUE_KINDS } from "../src/config/validate.js";
 
 const schema = JSON.parse(readFileSync(new URL("../pixelcheck.schema.json", import.meta.url), "utf8"));
 
@@ -45,6 +45,13 @@ describe("pixelcheck.schema.json", () => {
     const path = join(mkdtempSync(join(tmpdir(), "pixelcheck-schema-")), "pixelcheck.config.json");
     writeFileSync(path, JSON.stringify({ $schema: "./pixelcheck.schema.json", checks: [{ name: "home", url: "https://example.test", design: "home.json" }] }));
     expect(findConfigProblems(mergeConfig(loadConfigFile(path, {})))).toEqual([]);
+  });
+});
+
+describe("docs/configuration.md", () => {
+  it("lists every issue kind that disabledRules accepts", () => {
+    const doc = readFileSync(new URL("../docs/configuration.md", import.meta.url), "utf8");
+    for (const kind of ISSUE_KINDS) expect(doc, kind).toContain(`\`${kind}\``);
   });
 });
 
