@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { FigmaClient } from "../../src/figma/client.js";
 import { fetchDesign } from "../../src/figma/fetch-design.js";
+import { createLogger } from "../../src/util/logger.js";
 import { landingNodes } from "../helpers/fixtures.js";
 
 function fakeClient() {
@@ -71,5 +72,16 @@ describe("fetchDesign", () => {
     await expect(
       fetchDesign("https://www.figma.com/design/KEY1234567/Demo?node-id=9-9", { token: "t", client: client as unknown as FigmaClient }),
     ).rejects.toThrow(/9:9 was not found/);
+  });
+
+  it("goes on without the render when Figma has none, and says so", async () => {
+    const client = { ...fakeClient(), getImageUrls: vi.fn(async () => ({ "1:2": null })) };
+    const lines: string[] = [];
+    const logger = createLogger({ level: "info", write: (line) => lines.push(line) });
+    const snap = await fetchDesign(URL_, { token: "t", withImage: true, client: client as unknown as FigmaClient, logger });
+    expect(snap.image).toBeUndefined();
+    expect(snap.nodes.length).toBeGreaterThan(5);
+    expect(client.download).not.toHaveBeenCalled();
+    expect(lines.some((l) => l.includes('Figma returned no render for "Landing" (1:2); the pixel diff is skipped.'))).toBe(true);
   });
 });

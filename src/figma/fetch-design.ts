@@ -72,11 +72,16 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
     if (!png) {
       const urls = await client.getImageUrls(fileKey, [nodeId], { format: "png", scale: 1 });
       const url = urls[nodeId];
-      if (!url) throw new FigmaError(`Figma returned no image for node ${nodeId}.`);
-      png = await client.download(url);
-      cache.setBuffer(imageKey, png);
+      if (url) {
+        png = await client.download(url);
+        cache.setBuffer(imageKey, png);
+      } else {
+        // Figma renders nothing for an empty or hidden frame, or one too big to render; the layer
+        // checks still work, only the pixel diff needs the picture
+        log.warn(`Figma returned no render for "${frame.name}" (${nodeId}); the pixel diff is skipped. Hidden, empty and very large frames are not rendered.`);
+      }
     }
-    snapshot.image = png.toString("base64");
+    if (png) snapshot.image = png.toString("base64");
   }
 
   log.debug(`Normalized ${snapshot.nodes.length} design nodes`);
