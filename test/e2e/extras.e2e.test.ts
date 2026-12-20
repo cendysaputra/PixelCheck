@@ -75,4 +75,15 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const { pageErrors } = await capture();
     expect(pageErrors).toEqual(["fixture error for the capture test"]);
   });
+
+  it("takes removed elements out of the layout, while hidden ones keep their space", async () => {
+    const plain = await capture();
+    const hidden = await capturePage(extras, { viewport: { width: 800, height: 600 }, hide: [".notice"] });
+    const removed = await capturePage(extras, { viewport: { width: 800, height: 600 }, remove: [".notice"] });
+    const top = (r: typeof plain) => r.elements.find((e) => e.tag === "h1")?.box.y ?? NaN;
+    expect(plain.elements.some((e) => e.text === "Free shipping this week")).toBe(true);
+    for (const r of [hidden, removed]) expect(r.elements.some((e) => e.text === "Free shipping this week")).toBe(false);
+    expect(top(hidden)).toBe(top(plain));
+    expect(top(removed)).toBe(top(plain) - 40);
+  });
 });
