@@ -150,6 +150,13 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     return best;
   };
 
+  // Screen-reader-only text (WordPress .screen-reader-text, Tailwind sr-only): clipped to nothing on screen
+  const isVisuallyHidden = (style: CSSStyleDeclaration, rect: DOMRect): boolean => {
+    if (rect.width > 2 || rect.height > 2) return false;
+    const clip = style.clip.replace(/\s+/g, "");
+    return clip === "rect(0px,0px,0px,0px)" || clip === "rect(0,0,0,0)" || clip === "rect(1px,1px,1px,1px)" || /inset\(50%\)/.test(style.clipPath) || (style.overflow === "hidden" && style.position === "absolute");
+  };
+
   const elements: RawElement[] = [];
   const ids = new Map<Element, string>();
   let truncated = false;
@@ -166,6 +173,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     const ownOpacity = parseFloat(style.opacity);
     const opacity = parentOpacity * (Number.isFinite(ownOpacity) ? ownOpacity : 1);
     const rect = el.getBoundingClientRect();
+    if (isVisuallyHidden(style, rect)) return;
     const hidden = style.visibility === "hidden" || style.visibility === "collapse";
     const sized = rect.width > 0 && rect.height > 0;
     let myId = parentId;

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capture extras fixture</title>
+    <style>
+      body { margin: 0; font: 16px/24px sans-serif; width: 800px; overflow-x: hidden; }
+      .screen-reader-text {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+      }
+      .sr-only-path { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .icon { display: block; margin: 20px; width: 48px; height: 48px; }
+      .drawer { position: fixed; top: 0; left: 100%; width: 300px; height: 400px; background: #111; color: #fff; }
+      .field { display: block; margin: 20px; width: 300px; height: 40px; font: 16px sans-serif; }
+    </style>
+  </head>
+  <body>
+    <h1 style="margin: 20px">Shop</h1>
+    <a class="skip" href="#main"><span class="screen-reader-text">Skip to content</span></a>
+    <span class="sr-only-path">Hidden label</span>
+    <svg class="icon" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" fill="#2563eb" /><circle cx="24" cy="24" r="10" fill="#fff" /></svg>
+    <nav class="drawer"><p>Menu drawer</p></nav>
+    <input class="field" type="email" placeholder="Your email" />
+    <textarea class="field" placeholder="Your message"></textarea>
+    <select class="field"><option>Small</option><option selected>Medium</option></select>
+    <product-card></product-card>
+    <script>
+      customElements.define(
+        "product-card",
+        class extends HTMLElement {
+          constructor() {
+            super();
+            const root = this.attachShadow({ mode: "open" });
+            root.innerHTML = '<style>h2 { margin: 20px; font: 700 24px/32px sans-serif; color: rgb(220, 38, 38); }</style><h2>Shadow title</h2>';
+          }
+        },
+      );
+    </script>
+  </body>
+</html>
