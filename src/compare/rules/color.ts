@@ -39,6 +39,18 @@ export const backgroundRule: Rule = (match, { tolerances }) => {
   const want = withOpacity(design.background, design.opacity);
   if (!element.background) {
     if (want.a < 0.05) return [];
+    if (element.backgroundImage) {
+      // A gradient or image may well show the design colour; a person has to look
+      return [
+        issueFor(
+          match,
+          "background",
+          "info",
+          `Background is a ${element.backgroundImage === "gradient" ? "gradient" : "background image"}, design fills it with ${describe(want)}.`,
+          { expected: describe(want), actual: element.backgroundImage },
+        ),
+      ];
+    }
     return [
       issueFor(match, "background", "warning", `Background is transparent, design fills it with ${describe(want)}.`, {
         expected: describe(want),

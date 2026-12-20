@@ -54,6 +54,18 @@ describe("backgroundRule", () => {
     expect(backgroundRule(boxPair(rgb(0, 0, 0, 0.02), undefined), ctx)).toEqual([]);
   });
 
+  it("only notes a fill drawn by a gradient or an image, instead of calling it transparent", () => {
+    const pair: Match = {
+      design: designNode({ type: "frame", background: rgb(37, 99, 235) }),
+      element: element({ backgroundImage: "gradient" }),
+      score: 1,
+      method: "geometry",
+    };
+    expect(backgroundRule(pair, ctx)).toEqual([
+      expect.objectContaining({ severity: "info", actual: "gradient", message: "Background is a gradient, design fills it with #2563EB." }),
+    ]);
+  });
+
   it("is silent when the design has no fill or colors match", () => {
     expect(backgroundRule(boxPair(undefined, rgb(1, 2, 3)), ctx)).toEqual([]);
     expect(backgroundRule(boxPair(rgb(1, 2, 3), rgb(1, 2, 3)), ctx)).toEqual([]);
