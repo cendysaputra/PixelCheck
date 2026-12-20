@@ -157,6 +157,14 @@ describe("runCheck", () => {
     expect(looksLikeLogin("https://x.test/pricing")).toBe(false);
   });
 
+  it("notes a page that shows no text at all", async () => {
+    const capture = vi.fn(async (url: string, options?: unknown) => ({ ...(await fakeCapture()(url, options)), elements: [] }));
+    const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(report.notes.some((n) => n.startsWith("The page shows no text at all"))).toBe(true);
+    const normal = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture: fakeCapture() });
+    expect(normal.notes.some((n) => n.startsWith("The page shows no text at all"))).toBe(false);
+  });
+
   it("notes JavaScript errors the page threw while loading", async () => {
     const capture = vi.fn(async (url: string, options?: unknown) => ({
       ...(await fakeCapture()(url, options)),

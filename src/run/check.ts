@@ -108,6 +108,10 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       `The page sent the browser to a login page (${redact(page.finalUrl)}), so the login form was compared, not the page. Set auth, headers or storageState for this check.`,
     );
   }
+  const textOnPage = page.elements.filter((e) => e.text).length;
+  if (textOnPage === 0 && design.nodes.some((n) => n.type === "text" && n.text?.trim())) {
+    notes.push("The page shows no text at all; it may not have rendered (a blank page, a JavaScript error, or content that loads later). Try waitFor or delay.");
+  }
   if (page.pageErrors && page.pageErrors.length > 0) {
     const n = page.pageErrors.length;
     notes.push(`The page threw ${n >= 5 ? "5 or more" : n} JavaScript error${n === 1 ? "" : "s"} while loading, so parts may not have rendered. First: ${page.pageErrors[0]}`);
