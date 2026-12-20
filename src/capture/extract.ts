@@ -157,6 +157,11 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     return clip === "rect(0px,0px,0px,0px)" || clip === "rect(0,0,0,0)" || clip === "rect(1px,1px,1px,1px)" || /inset\(50%\)/.test(style.clipPath) || (style.overflow === "hidden" && style.position === "absolute");
   };
 
+  // Area an element must touch to count: the root box, or for the whole page at least the viewport
+  const areaW = options.root ? rootBox.width : Math.max(rootBox.width, window.innerWidth);
+  const areaH = options.root ? rootBox.height : Math.max(rootBox.height, doc.documentElement.scrollHeight, window.innerHeight);
+  const touchesArea = (b: RawBox) => b.x < areaW && b.y < areaH && b.x + b.width > 0 && b.y + b.height > 0;
+
   const elements: RawElement[] = [];
   const ids = new Map<Element, string>();
   let truncated = false;
@@ -176,8 +181,11 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     if (isVisuallyHidden(style, rect)) return;
     const hidden = style.visibility === "hidden" || style.visibility === "collapse";
     const sized = rect.width > 0 && rect.height > 0;
+    const box = toBox(rect);
+    // Off-canvas drawers, slides parked to the side: not part of what is on screen
+    const onCanvas = touchesArea(box);
     let myId = parentId;
-    if (sized && !hidden) {
+    if (sized && !hidden && onCanvas) {
       myId = `e${elements.length}`;
       ids.set(el, myId);
       // Include inline children only when the element has text of its own
@@ -192,7 +200,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         id: myId,
         selector: selectorFor(el),
         tag,
-        box: toBox(rect),
+        box,
         textBox: text ? ownTextBox(el, style, withInline) : null,
         parentId,
         depth,
@@ -231,7 +239,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     }
     // An inline SVG is one picture; its paths and shapes are not page elements to compare
     if (el.namespaceURI === "http://www.w3.org/2000/svg") return;
-    for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden ? depth + 1 : depth, opacity);
+    for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden && onCanvas ? depth + 1 : depth, opacity);
   };
 
   if (rootFound) walk(root, null, 0, 1);

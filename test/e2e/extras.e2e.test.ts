@@ -24,4 +24,10 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(icons[0]?.box).toMatchObject({ width: 48, height: 48 });
     expect(elements.some((e) => e.tag === "rect" || e.tag === "circle" || e.tag === "path")).toBe(false);
   });
+
+  it("leaves out an off-canvas drawer parked beside the page", async () => {
+    const { elements } = await capture();
+    expect(elements.some((e) => e.tag === "nav")).toBe(false);
+    expect(elements.some((e) => e.text === "Menu drawer")).toBe(false);
+  });
 });
