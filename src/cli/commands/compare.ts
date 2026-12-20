@@ -1,6 +1,7 @@
 import { join, relative, resolve } from "node:path";
 import { withEnvFile } from "../../config/env-file.js";
 import { toConsole } from "../../report/console.js";
+import { toGithubAnnotations } from "../../report/github.js";
 import { checkReportFailed } from "../../report/totals.js";
 import { writeReports } from "../../report/write.js";
 import { type RunOptions, runAll, selectChecks } from "../../run/run.js";
@@ -50,6 +51,9 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   }).finally(() => removeInterrupt?.());
 
   const written = writeReports(run, config.outDir, config.formats);
+  // Workflow commands must go to stdout to be picked up; on by flag, or by default inside GitHub Actions
+  const annotate = values.annotations ?? io.env.GITHUB_ACTIONS === "true";
+  if (annotate) io.stdout(toGithubAnnotations(run));
   if (values.quiet) {
     const t = run.totals;
     io.stdout(`${t.checks} checks, ${t.failed} failed, ${t.notRun ? `${t.notRun} could not run, ` : ""}${t.errors} errors, ${t.warnings} warnings\n`);

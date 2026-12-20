@@ -43,6 +43,7 @@ Options
       --no-visual          Skip the pixel diff
       --no-cache           Always fetch from Figma
       --dry-run            Check the config and list the checks, without running them
+      --annotations        Print GitHub Actions annotations (on by default inside GitHub Actions)
       --token <token>      Figma token; prefer the FIGMA_TOKEN variable
       --token-stdin        Read the Figma token from standard input
   -q, --quiet              Print only the summary line

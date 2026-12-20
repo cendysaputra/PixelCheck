@@ -19,6 +19,7 @@ export const COMPARE_OPTIONS = {
   "no-visual": { type: "boolean" },
   "no-cache": { type: "boolean" },
   "dry-run": { type: "boolean" },
+  annotations: { type: "boolean" },
   token: { type: "string" },
   "token-stdin": { type: "boolean" },
   quiet: { type: "boolean", short: "q" },

@@ -122,6 +122,18 @@ describe("main", () => {
     expect(json.stopped).toEqual({ planned: 2 });
   });
 
+  it("prints GitHub annotations inside GitHub Actions or with --annotations", async () => {
+    const inActions = memoryIO(dir, { GITHUB_ACTIONS: "true" });
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "gh"], inActions, { capture });
+    expect(inActions.out()).toMatch(/^::error title=PixelCheck localhost-3000/m);
+    const local = memoryIO(dir);
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "gh"], local, { capture });
+    expect(local.out()).not.toContain("::error");
+    const flagged = memoryIO(dir);
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "gh", "--annotations"], flagged, { capture });
+    expect(flagged.out()).toContain("::error");
+  });
+
   it("suggests the command that was meant", async () => {
     const io = memoryIO(dir);
     expect(await main(["comapre"], io)).toBe(2);
