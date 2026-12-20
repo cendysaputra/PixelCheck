@@ -56,6 +56,8 @@ export interface CaptureResult {
   truncated: boolean;
   /** Boxes of ignored elements, relative to the screenshot */
   ignoredBoxes?: Rect[];
+  /** Uncaught JavaScript errors while the page loaded (first few) */
+  pageErrors?: string[];
 }
 
 /** A current Android Chrome, so servers that sniff the browser name serve their phone markup */
@@ -89,6 +91,10 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       bypassCSP: true,
     });
     const page = await context.newPage();
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      if (pageErrors.length < 5) pageErrors.push(err.message.split("\n")[0]!.slice(0, 200));
+    });
     log.info(`Opening ${redact(url)} at ${options.viewport.width}x${options.viewport.height}`);
     let response;
     try {
@@ -156,6 +162,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       documentHeight: extracted.documentHeight,
       truncated: extracted.truncated,
       ignoredBoxes: extracted.ignoredBoxes ?? [],
+      pageErrors,
     };
   } finally {
     await context?.close();

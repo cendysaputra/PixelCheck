@@ -157,6 +157,17 @@ describe("runCheck", () => {
     expect(looksLikeLogin("https://x.test/pricing")).toBe(false);
   });
 
+  it("notes JavaScript errors the page threw while loading", async () => {
+    const capture = vi.fn(async (url: string, options?: unknown) => ({
+      ...(await fakeCapture()(url, options)),
+      pageErrors: ["TypeError: Cannot read properties of undefined (reading 'map')"],
+    }));
+    const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(report.notes).toContain(
+      "The page threw 1 JavaScript error while loading, so parts may not have rendered. First: TypeError: Cannot read properties of undefined (reading 'map')",
+    );
+  });
+
   it("adds the pixel diff when the design has a render", async () => {
     const render = writePng(solidPng(1280, 720, [0, 0, 0]));
     const report = await runCheck(check, mergeConfig(), { design: design(render), capture: fakeCapture() });

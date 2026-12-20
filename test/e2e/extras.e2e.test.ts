@@ -70,4 +70,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const untouched = await capture();
     expect(untouched.elements.some((e) => e.text === "Tab content")).toBe(false);
   });
+
+  it("collects JavaScript errors the page throws while loading", async () => {
+    const { pageErrors } = await capture();
+    expect(pageErrors).toEqual(["fixture error for the capture test"]);
+  });
 });

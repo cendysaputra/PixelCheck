@@ -108,6 +108,10 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       `The page sent the browser to a login page (${redact(page.finalUrl)}), so the login form was compared, not the page. Set auth, headers or storageState for this check.`,
     );
   }
+  if (page.pageErrors && page.pageErrors.length > 0) {
+    const n = page.pageErrors.length;
+    notes.push(`The page threw ${n >= 5 ? "5 or more" : n} JavaScript error${n === 1 ? "" : "s"} while loading, so parts may not have rendered. First: ${page.pageErrors[0]}`);
+  }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
   if (Math.abs(page.rootBox.width - design.frame.width) > 1) {
     notes.push(

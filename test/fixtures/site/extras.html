@@ -30,6 +30,11 @@
     <p id="tab" hidden style="margin:20px">Tab content</p>
     <product-card></product-card>
     <script>
+      setTimeout(() => {
+        throw new Error("fixture error for the capture test");
+      });
+    </script>
+    <script>
       customElements.define(
         "product-card",
         class extends HTMLElement {
