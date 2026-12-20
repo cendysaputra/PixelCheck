@@ -115,6 +115,26 @@ describe("runAll", () => {
     expect(peak).toBe(2);
   });
 
+  it("fetches a Figma frame once when several checks use it", async () => {
+    const snapshot = { version: 1, source: null, frame: { name: "Landing", width: 1280, height: 720 }, nodes: normalizeFrame(landingFrame()) };
+    const fetchDesign = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+      return structuredClone(snapshot);
+    });
+    const link = "https://www.figma.com/design/AbC123/Site?node-id=1-2";
+    const shared = mergeConfig({
+      visual: { enabled: false },
+      checks: [
+        { name: "hero", url: "http://localhost/", figma: link, root: "#hero" },
+        { name: "pricing", url: "http://localhost/", figma: link, root: "#pricing" },
+        { name: "other", url: "http://localhost/", figma: "https://www.figma.com/design/AbC123/Site?node-id=9-9" },
+      ],
+    });
+    const run = await runAll(shared, { capture, token: "t", fetchDesign, concurrency: 3 });
+    expect(run.totals.notRun).toBe(0);
+    expect(fetchDesign).toHaveBeenCalledTimes(2);
+  });
+
   it("refuses an empty run", async () => {
     await expect(runAll(mergeConfig(), { capture })).rejects.toThrow(/no checks/);
   });

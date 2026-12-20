@@ -2,6 +2,8 @@ import type { Browser } from "playwright";
 import { launchBrowser } from "../capture/browser.js";
 import type { PixelCheckConfig } from "../config/types.js";
 import { summarize } from "../compare/summary.js";
+import { fetchDesign } from "../figma/fetch-design.js";
+import type { DesignSnapshot } from "../figma/snapshot.js";
 import type { CheckConfig } from "../config/types.js";
 import { ConfigError, PixelCheckError } from "../errors.js";
 import { closestMatch } from "../util/text.js";
@@ -44,6 +46,21 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   const checks = selectChecks(config, options.only);
   if (checks.length === 0) throw new ConfigError("There are no checks to run.", "Add one to pixelcheck.config.json, or pass --url and --figma.");
 
+  // Checks of the same frame (often one long frame checked section by section with root) share one fetch
+  const fetches = new Map<string, Promise<DesignSnapshot>>();
+  const baseFetch = options.fetchDesign ?? fetchDesign;
+  const sharedFetch: typeof fetchDesign = (url, opts) => {
+    const key = `${url}\u0000${opts.withImage ? "img" : ""}`;
+    let pending = fetches.get(key);
+    if (!pending) {
+      pending = baseFetch(url, opts);
+      fetches.set(key, pending);
+      // A failed fetch is not reused, so the next check gets its own try and error
+      pending.catch(() => fetches.delete(key));
+    }
+    return pending;
+  };
+
   const needsBrowser = !options.capture || options.launch !== undefined;
   const browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);
   const reports: CheckReport[] = new Array(checks.length);
@@ -57,7 +74,7 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
       log.info(`[${i + 1}/${checks.length}] ${check.name}`);
       let report: CheckReport;
       try {
-        report = await runCheck(check, config, { ...options, browser });
+        report = await runCheck(check, config, { ...options, browser, fetchDesign: sharedFetch });
       } catch (err) {
         // A broken page or design fails its own check; bad settings still stop the run
         if (!(err instanceof PixelCheckError) || err instanceof ConfigError) {

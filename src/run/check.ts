@@ -5,6 +5,7 @@ import { summarize } from "../compare/summary.js";
 import { visualDiff, visualIssue } from "../compare/visual.js";
 import { DEFAULT_VIEWPORT_HEIGHT } from "../config/defaults.js";
 import type { CheckConfig, PixelCheckConfig } from "../config/types.js";
+import type { fetchDesign } from "../figma/fetch-design.js";
 import { figmaNodeLink } from "../figma/url.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
 import { pngSize } from "../report/html.js";
@@ -23,6 +24,8 @@ export interface RunCheckOptions {
   design?: DesignSnapshot;
   /** Fake capture hook */
   capture?: typeof capturePage;
+  /** Figma fetch hook; runAll shares one fetch between checks of the same frame */
+  fetchDesign?: typeof fetchDesign;
   now?: () => Date;
 }
 
@@ -42,6 +45,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       cacheDir: options.cacheDir,
       cacheMinutes: config.cacheMinutes,
       logger: log,
+      fetch: options.fetchDesign,
     }));
 
   const viewport = check.viewport ?? { width: Math.round(design.frame.width), height: DEFAULT_VIEWPORT_HEIGHT };
