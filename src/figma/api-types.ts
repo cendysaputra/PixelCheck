@@ -57,6 +57,8 @@ export interface FigmaNode {
   paddingTop?: number;
   paddingBottom?: number;
   isMask?: boolean;
+  /** Frame hides what sticks out of it */
+  clipsContent?: boolean;
 }
 
 export interface FigmaNodesResponse {

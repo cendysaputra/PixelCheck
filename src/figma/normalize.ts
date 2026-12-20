@@ -1,7 +1,8 @@
 import type { DesignNode, DesignNodeType, RGBA, TextStyle } from "../types.js";
 import { fromFigmaColor } from "../util/color.js";
+import { intersection } from "../util/geometry.js";
 import { matchesAny } from "../util/glob.js";
-import type { FigmaNode, FigmaPaint, FigmaTypeStyle } from "./api-types.js";
+import type { FigmaBox, FigmaNode, FigmaPaint, FigmaTypeStyle } from "./api-types.js";
 
 export interface NormalizeOptions {
   /** Ignored layer globs */
@@ -77,11 +78,13 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
   const origin = frame.absoluteBoundingBox ?? { x: 0, y: 0, width: 0, height: 0 };
   const out: DesignNode[] = [];
 
-  const visit = (node: FigmaNode, parentId: string | null, depth: number, parentOpacity: number) => {
+  const visit = (node: FigmaNode, parentId: string | null, depth: number, parentOpacity: number, clip: FigmaBox | null) => {
     // Invisible layers: hidden, masks, or faded to nothing
     if (node.visible === false || node.isMask || node.opacity === 0) return;
     if (depth > 0 && matchesAny(node.name, options.ignoreLayers)) return;
     const bb = node.absoluteBoundingBox;
+    // Entirely outside a frame that clips its content: nothing of it shows
+    if (bb && clip && bb.width > 0 && bb.height > 0 && !intersection(bb, clip)) return;
     const opacity = parentOpacity * (node.opacity ?? 1);
     if (bb) {
       const type = mapType(node);
@@ -124,9 +127,11 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       }
       out.push(design);
     }
-    for (const child of node.children ?? []) visit(child, bb ? node.id : parentId, depth + 1, opacity);
+    const clipsChildren = bb && (depth === 0 || node.clipsContent === true);
+    const childClip = clipsChildren ? (clip ? intersection(clip, bb) : bb) : clip;
+    for (const child of node.children ?? []) visit(child, bb ? node.id : parentId, depth + 1, opacity, childClip ?? null);
   };
 
-  visit(frame, null, 0, 1);
+  visit(frame, null, 0, 1, null);
   return out;
 }

@@ -91,4 +91,31 @@ describe("normalizeFrame visibility", () => {
     const nodes = normalizeFrame(frame([text("2:1", { opacity: 0 }), { ...text("2:2"), type: "GROUP", opacity: 0, children: [text("2:3")] }, text("2:4")]));
     expect(nodes.map((n) => n.id)).toEqual(["1:1", "2:4"]);
   });
+
+  it("drops layers that sit entirely outside a clipping frame", () => {
+    const nodes = normalizeFrame(
+      frame([
+        text("2:1", { absoluteBoundingBox: { x: 600, y: 10, width: 50, height: 20 } }),
+        text("2:2", { absoluteBoundingBox: { x: 380, y: 10, width: 50, height: 20 } }),
+        {
+          id: "3:1",
+          name: "Card",
+          type: "FRAME",
+          clipsContent: true,
+          absoluteBoundingBox: { x: 0, y: 100, width: 100, height: 100 },
+          children: [text("3:2", { absoluteBoundingBox: { x: 150, y: 120, width: 50, height: 20 } })],
+        },
+        {
+          id: "4:1",
+          name: "Overflow",
+          type: "FRAME",
+          clipsContent: false,
+          absoluteBoundingBox: { x: 0, y: 200, width: 100, height: 50 },
+          children: [text("4:2", { absoluteBoundingBox: { x: 150, y: 210, width: 50, height: 20 } })],
+        },
+      ]),
+    );
+    // 2:1 is off the artboard, 3:2 sticks out of a clipping card; 2:2 is half inside, 4:2 overflows a frame that does not clip
+    expect(nodes.map((n) => n.id)).toEqual(["1:1", "2:2", "3:1", "4:1", "4:2"]);
+  });
 });
