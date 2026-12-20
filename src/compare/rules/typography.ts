@@ -89,6 +89,22 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
+  // A parent's underline is not in the child's computed style, so a missing one is only noted
+  const wantDeco = want.textDecoration ?? "none";
+  const gotDeco = got.textDecoration ?? "none";
+  if (wantDeco !== gotDeco) {
+    const extra = wantDeco === "none";
+    issues.push(
+      issueFor(
+        match,
+        "text-decoration",
+        extra ? "warning" : "info",
+        extra ? `Text has ${gotDeco === "underline" ? "an underline" : "a line through it"} the design does not have.` : `Design has ${wantDeco === "underline" ? "an underline" : "a line through the text"} the page may not show.`,
+        { expected: wantDeco, actual: gotDeco, box },
+      ),
+    );
+  }
+
   const wantTransform = want.textTransform ?? "none";
   const gotTransform = got.textTransform ?? "none";
   // Compare rendered case

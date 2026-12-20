@@ -15,6 +15,7 @@ describe("parseTextStyle", () => {
       textAlign: "left",
       textTransform: "none",
       italic: false,
+      textDecoration: "none",
     });
   });
 
@@ -96,5 +97,11 @@ describe("parseElement", () => {
     expect(parseElement(rawElement({ styles: { borderTopLeftRadius: "0px", borderTopRightRadius: "12px", borderBottomRightRadius: "12px" } })).borderRadius).toBe(12);
     expect(parseElement(rawElement({ styles: { borderTopLeftRadius: "8px 4px" } })).borderRadius).toBe(8);
     expect(parseElement(rawElement()).borderRadius).toBeUndefined();
+  });
+
+  it("reads underline and strike-through", () => {
+    expect(parseTextStyle({ ...BASE_STYLES, textDecorationLine: "underline" }).textDecoration).toBe("underline");
+    expect(parseTextStyle({ ...BASE_STYLES, textDecorationLine: "line-through" }).textDecoration).toBe("line-through");
+    expect(parseTextStyle(BASE_STYLES).textDecoration).toBe("none");
   });
 });

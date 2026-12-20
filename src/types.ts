@@ -26,6 +26,8 @@ export interface TextStyle {
   textAlign?: "left" | "center" | "right" | "justify";
   textTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
   italic?: boolean;
+  /** Underline or strike-through */
+  textDecoration?: "none" | "underline" | "line-through";
 }
 
 export interface Padding {
@@ -108,6 +110,7 @@ export type IssueKind =
   | "text-content"
   | "text-transform"
   | "font-style"
+  | "text-decoration"
   | "position"
   | "size"
   | "spacing"

@@ -69,6 +69,14 @@ describe("helpers", () => {
   });
 });
 
+describe("toTextStyle decoration", () => {
+  it("reads Figma underline and strikethrough", () => {
+    expect(toTextStyle({ textDecoration: "UNDERLINE" }).textDecoration).toBe("underline");
+    expect(toTextStyle({ textDecoration: "STRIKETHROUGH" }).textDecoration).toBe("line-through");
+    expect(toTextStyle({}).textDecoration).toBe("none");
+  });
+});
+
 describe("normalizeFrame visibility", () => {
   const frame = (children: object[]) =>
     ({

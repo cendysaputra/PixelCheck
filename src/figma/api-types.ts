@@ -24,6 +24,7 @@ export interface FigmaTypeStyle {
   lineHeightPx?: number;
   lineHeightUnit?: "PIXELS" | "FONT_SIZE_%" | "INTRINSIC_%";
   textCase?: "ORIGINAL" | "UPPER" | "LOWER" | "TITLE" | "SMALL_CAPS" | "SMALL_CAPS_FORCED";
+  textDecoration?: "NONE" | "STRIKETHROUGH" | "UNDERLINE";
 }
 
 export interface FigmaBox {

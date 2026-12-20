@@ -19,6 +19,8 @@ export interface RawStyles {
   lineHeight: string;
   letterSpacing: string;
   textTransform: string;
+  /** text-decoration-line; optional for older captures */
+  textDecorationLine?: string;
   textAlign: string;
   borderTopLeftRadius: string;
   /** Other corners; optional for older captures */

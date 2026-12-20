@@ -124,6 +124,7 @@ export const ISSUE_KINDS = [
   "text-content",
   "text-transform",
   "font-style",
+  "text-decoration",
   "position",
   "size",
   "spacing",

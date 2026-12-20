@@ -77,4 +77,10 @@ describe("typographyRule", () => {
     expect(kinds(pair({ italic: true }, { italic: false }))).toEqual(["font-style:warning"]);
     expect(kinds(pair({ italic: true }, { italic: true }))).toEqual([]);
   });
+
+  it("flags an underline the design does not have, and only notes a missing one", () => {
+    expect(kinds(pair({ textDecoration: "none" }, { textDecoration: "underline" }))).toEqual(["text-decoration:warning"]);
+    expect(kinds(pair({ textDecoration: "underline" }, { textDecoration: "none" }))).toEqual(["text-decoration:info"]);
+    expect(kinds(pair({ textDecoration: "line-through" }, { textDecoration: "line-through" }))).toEqual([]);
+  });
 });

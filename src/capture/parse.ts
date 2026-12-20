@@ -25,6 +25,7 @@ export function parseTextStyle(s: RawStyles): TextStyle {
     textAlign: TEXT_ALIGN[s.textAlign] ?? "left",
     textTransform: (TRANSFORMS.has(s.textTransform) ? s.textTransform : "none") as TextStyle["textTransform"],
     italic: s.fontStyle === "italic" || s.fontStyle.startsWith("oblique"),
+    textDecoration: s.textDecorationLine?.includes("underline") ? "underline" : s.textDecorationLine?.includes("line-through") ? "line-through" : "none",
   };
 }
 

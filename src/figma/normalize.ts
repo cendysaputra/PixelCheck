@@ -64,6 +64,7 @@ export function toTextStyle(style: FigmaTypeStyle): TextStyle {
     textAlign: style.textAlignHorizontal ? TEXT_ALIGN[style.textAlignHorizontal] : undefined,
     textTransform: (style.textCase && TEXT_CASE[style.textCase]) || "none",
     italic: style.italic ?? false,
+    textDecoration: style.textDecoration === "UNDERLINE" ? "underline" : style.textDecoration === "STRIKETHROUGH" ? "line-through" : "none",
   };
 }
 
