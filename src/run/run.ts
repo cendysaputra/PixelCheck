@@ -25,6 +25,8 @@ export interface RunOptions extends Omit<RunCheckOptions, "design" | "browser"> 
   onCheck?: (report: CheckReport, index: number, total: number) => void;
   /** Checks run at the same time (default 1) */
   concurrency?: number;
+  /** Stop starting new checks once aborted; the report then holds the checks that finished */
+  signal?: AbortSignal;
 }
 
 /** Select checks */
@@ -68,7 +70,7 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   let next = 0;
   let failure: unknown;
   const work = async () => {
-    while (failure === undefined && next < checks.length) {
+    while (failure === undefined && next < checks.length && !options.signal?.aborted) {
       const i = next++;
       const check = checks[i]!;
       log.info(`[${i + 1}/${checks.length}] ${check.name}`);
@@ -94,6 +96,11 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
     if (browser && !options.browser) await browser.close();
   }
   if (failure !== undefined) throw failure;
+  const done = reports.filter((r): r is CheckReport => r !== undefined);
+  if (done.length < checks.length) {
+    log.warn(`Stopped after ${done.length} of ${checks.length} checks.`);
+    return { ...buildRunReport(done, config.failOn, pixelcheckVersion()), stopped: { planned: checks.length } };
+  }
   return buildRunReport(reports, config.failOn, pixelcheckVersion());
 }
 

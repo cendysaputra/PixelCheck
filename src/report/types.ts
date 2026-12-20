@@ -54,4 +54,6 @@ export interface RunReport {
   totals: { checks: number; failed: number; errors: number; warnings: number; infos: number; notRun: number };
   /** Failing severity level */
   failOn: Severity | "never";
+  /** Set when the run was stopped early; checks holds only the ones that finished */
+  stopped?: { planned: number };
 }

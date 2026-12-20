@@ -135,6 +135,18 @@ describe("runAll", () => {
     expect(fetchDesign).toHaveBeenCalledTimes(2);
   });
 
+  it("stops starting checks when the signal aborts and reports the finished ones", async () => {
+    const controller = new AbortController();
+    const run = await runAll(config, {
+      capture,
+      signal: controller.signal,
+      onCheck: () => controller.abort(),
+    });
+    expect(run.checks.map((c) => c.name)).toEqual(["home"]);
+    expect(run.stopped).toEqual({ planned: 2 });
+    expect(run.totals.checks).toBe(1);
+  });
+
   it("refuses an empty run", async () => {
     await expect(runAll(mergeConfig(), { capture })).rejects.toThrow(/no checks/);
   });
