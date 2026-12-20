@@ -67,7 +67,9 @@ Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck ti
 ## Perintah yang membantu
 
 - `npx pixelcheck init --url http://localhost:3000 --figma "<link frame>"`: bikin config dengan check pertama sudah terisi.
+- `npx pixelcheck doctor`: cek Node, Chromium, token Figma, dan config sekaligus, lalu bilang apa yang perlu dibenahi. Jalankan ini dulu kalau baru pasang.
 - `npx pixelcheck compare --dry-run`: cek config dan lihat daftar check tanpa membuka browser.
+- `--only "blog-*" --skip blog-arsip`: jalankan sebagian check saja; `*` cocok dengan apa saja.
 - `npx pixelcheck snapshot --all`: perbarui semua snapshot desain sekaligus.
 - `--env-file .env`: baca `FIGMA_TOKEN` dan `SITE_URL` dari file `.env`.
 - Tekan Ctrl+C sekali: check yang sedang jalan diselesaikan, laporan tetap ditulis (exit code 130).
@@ -78,7 +80,9 @@ Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck ti
 - **warning**: beda kecil yang tetap perlu dilihat, misalnya posisi meleset 3px.
 - **score**: persentase layer desain yang tidak punya error atau warning.
 
-Exit code: 0 lolos, 1 ada check yang gagal, 2 opsi atau config salah, 3 Figma atau browser bermasalah.
+Exit code: 0 lolos, 1 ada check yang gagal, 2 opsi atau config salah, 3 Figma atau browser bermasalah, 130 dihentikan dengan Ctrl+C.
+
+Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke `formats`; file `issues.csv` bisa dibuka di Excel atau Google Sheets. Di laporan HTML, tombol **Copy selector** menyalin selector elemen yang bermasalah, tinggal tempel di DevTools.
 
 ## Kalau hasilnya aneh
 
@@ -86,6 +90,10 @@ Exit code: 0 lolos, 1 ada check yang gagal, 2 opsi atau config salah, 3 Figma at
 - **Elemen dilaporkan hilang padahal ada:** beri atribut `data-figma="Nama Layer"` di elemen itu, atau petakan di config: `"selectors": { "Nama Layer": ".class-nya" }`. Detailnya di [matching.md](matching.md).
 - **Semua posisi geser ke samping:** lebar browser beda dengan lebar frame. Samakan dengan `--viewport 1440x900`, atau pakai `root`.
 - **Banner cookie atau pop-up ikut terhitung:** masukkan selector-nya ke `hide`.
+- **Admin bar WordPress atau strip pengumuman mendorong halaman ke bawah:** pakai `remove`, bukan `hide`, supaya ruangnya ikut hilang.
+- **Tab, accordion, atau menu yang di desain terbuka:** isi `"click": ["#tab-harga"]` supaya diklik dulu sebelum dicek.
+- **Frame mobile:** pakai `"mobile": true` dengan `"viewport": { "width": 390, "height": 844 }`.
+- **Selisih kecil yang tidak penting tetap bikin gagal:** turunkan levelnya, misalnya `"severity": { "letter-spacing": "info" }`.
 - **Error "unknown option":** ada nama opsi yang salah ketik di config; pesan error-nya menyebut nama yang benar.
 - **Halaman lambat dan kena timeout:** naikkan `"timeout": 60000` (milidetik) di check itu atau di `defaults`.
 - **Harga, tanggal, nama user selalu "beda":** masukkan nama layer-nya ke `"dynamicText"`; hanya gaya teksnya yang dibandingkan.
