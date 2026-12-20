@@ -276,7 +276,13 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   };
 
   if (rootFound) walk(root, null, 0, 1);
+  const ignoredBoxes: RawBox[] = [];
+  ignored.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) ignoredBoxes.push(toBox(r));
+  });
   return {
+    ignoredBoxes,
     elements,
     rootFound,
     rootBox,

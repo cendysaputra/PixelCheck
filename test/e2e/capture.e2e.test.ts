@@ -64,6 +64,9 @@ describe.skipIf(!hasChromium())("capturePage (Chromium)", () => {
     expect(result.rootBox).toMatchObject({ x: 64, y: 240, width: 600 });
     expect(result.elements[0]?.box).toMatchObject({ x: 0, y: 0 });
     expect(result.elements.some((e) => e.tag === "nav")).toBe(false);
+    // The ignored nav is outside the root, so its box lies above it
+    expect(result.ignoredBoxes?.length).toBe(1);
+    expect(result.ignoredBoxes?.[0]?.y).toBeLessThan(0);
     expect(PNG.sync.read(result.screenshot).width).toBe(600);
   });
 

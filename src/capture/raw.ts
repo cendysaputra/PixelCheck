@@ -71,4 +71,6 @@ export interface ExtractResult {
   documentWidth: number;
   documentHeight: number;
   truncated: boolean;
+  /** Boxes of the ignored elements, root-relative, for masking the pixel diff */
+  ignoredBoxes?: RawBox[];
 }

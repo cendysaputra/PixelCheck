@@ -48,6 +48,8 @@ export interface CaptureResult {
   documentWidth: number;
   documentHeight: number;
   truncated: boolean;
+  /** Boxes of ignored elements, relative to the screenshot */
+  ignoredBoxes?: Rect[];
 }
 
 /** Capture page */
@@ -131,6 +133,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       documentWidth: extracted.documentWidth,
       documentHeight: extracted.documentHeight,
       truncated: extracted.truncated,
+      ignoredBoxes: extracted.ignoredBoxes ?? [],
     };
   } finally {
     await context?.close();
