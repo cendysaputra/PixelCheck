@@ -60,4 +60,9 @@ describe("pngSize", () => {
     expect(html).toContain('<section class="check" id="check-home-page-2">');
     expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain('class="toc"');
   });
+
+  it("says when the run was stopped early", () => {
+    const html = toHtml({ ...buildRunReport([sampleCheck()], "error", "0.1.0"), stopped: { planned: 3 } });
+    expect(html).toContain("Stopped early: 1 of 3 checks ran.");
+  });
 });

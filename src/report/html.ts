@@ -150,6 +150,7 @@ export function toHtml(run: RunReport): string {
 <header class="run"><h1>PixelCheck report</h1>
 <div class="muted">${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")} · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
 <main>
+${run.stopped ? `<p class="notes">Stopped early: ${t.checks} of ${run.stopped.planned} checks ran.</p>` : ""}
 ${toc(run, ids)}
 ${run.checks.map((c, i) => checkSection(c, run, ids[i]!)).join("\n")}
 </main>

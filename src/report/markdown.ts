@@ -56,6 +56,7 @@ export function toMarkdown(run: RunReport, options: MarkdownOptions = {}): strin
     "",
     `**${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")}**`,
   ];
+  if (run.stopped) head.push("", `> Stopped early: ${t.checks} of ${run.stopped.planned} checks ran.`);
   const sections = run.checks.map((c) => checkSection(c, run, options));
   return [head.join("\n"), ...sections].join("\n\n") + "\n";
 }

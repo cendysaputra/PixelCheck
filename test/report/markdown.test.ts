@@ -49,4 +49,9 @@ describe("toMarkdown", () => {
     expect(md).toContain("> Check the URL.");
     expect(md).not.toContain("| Severity |");
   });
+
+  it("says when the run was stopped early", () => {
+    const md = toMarkdown({ ...buildRunReport([sampleCheck()], "error", "0.1.0"), stopped: { planned: 3 } });
+    expect(md).toContain("> Stopped early: 1 of 3 checks ran.");
+  });
 });
