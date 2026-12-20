@@ -502,6 +502,32 @@
               "description": "Corner radius difference, in px."
             }
           }
+        },
+        "disabledRules": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "color",
+              "background",
+              "font-family",
+              "font-size",
+              "font-weight",
+              "line-height",
+              "letter-spacing",
+              "text-content",
+              "text-transform",
+              "position",
+              "size",
+              "spacing",
+              "padding",
+              "radius",
+              "border",
+              "missing",
+              "visual"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "Issue kinds to skip on this page only, added to the top-level disabledRules."
         }
       }
     },
@@ -786,6 +812,32 @@
               "description": "Corner radius difference, in px."
             }
           }
+        },
+        "disabledRules": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "color",
+              "background",
+              "font-family",
+              "font-size",
+              "font-weight",
+              "line-height",
+              "letter-spacing",
+              "text-content",
+              "text-transform",
+              "position",
+              "size",
+              "spacing",
+              "padding",
+              "radius",
+              "border",
+              "missing",
+              "visual"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "Issue kinds to skip on this page only, added to the top-level disabledRules."
         }
       },
       "anyOf": [

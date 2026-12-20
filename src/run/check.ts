@@ -79,7 +79,12 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     logger: log,
   });
 
-  const result = compareDesign({ design: design.nodes, elements: page.elements, config: { ...config, tolerances: checkTolerances(config.tolerances, check.tolerances) } });
+  const result = compareDesign({ design: design.nodes, elements: page.elements, config: {
+      ...config,
+      tolerances: checkTolerances(config.tolerances, check.tolerances),
+      disabledRules: [...config.disabledRules, ...(check.disabledRules ?? [])],
+    },
+  });
   const issues: Issue[] = [...result.issues];
   const notes: string[] = [];
   let images: CheckImages = { page: page.screenshot };
@@ -92,7 +97,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     );
   }
 
-  if (config.visual.enabled && !config.disabledRules.includes("visual")) {
+  if (config.visual.enabled && !config.disabledRules.includes("visual") && !check.disabledRules?.includes("visual")) {
     if (design.image) {
       const designPng = Buffer.from(design.image, "base64");
       const render = pngSize(designPng);

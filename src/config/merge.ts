@@ -28,7 +28,7 @@ export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelChec
   return result;
 }
 
-const LIST_KEYS = ["hide", "ignore", "ignoreLayers"] as const;
+const LIST_KEYS = ["hide", "ignore", "ignoreLayers", "disabledRules"] as const;
 
 /** A check on top of shared defaults: its own values win, lists are joined, headers and selectors merged */
 export function applyDefaults<T extends CheckDefaults | CheckConfig>(check: T, defaults: CheckDefaults): T {
@@ -36,7 +36,7 @@ export function applyDefaults<T extends CheckDefaults | CheckConfig>(check: T, d
   for (const key of LIST_KEYS) {
     const a = defaults[key];
     const b = check[key];
-    if (Array.isArray(a) && Array.isArray(b)) out[key] = [...new Set([...a, ...b])];
+    if (Array.isArray(a) && Array.isArray(b)) (out as Record<string, unknown>)[key] = [...new Set<string>([...a, ...b])];
   }
   for (const key of ["headers", "selectors"] as const) {
     const a = defaults[key];

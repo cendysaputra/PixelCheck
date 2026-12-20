@@ -66,6 +66,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
     if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
     for (const p of checkToleranceProblems(check.tolerances, config.tolerances)) problems.push(`${label}: ${p}`);
+    for (const p of ruleProblems(check.disabledRules)) problems.push(`${label}: ${p}`);
     if (check.locale !== undefined && !isLocale(check.locale)) problems.push(`${label}: locale "${check.locale}" is not a language tag like "en-US" or "id-ID".`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
@@ -102,10 +103,32 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "colorScheme",
   "locale",
   "tolerances",
+  "disabledRules",
 ];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
 const LIST_FIELDS = ["hide", "ignore", "ignoreLayers"];
+
+/** Every issue kind, for checking disabledRules */
+export const ISSUE_KINDS = [
+  "color",
+  "background",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "line-height",
+  "letter-spacing",
+  "text-content",
+  "text-transform",
+  "position",
+  "size",
+  "spacing",
+  "padding",
+  "radius",
+  "border",
+  "missing",
+  "visual",
+];
 
 /** Wrong value types in a check */
 function checkFieldTypes(check: Record<string, unknown>): string[] {
@@ -145,6 +168,18 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
     out.push("viewport needs numeric width and height.");
   }
   return out;
+}
+
+/** Unknown issue kinds in a disabledRules list */
+export function ruleProblems(rules: unknown): string[] {
+  if (rules === undefined) return [];
+  if (!Array.isArray(rules)) return ["disabledRules must be a list of issue kinds."];
+  return rules
+    .filter((r) => !ISSUE_KINDS.includes(r))
+    .map((r) => {
+      const near = typeof r === "string" ? closestMatch(r, ISSUE_KINDS) : undefined;
+      return `unknown issue kind "${String(r)}" in disabledRules${near ? ` (did you mean "${near}"?)` : ""}.`;
+    });
 }
 
 /** Problems in a check's own tolerances, after laying them over the top-level ones */

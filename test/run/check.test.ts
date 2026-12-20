@@ -109,6 +109,17 @@ describe("runCheck", () => {
     expect(geometry(loose)).toBe(0);
   });
 
+  it("skips the check's own disabled rules", async () => {
+    const report = await runCheck({ ...check, disabledRules: ["color"] }, mergeConfig({ visual: { enabled: false } }), {
+      design: design(),
+      capture: fakeCapture(),
+    });
+    expect(report.issues.some((i) => i.kind === "color")).toBe(false);
+    const render = writePng(solidPng(1280, 720, [0, 0, 0]));
+    const noVisual = await runCheck({ ...check, disabledRules: ["visual"] }, mergeConfig(), { design: design(render), capture: fakeCapture() });
+    expect(noVisual.visual).toBeUndefined();
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

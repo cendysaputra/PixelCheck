@@ -160,4 +160,11 @@ describe("assertValidConfig", () => {
       'Check "home": unknown tolerance "colour" (did you mean "color"?).',
     ]);
   });
+
+  it("checks the issue kinds in a check's disabledRules", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, disabledRules: ["visual", "letter-spacing"] }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, disabledRules: ["letterspacing"] } as never] }))).toEqual([
+      'Check "home": unknown issue kind "letterspacing" in disabledRules (did you mean "letter-spacing"?).',
+    ]);
+  });
 });
