@@ -31,3 +31,19 @@ First version.
 - `FORCE_COLOR` turns the coloured terminal summary on or off.
 - Library API: `compare()`, `runAll()`, `runCheck()` and every building block.
 - `npm run demo` shows a report without a Figma account.
+
+### Comparing
+
+- Font style (italic), text decoration (underline, strike-through) and drop shadows are compared; images that fail to load are reported.
+- Text from Next.js `next/font` (hashed family names) and variable fonts named `… Variable` or `… VF` counts as the same family as the design's.
+- Layers at 0% opacity and layers cut off by a frame that clips its content are skipped; invisible characters (soft hyphens, zero-width spaces) no longer make text differ.
+- Screen-reader-only text, off-canvas menus and the shapes inside inline SVGs are left out; placeholders of empty fields, the chosen option of a select box and text inside open shadow roots are read.
+- Gradients and background images are noted instead of being reported as a missing background; each corner radius is read.
+- `dynamicText` pairs text whose words change (dates, prices) by position and compares only its style.
+- Elements in `ignore` are greyed out in the pixel diff, so a slider or a video does not count as changed pixels.
+- When a parent box moves, its children that moved with it are folded into one issue on the parent.
+- Per check: `tolerances`, `disabledRules`, `colorScheme`, `locale`, `mobile`, `remove` and `click`. Top level: `severity` fixes the level of an issue kind.
+- Notes say when the page looks like a login form, threw JavaScript errors, or shows no text at all, and when `line-height: normal` makes a line height uncertain.
+- Pages are scrolled to load lazy content up to 40,000px, waits for images end after 5 seconds, and videos are paused on their first frame.
+- Figma renders use the frame's own bounds, and checks of the same frame share one download.
+
