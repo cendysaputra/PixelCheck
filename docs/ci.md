@@ -29,6 +29,8 @@ When the design changes, run `npx pixelcheck snapshot --all` (with the frame lin
 
 ## 3. Add the workflow
 
+Before the first run, `npx pixelcheck doctor --offline` in a step of its own tells you whether Chromium is installed and the config is valid, without a token. Drop `--offline` in jobs that have `FIGMA_TOKEN`, to also learn whether Figma accepts it.
+
 [examples/github-actions.yml](../examples/github-actions.yml) builds the site, serves it on port 3000, runs PixelCheck, appends `report.md` to the job summary and uploads the HTML report as an artifact. Replace the build and serve steps with your own.
 
 For a site that already has preview deployments (Vercel, Netlify, a staging server), skip the build and set `SITE_URL` to the preview address instead. If the preview is protected, pass the bypass header from a secret:
@@ -66,7 +68,7 @@ A CI runner has few fonts installed. If your site loads its fonts from the web (
 
 ## Annotations
 
-Inside GitHub Actions, `compare` prints its issues as annotations, so failing layers show on the workflow run and in the pull request's checks without opening the artifact. Issues that fail the run are errors, other warnings stay warnings, and at most 50 are printed. Use `--no-annotations` if the job already posts `report.md`.
+Inside GitHub Actions, `compare` prints its issues as annotations, so failing layers show on the workflow run and in the pull request's checks without opening the artifact. Issues that fail the run are errors, other warnings stay warnings, notes (a font that fell back, a login page, JavaScript errors on the page) are notices, and at most 50 are printed. Use `--no-annotations` if the job already posts `report.md`.
 
 ## Caching Figma responses
 
@@ -78,4 +80,8 @@ Checks that use `figma` links keep Figma's answers in `.pixelcheck-cache`. Set `
 
 ## Test views
 
-With `junit` in `formats`, each check becomes a test suite and each design layer a test case, so tools that read JUnit XML (GitLab, Jenkins, Azure DevOps, GitHub actions that publish test results) list failures per layer. A check that could not run shows as a test error, apart from the failed comparisons.
+With `junit` in `formats`, each check becomes a test suite (its notes in the suite output) and each design layer a test case, so tools that read JUnit XML (GitLab, Jenkins, Azure DevOps, GitHub actions that publish test results) list failures per layer. A check that could not run shows as a test error, apart from the failed comparisons.
+
+## Spreadsheets
+
+With `csv` in `formats`, `issues.csv` has one row per issue with the check, severity, kind, layer, message, design and page values, selector and position. Upload it as an artifact for whoever triages the fixes; it opens in Excel and Google Sheets.
