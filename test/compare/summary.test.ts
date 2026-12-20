@@ -19,4 +19,9 @@ describe("summarize", () => {
     expect(summarize([issue("error", "color", "a"), issue("info", "border", "b")], 4, 4).score).toBe(75);
     expect(summarize([], 0, 0).score).toBe(100);
   });
+
+  it("keeps 100 for pages without a flagged layer", () => {
+    expect(summarize([issue("error", "color", "a")], 300, 300).score).toBe(99);
+    expect(summarize([issue("info", "border", "a")], 300, 300).score).toBe(100);
+  });
 });

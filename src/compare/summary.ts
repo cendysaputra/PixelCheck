@@ -25,6 +25,13 @@ export function summarize(issues: Issue[], layers: number, matched: number): Sum
     byKind,
     layers,
     matched,
-    score: layers === 0 ? 100 : Math.round((clean / layers) * 100),
+    score: score(clean, layers),
   };
+}
+
+/** Share of clean layers; 100 only when every layer is clean, so a failing page of 300 layers never reads 100 */
+function score(clean: number, layers: number): number {
+  if (layers === 0) return 100;
+  const pct = Math.round((clean / layers) * 100);
+  return clean < layers ? Math.min(pct, 99) : pct;
 }
