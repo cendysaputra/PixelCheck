@@ -7,6 +7,8 @@ export interface VisualOptions {
   threshold?: number;
   /** Ignore anti-aliasing */
   ignoreAntialiasing?: boolean;
+  /** Areas left out of the diff (ignored elements), in page pixels */
+  masks?: Array<{ x: number; y: number; width: number; height: number }>;
 }
 
 export interface VisualResult {
@@ -28,6 +30,11 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
   const width = design.width;
   const height = design.height;
   const page = cropTo(readPng(pagePng), width, height);
+  // Paint masked areas the same grey in both images, so they never count as different
+  for (const m of options.masks ?? []) {
+    fillRect(design, m);
+    fillRect(page, m);
+  }
   const diff = new PNG({ width, height });
   const diffPixels = pixelmatch(design.data, page.data, diff.data, width, height, {
     threshold: options.threshold ?? 0.1,
@@ -35,7 +42,7 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
     alpha: 0.2,
     diffColor: [229, 62, 62],
   });
-  const total = width * height;
+  const total = width * height - Math.min(width * height, countMasked(width, height, options.masks ?? []));
   return {
     width,
     height,
@@ -45,6 +52,39 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
     overlay: writePng(blend(design, page)),
     page: writePng(page),
   };
+}
+
+/** Paint a rectangle grey */
+function fillRect(png: PNG, r: { x: number; y: number; width: number; height: number }): void {
+  const x0 = Math.max(0, Math.floor(r.x));
+  const y0 = Math.max(0, Math.floor(r.y));
+  const x1 = Math.min(png.width, Math.ceil(r.x + r.width));
+  const y1 = Math.min(png.height, Math.ceil(r.y + r.height));
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * png.width + x) * 4;
+      png.data[i] = png.data[i + 1] = png.data[i + 2] = 200;
+      png.data[i + 3] = 255;
+    }
+  }
+}
+
+/** Pixels covered by the masks, overlaps counted once */
+function countMasked(width: number, height: number, masks: NonNullable<VisualOptions["masks"]>): number {
+  if (masks.length === 0) return 0;
+  const seen = new Uint8Array(width * height);
+  let n = 0;
+  for (const r of masks) {
+    for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(height, Math.ceil(r.y + r.height)); y++) {
+      for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(width, Math.ceil(r.x + r.width)); x++) {
+        if (!seen[y * width + x]) {
+          seen[y * width + x] = 1;
+          n++;
+        }
+      }
+    }
+  }
+  return n;
 }
 
 /** Visual diff issue */

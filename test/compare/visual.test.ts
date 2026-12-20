@@ -53,6 +53,19 @@ describe("visualDiff", () => {
   });
 });
 
+describe("visualDiff masks", () => {
+  it("leaves masked areas out of the diff and of the share", () => {
+    const design = solidPng(10, 10, [255, 255, 255]);
+    const page = solidPng(10, 10, [255, 255, 255]);
+    // The page differs only in its left half, which is masked
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 5; x++) page.data.set([0, 0, 0, 255], (y * 10 + x) * 4);
+    expect(visualDiff(writePng(design), writePng(page)).diffPercent).toBe(50);
+    const masked = visualDiff(writePng(design), writePng(page), { masks: [{ x: 0, y: 0, width: 5, height: 10 }, { x: 2, y: 0, width: 3, height: 10 }] });
+    expect(masked.diffPixels).toBe(0);
+    expect(masked.diffPercent).toBe(0);
+  });
+});
+
 describe("visualIssue", () => {
   const base = { width: 100, height: 50 };
   it("stays quiet within the limit", () => {
