@@ -47,3 +47,13 @@ First version.
 - Pages are scrolled to load lazy content up to 40,000px, waits for images end after 5 seconds, and videos are paused on their first frame.
 - Figma renders use the frame's own bounds, and checks of the same frame share one download.
 
+### Command line and config
+
+- `pixelcheck doctor` checks Node, Chromium, the Figma token and the config file, and says what to fix.
+- `compare --dry-run` lists the checks without running them; `--only` and `--skip` take `*` patterns; `--max-issues` and `--show-info` control the terminal list.
+- `snapshot --all` refreshes every snapshot in the config, keeps unchanged files as they are and takes `--only` and `--skip`.
+- `init --url --figma` fills in the first check; `--url` accepts `localhost:3000`, a bare domain or an HTML file.
+- `--env-file` reads variables from a `.env` file; `${NAME:-fallback}` gives a variable a default; `extends` starts a config from a shared one; `PIXELCHECK_CACHE_DIR` moves the Figma cache.
+- Ctrl+C stops after the checks in progress and still writes the reports (exit code 130); each check's time is shown.
+- An unknown command suggests the right one, and `--verbose` logs how layers were paired.
+
