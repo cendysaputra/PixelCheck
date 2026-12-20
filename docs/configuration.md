@@ -102,7 +102,7 @@ Each check needs `figma` or `design`. With both, `design` wins, which is handy f
 }
 ```
 
-A check's own value wins. The lists `hide`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
+A check's own value wins (a check's `click` list replaces the default one, since the order matters). The lists `hide`, `remove`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
 
 ## Sharing settings between sites
 
@@ -140,5 +140,9 @@ Use these names in `disabledRules`: `color`, `background`, `font-family`, `font-
 ## Command line overrides
 
 Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-cache`, `--concurrency`, and `--viewport` and `--header` (applied to every check). `--dry-run` checks the file and lists the checks without running them.
+
+Picking checks: `--only` and `--skip` take a check name and can be given more than once; `*` matches anything, so `--only "blog-*" --skip blog-archive` runs every blog page but one. A name that matches nothing is an error that suggests the closest name.
+
+The terminal lists the first 20 issues of each check; `--max-issues 50` lists more (the reports always have all of them). Info notes are left out of the terminal unless you add `--show-info`.
 
 The Figma cache lives in `.pixelcheck-cache` in the folder you run from; set `PIXELCHECK_CACHE_DIR` to keep it elsewhere. `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
