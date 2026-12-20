@@ -68,7 +68,7 @@ function issueTable(check: CheckReport): string {
     .join("");
   const rows = check.issues
     .map(
-      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}">
+      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}">
 <td><span class="pill ${i.severity}">${i.severity}</span></td>
 <td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
@@ -115,7 +115,7 @@ function notRunSection(check: CheckReport, id: string): string {
 function kindSummary(check: CheckReport): string {
   const kinds = Object.entries(check.summary.byKind).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
   if (kinds.length < 2) return "";
-  return `<div class="kinds muted">${kinds.map(([kind, n]) => `<span>${h(kind)} ${n}</span>`).join(" · ")}</div>`;
+  return `<div class="kinds muted">${kinds.map(([kind, n]) => `<button type="button" class="kind" data-kind="${h(kind)}" aria-pressed="false" title="Show only ${h(kind)} issues">${h(kind)} ${n}</button>`).join(" · ")}</div>`;
 }
 
 function checkSection(check: CheckReport, run: RunReport, id: string): string {

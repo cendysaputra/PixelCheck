@@ -75,7 +75,7 @@ describe("pngSize", () => {
 
   it("sums up the issues per kind, most first", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
-    expect(html).toMatch(/<div class="kinds muted"><span>(color|radius|missing) 1<\/span> · /);
+    expect(html).toMatch(/<div class="kinds muted"><button type="button" class="kind" data-kind="(color|radius|missing)" aria-pressed="false"[^>]*>\1 1<\/button> · /);
   });
 
   it("decodes screenshots off the main thread and loads hidden views late", () => {
@@ -96,5 +96,12 @@ describe("pngSize", () => {
     const print = html.slice(html.indexOf("@media print"));
     expect(print).toContain(".stage, .issues { max-height:none; overflow:visible; }");
     expect(print).toContain("tr.issue[hidden] { display:table-row; }");
+  });
+
+  it("filters the issues by kind from the per-kind line", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(html).toMatch(/<tr class="issue" tabindex="0" data-issue="0" data-severity="\w+" data-kind="[\w-]+">/);
+    expect(html).toContain('sec.querySelectorAll(".kinds button")');
+    expect(html).toContain("r.dataset.kind !== kind");
   });
 });

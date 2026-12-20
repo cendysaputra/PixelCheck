@@ -21,6 +21,8 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .pill.error { background:var(--error); } .pill.warning { background:var(--warning); } .pill.info { background:var(--info); }
 .run-error { padding:12px 20px; background:rgba(220,38,38,.06); } .run-error p { margin:4px 0; }
 .kinds { padding:8px 20px; border-bottom:1px solid var(--line); font-size:13px; }
+.kinds button { border:0; background:transparent; color:inherit; font:inherit; padding:0; cursor:pointer; text-decoration:underline dotted; }
+.kinds button[aria-pressed="true"] { color:var(--accent); font-weight:600; text-decoration:none; }
 .notes { margin:0; padding:10px 20px; background:rgba(217,119,6,.08); border-bottom:1px solid var(--line); }
 .body { display:grid; grid-template-columns:minmax(0,3fr) minmax(320px,2fr); }
 @media (max-width: 1100px) { .body { grid-template-columns:1fr; } }
@@ -72,12 +74,27 @@ document.querySelectorAll("section.check").forEach(function (sec) {
     });
   });
   var rows = sec.querySelectorAll("tr.issue");
+  var severity = "all", kind = "";
+  function applyFilters() {
+    var shown = {};
+    rows.forEach(function (r) {
+      r.hidden = (severity !== "all" && r.dataset.severity !== severity) || (kind !== "" && r.dataset.kind !== kind);
+      if (!r.hidden) shown[r.dataset.issue] = true;
+    });
+    sec.querySelectorAll(".box").forEach(function (b) { b.hidden = !shown[b.dataset.issue]; });
+  }
   sec.querySelectorAll(".filters button").forEach(function (btn) {
     btn.addEventListener("click", function () {
       sec.querySelectorAll(".filters button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-      var f = btn.dataset.filter;
-      rows.forEach(function (r) { r.hidden = f !== "all" && r.dataset.severity !== f; });
-      sec.querySelectorAll(".box").forEach(function (b) { b.hidden = f !== "all" && !b.classList.contains(f); });
+      severity = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+  sec.querySelectorAll(".kinds button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      kind = kind === btn.dataset.kind ? "" : btn.dataset.kind;
+      sec.querySelectorAll(".kinds button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.kind === kind)); });
+      applyFilters();
     });
   });
   sec.querySelectorAll("button.copy").forEach(function (btn) {
