@@ -2,11 +2,13 @@
 
 PixelCheck looks for `pixelcheck.config.json` (or `.pixelcheckrc.json`) in the folder you run it from. Use `--config path/to/file.json` for another file. Paths in the file (`outDir`, each check's `design` and `storageState`) are relative to the file itself. An option the file does not know, such as a misspelt `"tolerance"`, is an error that names the option PixelCheck thinks you meant.
 
-Any string may contain `${NAME}`, which is replaced by the environment variable `NAME`. That keeps URLs and secrets out of the file:
+Any string may contain `${NAME}`, which is replaced by the environment variable `NAME`, or `${NAME:-fallback}`, which uses the fallback when `NAME` is unset or empty. That keeps URLs and secrets out of the file:
 
 ```json
-{ "name": "home", "url": "${SITE_URL}/", "figma": "${HOME_FRAME}" }
+{ "name": "home", "url": "${SITE_URL:-http://localhost:3000}/", "figma": "${HOME_FRAME}" }
 ```
+
+Variables can also come from a `.env` file with `--env-file .env`; a variable already set in the shell wins over the file.
 
 Add `"$schema": "./node_modules/pixelcheck/pixelcheck.schema.json"` at the top and VS Code (and most editors) will suggest and check every option below.
 
@@ -24,6 +26,7 @@ Add `"$schema": "./node_modules/pixelcheck/pixelcheck.schema.json"` at the top a
 | `visual.maxDiffPercent` | `5` | Share of differing pixels that raises a warning; twice that is an error |
 | `cacheMinutes` | `60` | Keep Figma responses in `.pixelcheck-cache` this long; `0` turns it off. Files older than this (and at least a day old) are removed on the next run |
 | `concurrency` | `1` | How many checks run at the same time, 1 to 16. 2 to 4 speeds up configs with many pages |
+| `extends` | none | Another config file to start from, relative to this one; see below |
 | `defaults` | `{}` | Check options every check starts with; see below |
 | `checks` | `[]` | The pages to check |
 
@@ -69,6 +72,11 @@ Some checks have fixed rules instead of a tolerance: a different font family is 
 | `headers` | Extra HTTP headers for the page, e.g. `{ "x-vercel-protection-bypass": "${BYPASS}" }` |
 | `auth` | HTTP basic auth: `{ "username": "qa", "password": "${STAGING_PASSWORD}" }` |
 | `storageState` | A Playwright storage state file with the cookies of a logged-in session; see below |
+| `colorScheme` | `"light"` (default) or `"dark"`, for checking a dark-mode frame |
+| `locale` | Browser language such as `"id-ID"`, for sites that pick their language from the browser |
+| `tolerances` | Tolerances for this page only, laid over the top-level ones field by field |
+| `disabledRules` | Issue kinds to skip on this page only, added to the top-level list |
+| `dynamicText` | Text layers whose words change (dates, prices, names), by name with `*`; paired by position, words not compared, style still compared |
 
 Each check needs `figma` or `design`. With both, `design` wins, which is handy for running offline.
 
@@ -89,7 +97,20 @@ Each check needs `figma` or `design`. With both, `design` wins, which is handy f
 }
 ```
 
-A check's own value wins. The lists `hide`, `ignore` and `ignoreLayers` are joined (pricing above hides all three selectors), and `headers` and `selectors` are merged name by name. Defaults also apply to a one-off `--url` check.
+A check's own value wins. The lists `hide`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
+
+## Sharing settings between sites
+
+An agency with many sites can keep the common settings in one file and start each site's config from it:
+
+```json
+{
+  "extends": "../shared/pixelcheck.base.json",
+  "checks": [{ "name": "home", "url": "${SITE_URL}/", "figma": "${HOME_FRAME}" }]
+}
+```
+
+The file's own options win. `tolerances` and `visual` are merged field by field, `defaults` are combined as above, and `checks` replace the base file's checks when the file lists any. Paths stay relative to the file that wrote them.
 
 ## Staging sites behind a login
 
@@ -113,4 +134,6 @@ Use these names in `disabledRules`: `color`, `background`, `font-family`, `font-
 
 ## Command line overrides
 
-Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-cache`, `--concurrency`, and `--viewport` and `--header` (applied to every check). `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
+Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-cache`, `--concurrency`, and `--viewport` and `--header` (applied to every check). `--dry-run` checks the file and lists the checks without running them.
+
+The Figma cache lives in `.pixelcheck-cache` in the folder you run from; set `PIXELCHECK_CACHE_DIR` to keep it elsewhere. `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
