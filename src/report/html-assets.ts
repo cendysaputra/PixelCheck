@@ -42,6 +42,7 @@ table { width:100%; border-collapse:collapse; }
 th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
 th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
 tr.issue { cursor:pointer; } tr.issue:hover, tr.issue.active { background:rgba(37,99,235,.08); }
+tr.issue:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 tr.issue[hidden] { display:none; }
 code { font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
 .swatch { display:inline-block; width:10px; height:10px; border-radius:2px; border:1px solid var(--line); vertical-align:middle; margin-right:4px; }
@@ -72,6 +73,9 @@ document.querySelectorAll("section.check").forEach(function (sec) {
     });
   });
   rows.forEach(function (row) {
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }
+    });
     row.addEventListener("click", function () {
       rows.forEach(function (r) { r.classList.toggle("active", r === row); });
       sec.querySelectorAll(".box").forEach(function (b) { b.classList.toggle("active", b.dataset.issue === row.dataset.issue); });

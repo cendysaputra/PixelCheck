@@ -65,4 +65,11 @@ describe("pngSize", () => {
     const html = toHtml({ ...buildRunReport([sampleCheck()], "error", "0.1.0"), stopped: { planned: 3 } });
     expect(html).toContain("Stopped early: 1 of 3 checks ran.");
   });
+
+  it("lets issue rows be reached and opened with the keyboard", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(html).toContain('<tr class="issue" tabindex="0" data-issue="0"');
+    expect(html).toContain('e.key === "Enter"');
+    expect(html).toContain("tr.issue:focus-visible");
+  });
 });

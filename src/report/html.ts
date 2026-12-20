@@ -67,7 +67,7 @@ function issueTable(check: CheckReport): string {
     .join("");
   const rows = check.issues
     .map(
-      (i, idx) => `<tr class="issue" data-issue="${idx}" data-severity="${i.severity}">
+      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}">
 <td><span class="pill ${i.severity}">${i.severity}</span></td>
 <td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code>` : ""}</td>
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
