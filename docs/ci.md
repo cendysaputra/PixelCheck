@@ -12,7 +12,7 @@ npx pixelcheck snapshot --figma "<pricing frame link>" --out designs/pricing.jso
 
 Each file holds the frame's layers and a PNG render (for the pixel diff). Leave the render out with `--no-image` if the files get too big for your taste. Commit the folder.
 
-When the design changes, run the same commands again and commit. The diff in the pull request shows which layers moved.
+When the design changes, run `npx pixelcheck snapshot --all` (with the frame links kept in each check's `figma` next to its `design`) to refresh them all at once, and commit. The diff in the pull request shows which layers moved.
 
 ## 2. Point the checks at them
 
@@ -63,6 +63,14 @@ Start with `"failOn": "never"` while the team gets used to the reports, then mov
 ## Fonts on CI machines
 
 A CI runner has few fonts installed. If your site loads its fonts from the web (Google Fonts, self-hosted files), nothing changes. If it relies on a font installed on designers' machines, the page falls back to another font in CI and PixelCheck reports a font family mismatch on every text layer, which is correct but noisy. Load the font on the page, or install it in the workflow before the compare step.
+
+## Annotations
+
+Inside GitHub Actions, `compare` prints its issues as annotations, so failing layers show on the workflow run and in the pull request's checks without opening the artifact. Issues that fail the run are errors, other warnings stay warnings, and at most 50 are printed. Use `--no-annotations` if the job already posts `report.md`.
+
+## Caching Figma responses
+
+Checks that use `figma` links keep Figma's answers in `.pixelcheck-cache`. Set `PIXELCHECK_CACHE_DIR` and cache that folder between runs (for example with `actions/cache`) to save Figma requests and rate limits.
 
 ## Posting the report in a pull request
 
