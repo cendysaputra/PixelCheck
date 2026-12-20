@@ -70,6 +70,13 @@ describe("snapshot", () => {
     const all = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
     expect(await main(["snapshot", "--all"], all, { fetch })).toBe(0);
     expect(all.out()).toContain("home: saved");
+    // Nothing changed in Figma: the files stay byte for byte as they were
+    const before = readFileSync(join(project, "designs", "home.json"), "utf8");
+    const again = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
+    const later = vi.fn(async () => ({ ...(await fetch()), source: { fileKey: "AbC123", nodeId: "1:2", fetchedAt: "2026-12-20T00:00:00.000Z" } }));
+    expect(await main(["snapshot", "--all"], again, { fetch: later })).toBe(0);
+    expect(again.out()).toContain("home: \"Landing\" has not changed");
+    expect(readFileSync(join(project, "designs", "home.json"), "utf8")).toBe(before);
     expect(await main(["snapshot", "--all", "--out", "x.json"], memoryIO(project, { FIGMA_TOKEN: "t" }), { fetch })).toBe(2);
     rmSync(project, { recursive: true, force: true });
   });

@@ -4,7 +4,7 @@ import { ConfigError, PixelCheckError } from "../../errors.js";
 import { selectChecks } from "../../run/run.js";
 import { resolveCompareConfig } from "../compare-config.js";
 import { fetchDesign } from "../../figma/fetch-design.js";
-import { filterIgnoredLayers, saveSnapshot } from "../../figma/snapshot.js";
+import { type DesignSnapshot, filterIgnoredLayers, loadSnapshot, saveSnapshot } from "../../figma/snapshot.js";
 import { createLogger } from "../../util/logger.js";
 import { parseFlags, SNAPSHOT_OPTIONS, splitList } from "../args.js";
 import { SNAPSHOT_HELP } from "../help.js";
@@ -78,8 +78,13 @@ async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps
         cacheMinutes: 0,
         logger,
       });
+      const where = relative(io.cwd, check.design!) || check.design!;
+      if (sameDesign(check.design!, snapshot)) {
+        if (!values.quiet) io.stdout(`${check.name}: "${snapshot.frame.name}" has not changed, ${where} kept as it is\n`);
+        continue;
+      }
       saveSnapshot(check.design!, snapshot);
-      if (!values.quiet) io.stdout(`${check.name}: saved "${snapshot.frame.name}" to ${relative(io.cwd, check.design!) || check.design}\n`);
+      if (!values.quiet) io.stdout(`${check.name}: saved "${snapshot.frame.name}" to ${where}\n`);
     } catch (err) {
       if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
       failed++;
@@ -87,4 +92,16 @@ async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps
     }
   }
   return failed > 0 ? EXIT.error : EXIT.ok;
+}
+
+/** True when the file already holds this design, apart from when it was fetched; keeps unchanged snapshots out of git diffs */
+function sameDesign(path: string, fresh: DesignSnapshot): boolean {
+  let old: DesignSnapshot;
+  try {
+    old = loadSnapshot(path);
+  } catch {
+    return false;
+  }
+  const strip = (s: DesignSnapshot) => JSON.stringify({ ...s, source: s.source ? { ...s.source, fetchedAt: "" } : null });
+  return strip(old) === strip(fresh);
 }
