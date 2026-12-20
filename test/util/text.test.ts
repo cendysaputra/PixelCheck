@@ -50,3 +50,10 @@ describe("closestMatch", () => {
     expect(closestMatch("banana", ["tolerances", "failOn"])).toBeUndefined();
   });
 });
+
+describe("normalizeText invisible characters", () => {
+  it("ignores soft hyphens and zero-width characters that do not show on screen", () => {
+    expect(normalizeText("Pro\u00ADdukt\u200Bliste")).toBe("produktliste");
+    expect(normalizeText("\uFEFFHello\u2060 world")).toBe("hello world");
+  });
+});

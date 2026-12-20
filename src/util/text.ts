@@ -1,6 +1,8 @@
 /** Normalize for matching */
 export function normalizeText(input: string): string {
   return input
+    // Soft hyphens, zero-width spaces and joiners, word joiner, BOM: invisible on screen
+    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, "")
     .normalize("NFKC")
     .replace(/[‘’‚‛]/g, "'")
     .replace(/[“”„‟]/g, '"')
