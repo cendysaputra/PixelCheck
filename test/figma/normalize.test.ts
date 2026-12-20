@@ -68,3 +68,27 @@ describe("helpers", () => {
     expect(toTextStyle({})).toMatchObject({ fontSize: 16, fontWeight: 400, lineHeight: null, letterSpacing: 0, textTransform: "none" });
   });
 });
+
+describe("normalizeFrame visibility", () => {
+  const frame = (children: object[]) =>
+    ({
+      id: "1:1",
+      name: "Frame",
+      type: "FRAME",
+      absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 300 },
+      children,
+    }) as never;
+  const text = (id: string, extra: object = {}) => ({
+    id,
+    name: `Text ${id}`,
+    type: "TEXT",
+    characters: "Hi",
+    absoluteBoundingBox: { x: 10, y: 10, width: 50, height: 20 },
+    ...extra,
+  });
+
+  it("drops layers faded to zero opacity, with their children", () => {
+    const nodes = normalizeFrame(frame([text("2:1", { opacity: 0 }), { ...text("2:2"), type: "GROUP", opacity: 0, children: [text("2:3")] }, text("2:4")]));
+    expect(nodes.map((n) => n.id)).toEqual(["1:1", "2:4"]);
+  });
+});

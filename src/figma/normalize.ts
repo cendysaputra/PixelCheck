@@ -78,7 +78,8 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
   const out: DesignNode[] = [];
 
   const visit = (node: FigmaNode, parentId: string | null, depth: number, parentOpacity: number) => {
-    if (node.visible === false || node.isMask) return;
+    // Invisible layers: hidden, masks, or faded to nothing
+    if (node.visible === false || node.isMask || node.opacity === 0) return;
     if (depth > 0 && matchesAny(node.name, options.ignoreLayers)) return;
     const bb = node.absoluteBoundingBox;
     const opacity = parentOpacity * (node.opacity ?? 1);
