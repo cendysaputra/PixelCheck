@@ -120,6 +120,12 @@ describe("runCheck", () => {
     expect(noVisual.visual).toBeUndefined();
   });
 
+  it("opens the page as a phone when the check says mobile", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, mobile: true }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ mobile: true });
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

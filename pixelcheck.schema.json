@@ -543,6 +543,11 @@
             "type": "string"
           },
           "description": "Figma text layers whose words change on the page (dates, prices, user names); * matches anything. They are paired by position and their text is not compared, but their style still is."
+        },
+        "mobile": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the page as a phone (mobile browser name, touch, meta viewport), for sites that serve different markup to phones, such as WordPress themes using wp_is_mobile()."
         }
       }
     },
@@ -864,6 +869,11 @@
             "type": "string"
           },
           "description": "Figma text layers whose words change on the page (dates, prices, user names); * matches anything. They are paired by position and their text is not compared, but their style still is."
+        },
+        "mobile": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the page as a phone (mobile browser name, touch, meta viewport), for sites that serve different markup to phones, such as WordPress themes using wp_is_mobile()."
         }
       },
       "anyOf": [

@@ -31,6 +31,8 @@ export interface CaptureOptions {
   colorScheme?: "light" | "dark";
   /** Browser locale */
   locale?: string;
+  /** Open as a phone */
+  mobile?: boolean;
   /** Reuse open browser */
   browser?: Browser;
   logger?: Logger;
@@ -51,6 +53,10 @@ export interface CaptureResult {
   /** Boxes of ignored elements, relative to the screenshot */
   ignoredBoxes?: Rect[];
 }
+
+/** A current Android Chrome, so servers that sniff the browser name serve their phone markup */
+export const MOBILE_USER_AGENT =
+  "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
 
 /** Capture page */
 export async function capturePage(url: string, options: CaptureOptions): Promise<CaptureResult> {
@@ -73,6 +79,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       storageState: options.storageState,
       colorScheme: options.colorScheme ?? "light",
       locale: options.locale,
+      ...(options.mobile ? { isMobile: true, hasTouch: true, userAgent: MOBILE_USER_AGENT } : {}),
       reducedMotion: "reduce",
       // Bypass strict CSP
       bypassCSP: true,

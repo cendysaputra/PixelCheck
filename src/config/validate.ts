@@ -105,6 +105,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "storageState",
   "colorScheme",
   "locale",
+  "mobile",
   "tolerances",
   "disabledRules",
 ];
@@ -167,6 +168,7 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
       else if (/[\r\n]/.test(value)) out.push(`header ${name} must be on one line.`);
     }
   }
+  if (check.mobile !== undefined && typeof check.mobile !== "boolean") out.push("mobile must be true or false.");
   if (check.colorScheme !== undefined && check.colorScheme !== "light" && check.colorScheme !== "dark") out.push('colorScheme must be "light" or "dark".');
   const auth = check.auth as Record<string, unknown> | undefined;
   if (auth !== undefined && (!auth || typeof auth !== "object" || typeof auth.username !== "string" || typeof auth.password !== "string")) {

@@ -57,4 +57,10 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const { elements } = await capture();
     expect(elements.find((e) => e.tag === "img")?.brokenImage).toBe(true);
   });
+
+  it("presents itself as a phone with the mobile option", async () => {
+    const result = await capturePage(extras, { viewport: { width: 390, height: 844 }, mobile: true });
+    expect(result.viewport.width).toBe(390);
+    expect(result.title).toBe("Capture extras fixture");
+  });
 });

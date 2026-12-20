@@ -85,6 +85,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     storageState: check.storageState,
     colorScheme: check.colorScheme,
     locale: check.locale,
+    mobile: check.mobile,
     browser: options.browser,
     logger: log,
   });
