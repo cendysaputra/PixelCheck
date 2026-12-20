@@ -555,6 +555,13 @@
             "type": "string"
           },
           "description": "CSS selectors removed from the layout before capture (display: none), for notice bars and banners that push the page down. hide keeps their space instead."
+        },
+        "click": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors clicked in order after the page loads and before capture: accept a cookie banner, open a tab or an accordion. A selector that is not found is logged and skipped."
         }
       }
     },
@@ -888,6 +895,13 @@
             "type": "string"
           },
           "description": "CSS selectors removed from the layout before capture (display: none), for notice bars and banners that push the page down. hide keeps their space instead."
+        },
+        "click": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors clicked in order after the page loads and before capture: accept a cookie banner, open a tab or an accordion. A selector that is not found is logged and skipped."
         }
       },
       "anyOf": [

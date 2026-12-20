@@ -98,6 +98,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "ignoreLayers",
   "dynamicText",
   "selectors",
+  "click",
   "waitFor",
   "delay",
   "timeout",
@@ -112,7 +113,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
 ];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
-const LIST_FIELDS = ["hide", "remove", "ignore", "ignoreLayers", "dynamicText"];
+const LIST_FIELDS = ["hide", "remove", "click", "ignore", "ignoreLayers", "dynamicText"];
 
 /** Every issue kind, for checking disabledRules */
 export const ISSUE_KINDS = [

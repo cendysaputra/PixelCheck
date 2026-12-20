@@ -54,6 +54,8 @@ export interface CheckConfig {
   dynamicText?: string[];
   /** Layer selector map */
   selectors?: Record<string, string>;
+  /** Selectors clicked before capture */
+  click?: string[];
   /** Wait for selector */
   waitFor?: string;
   /** Extra wait ms */

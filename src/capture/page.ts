@@ -21,6 +21,8 @@ export interface CaptureOptions {
   ignore?: string[];
   /** Layer selector hints */
   selectors?: Record<string, string>;
+  /** Selectors clicked in order before capture */
+  click?: string[];
   waitFor?: string;
   delay?: number;
   timeoutMs?: number;
@@ -105,6 +107,15 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     const stillLoading = await page.evaluate(waitForImages, { timeoutMs: 5_000 });
     if (stillLoading > 0) log.warn(`${stillLoading} image(s) on ${redact(url)} were still loading after 5s; the screenshot may show gaps.`);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    for (const selector of options.click ?? []) {
+      try {
+        await page.click(selector, { timeout: 5_000 });
+        // Let what the click opens settle; animations are frozen already
+        await page.waitForTimeout(100);
+      } catch {
+        log.warn(`Could not click ${selector} on ${redact(url)}; carrying on without it.`);
+      }
+    }
     if (options.waitFor) {
       await page.waitForSelector(options.waitFor, { state: "visible", timeout }).catch(() => {
         throw new CaptureError(`Selector ${options.waitFor} did not appear within ${timeout}ms.`);

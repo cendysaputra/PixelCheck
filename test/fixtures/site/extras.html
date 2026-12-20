@@ -26,6 +26,8 @@
     <textarea class="field" placeholder="Your message"></textarea>
     <select class="field"><option>Small</option><option selected>Medium</option></select>
     <img class="broken" src="no-such-picture.png" alt="" style="display:block;margin:20px;width:120px;height:80px" />
+    <button id="open-tab" type="button" style="margin:20px" onclick="document.getElementById('tab').hidden = false">Details</button>
+    <p id="tab" hidden style="margin:20px">Tab content</p>
     <product-card></product-card>
     <script>
       customElements.define(
