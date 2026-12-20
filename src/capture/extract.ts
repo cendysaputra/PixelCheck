@@ -192,8 +192,11 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       const withInline = hasOwnText(el);
       let text = textOf(el, withInline).replace(/\s+/g, " ").trim();
       const tag = el.tagName.toLowerCase();
-      if (!text && (tag === "input" || tag === "button") && (el as HTMLInputElement).value) {
-        text = String((el as HTMLInputElement).value).trim();
+      if (!text && (tag === "input" || tag === "button" || tag === "textarea")) {
+        // A typed value, or else the placeholder that a design of an empty field shows
+        const field = el as HTMLInputElement;
+        const hiddenType = tag === "input" && ["hidden", "password", "checkbox", "radio", "file", "range", "color"].includes(field.type);
+        if (!hiddenType) text = String(field.value || field.placeholder || "").trim();
       }
       const border = mainBorder(style);
       elements.push({

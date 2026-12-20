@@ -30,4 +30,10 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(elements.some((e) => e.tag === "nav")).toBe(false);
     expect(elements.some((e) => e.text === "Menu drawer")).toBe(false);
   });
+
+  it("reads the placeholder of empty fields", async () => {
+    const { elements } = await capture();
+    expect(elements.find((e) => e.tag === "input")?.text).toBe("Your email");
+    expect(elements.find((e) => e.tag === "textarea")?.text).toBe("Your message");
+  });
 });
