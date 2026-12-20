@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReportFormat } from "../config/types.js";
 import { slugify } from "./escape.js";
+import { toCsv } from "./csv.js";
 import { toHtml } from "./html.js";
 import { type ImageFiles, toJson } from "./json.js";
 import { toJunit } from "./junit.js";
@@ -10,13 +11,14 @@ import type { RunReport } from "./types.js";
 
 export type { ReportFormat };
 
-export const REPORT_FORMATS: readonly ReportFormat[] = ["html", "json", "markdown", "junit"];
+export const REPORT_FORMATS: readonly ReportFormat[] = ["html", "json", "markdown", "junit", "csv"];
 
 const FILE_NAMES: Record<ReportFormat, string> = {
   html: "report.html",
   json: "report.json",
   markdown: "report.md",
   junit: "junit.xml",
+  csv: "issues.csv",
 };
 
 /** Write report files */
@@ -47,7 +49,15 @@ export function writeReports(run: RunReport, outDir: string, formats: readonly R
 
   for (const format of formats) {
     const body =
-      format === "html" ? toHtml(run) : format === "json" ? toJson(run, imageFiles) : format === "markdown" ? toMarkdown(run) : toJunit(run);
+      format === "html"
+        ? toHtml(run)
+        : format === "json"
+          ? toJson(run, imageFiles)
+          : format === "markdown"
+            ? toMarkdown(run)
+            : format === "csv"
+              ? toCsv(run)
+              : toJunit(run);
     const path = join(outDir, FILE_NAMES[format]);
     writeFileSync(path, body);
     written.push(path);

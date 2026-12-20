@@ -4,7 +4,7 @@ import { closestMatch } from "../util/text.js";
 import type { IssueKind } from "../types.js";
 import type { CheckConfig, PixelCheckConfig, ReportFormat } from "./types.js";
 
-const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit"];
+const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit", "csv"];
 const FAIL_ON = ["error", "warning", "info", "never"];
 
 /** List config problems */

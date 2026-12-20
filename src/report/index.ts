@@ -1,4 +1,5 @@
 export { toConsole, type ConsoleOptions } from "./console.js";
+export { csvCell, toCsv } from "./csv.js";
 export { escapeHtml, escapeMarkdownCell, escapeXml, slugify } from "./escape.js";
 export { toGithubAnnotations, type AnnotationOptions } from "./github.js";
 export { pngSize, toHtml } from "./html.js";

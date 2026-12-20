@@ -41,7 +41,7 @@ Options
       --skip <name>        Leave this check out (repeatable; * works here too)
   -j, --concurrency <n>    Check this many pages at the same time (default 1)
   -o, --out <dir>          Report folder (default pixelcheck-report)
-      --format <list>      html, json, markdown, junit (repeatable or comma separated)
+      --format <list>      html, json, markdown, junit, csv (repeatable or comma separated)
       --fail-on <level>    error, warning, info or never (default error)
       --no-visual          Skip the pixel diff
       --no-cache           Always fetch from Figma

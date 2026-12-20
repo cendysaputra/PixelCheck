@@ -27,7 +27,7 @@ export interface Viewport {
   height: number;
 }
 
-export type ReportFormat = "html" | "json" | "markdown" | "junit";
+export type ReportFormat = "html" | "json" | "markdown" | "junit" | "csv";
 
 export interface CheckConfig {
   /** Check name */

@@ -32,6 +32,7 @@ const FORMAT_ALIASES: Record<string, ReportFormat> = {
   markdown: "markdown",
   junit: "junit",
   xml: "junit",
+  csv: "csv",
 };
 
 /** Name from URL */
@@ -63,7 +64,7 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
   if (formats.length > 0) {
     fromFlags.formats = formats.map((f) => {
       const known = FORMAT_ALIASES[f.toLowerCase()];
-      if (!known) throw new ConfigError(`Unknown report format "${f}".`, "Use html, json, markdown or junit.");
+      if (!known) throw new ConfigError(`Unknown report format "${f}".`, "Use html, json, markdown, junit or csv.");
       return known;
     });
   }

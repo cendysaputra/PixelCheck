@@ -18,10 +18,10 @@ describe("writeReports", () => {
     const page = writePng(solidPng(4, 4, [255, 255, 255]));
     const checks = [sampleCheck({ name: "Home page", images: { page } }), sampleCheck({ name: "home page!", images: { page } })];
     const written = writeReports(buildRunReport(checks, "error", "0.1.0"), dir, REPORT_FORMATS);
-    for (const f of ["report.html", "report.json", "report.md", "junit.xml", "home-page/page.png", "home-page-2/page.png"]) {
+    for (const f of ["report.html", "report.json", "report.md", "junit.xml", "issues.csv", "home-page/page.png", "home-page-2/page.png"]) {
       expect(existsSync(join(dir, f)), f).toBe(true);
     }
-    expect(written).toHaveLength(6);
+    expect(written).toHaveLength(7);
     const json = JSON.parse(readFileSync(join(dir, "report.json"), "utf8"));
     expect(json.checks[1].images).toEqual({ page: "home-page-2/page.png" });
   });
