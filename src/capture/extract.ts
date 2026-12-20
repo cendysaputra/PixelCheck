@@ -37,7 +37,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
 
   // nth-of-type suffix, computed once per parent
   const typeSuffix = new Map<Element, string>();
-  const nthOfType = (parent: Element, el: Element): string => {
+  const nthOfType = (parent: ParentNode, el: Element): string => {
     if (!typeSuffix.has(el)) {
       const counts = new Map<string, number>();
       for (const child of Array.from(parent.children)) counts.set(child.tagName, (counts.get(child.tagName) ?? 0) + 1);
@@ -84,6 +84,13 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       const tag = cur.tagName.toLowerCase();
       const parent: Element | null = cur.parentElement;
       if (!parent) {
+        // Top of an open shadow root: carry on from its host (Playwright selectors pierce shadow roots)
+        const rootNode = cur.getRootNode();
+        if (rootNode instanceof ShadowRoot) {
+          parts.unshift(`${tag}${nthOfType(rootNode, cur)}`);
+          cur = rootNode.host;
+          continue;
+        }
         parts.unshift(tag);
         break;
       }
@@ -251,7 +258,10 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     if (el.namespaceURI === "http://www.w3.org/2000/svg") return;
     // Options of a closed select are not on screen
     if (el.tagName === "SELECT") return;
-    for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden && onCanvas ? depth + 1 : depth, opacity);
+    const childDepth = sized && !hidden && onCanvas ? depth + 1 : depth;
+    // Web components: what an open shadow root renders, then the light children it slots in
+    if (el.shadowRoot) for (const child of Array.from(el.shadowRoot.children)) walk(child, myId, childDepth, opacity);
+    for (const child of Array.from(el.children)) walk(child, myId, childDepth, opacity);
   };
 
   if (rootFound) walk(root, null, 0, 1);

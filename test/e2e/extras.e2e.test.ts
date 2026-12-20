@@ -44,4 +44,12 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(elements.find((e) => e.tag === "select")?.text).toBe("Medium");
     expect(elements.some((e) => e.tag === "option")).toBe(false);
   });
+
+  it("reads text inside the open shadow root of a web component", async () => {
+    const { elements } = await capture();
+    const title = elements.find((e) => e.text === "Shadow title");
+    expect(title?.tag).toBe("h2");
+    expect(title?.color).toEqual({ r: 220, g: 38, b: 38, a: 1 });
+    expect(title?.selector).toBe("body > product-card > h2");
+  });
 });
