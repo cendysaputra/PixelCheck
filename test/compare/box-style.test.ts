@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TOLERANCES } from "../../src/config/defaults.js";
-import { borderRule, gapRule, paddingRule, radiusRule } from "../../src/compare/rules/box-style.js";
+import { borderRule, gapRule, paddingRule, radiusRule, shadowRule } from "../../src/compare/rules/box-style.js";
 import type { DesignNode, Match, PageElement } from "../../src/types.js";
 import { designNode, element } from "../helpers/page.js";
 
@@ -68,5 +68,26 @@ describe("gapRule", () => {
     expect(gapRule(pair({ itemSpacing: 32 }, { gap: 24 }), ctx)[0]).toMatchObject({ kind: "spacing", severity: "error" });
     expect(gapRule(pair({ itemSpacing: 32 }, { gap: 31 }), ctx)).toEqual([]);
     expect(gapRule(pair({ itemSpacing: 32 }, {}), ctx)).toEqual([]);
+  });
+});
+
+describe("shadowRule", () => {
+  const black = { r: 0, g: 0, b: 0, a: 0.1 };
+  const pair = (want?: object, got?: object): Match => ({
+    design: designNode({ type: "frame", shadow: want as never }),
+    element: element({ shadow: got as never }),
+    score: 1,
+    method: "geometry",
+  });
+  const card = { x: 0, y: 4, blur: 12, spread: 0, color: black };
+
+  it("flags a shadow on one side only", () => {
+    expect(shadowRule(pair(card, undefined), { tolerances: DEFAULT_TOLERANCES })[0]).toMatchObject({ kind: "shadow", severity: "warning", actual: "none" });
+    expect(shadowRule(pair(undefined, card), { tolerances: DEFAULT_TOLERANCES })[0]).toMatchObject({ kind: "shadow", expected: "none" });
+  });
+
+  it("notes a shadow that sits or blurs clearly differently", () => {
+    expect(shadowRule(pair(card, { ...card, blur: 14 }), { tolerances: DEFAULT_TOLERANCES })).toEqual([]);
+    expect(shadowRule(pair(card, { ...card, y: 12, blur: 24 }), { tolerances: DEFAULT_TOLERANCES })[0]).toMatchObject({ severity: "info", delta: 12 });
   });
 });

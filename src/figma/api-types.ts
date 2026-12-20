@@ -14,6 +14,15 @@ export interface FigmaPaint {
   color?: FigmaColor;
 }
 
+export interface FigmaEffect {
+  type: "DROP_SHADOW" | "INNER_SHADOW" | "LAYER_BLUR" | "BACKGROUND_BLUR" | string;
+  visible?: boolean;
+  color?: FigmaColor;
+  offset?: { x: number; y: number };
+  radius?: number;
+  spread?: number;
+}
+
 export interface FigmaTypeStyle {
   fontFamily?: string;
   fontWeight?: number;
@@ -46,6 +55,7 @@ export interface FigmaNode {
   fills?: FigmaPaint[];
   strokes?: FigmaPaint[];
   strokeWeight?: number;
+  effects?: FigmaEffect[];
   cornerRadius?: number;
   rectangleCornerRadii?: [number, number, number, number];
   characters?: string;

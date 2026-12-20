@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseElement, parseElements, parseTextStyle } from "../../src/capture/parse.js";
+import { parseBoxShadow, parseElement, parseElements, parseTextStyle } from "../../src/capture/parse.js";
 import { BASE_STYLES, rawElement } from "../helpers/raw.js";
 
 describe("parseTextStyle", () => {
@@ -103,5 +103,25 @@ describe("parseElement", () => {
     expect(parseTextStyle({ ...BASE_STYLES, textDecorationLine: "underline" }).textDecoration).toBe("underline");
     expect(parseTextStyle({ ...BASE_STYLES, textDecorationLine: "line-through" }).textDecoration).toBe("line-through");
     expect(parseTextStyle(BASE_STYLES).textDecoration).toBe("none");
+  });
+});
+
+describe("parseBoxShadow", () => {
+  it("reads the first outer shadow of a computed box-shadow", () => {
+    expect(parseBoxShadow("rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px")).toEqual({
+      x: 0,
+      y: 4,
+      blur: 6,
+      spread: -1,
+      color: { r: 0, g: 0, b: 0, a: 0.1 },
+    });
+    expect(parseBoxShadow("rgb(0, 0, 0) 0px 0px 0px 1px inset, rgb(37, 99, 235) 2px 3px 0px 0px")).toMatchObject({ x: 2, y: 3, blur: 0 });
+  });
+
+  it("ignores none, inset-only and invisible shadows", () => {
+    expect(parseBoxShadow("none")).toBeUndefined();
+    expect(parseBoxShadow(undefined)).toBeUndefined();
+    expect(parseBoxShadow("rgb(0, 0, 0) 0px 1px 2px 0px inset")).toBeUndefined();
+    expect(parseBoxShadow("rgba(0, 0, 0, 0) 0px 4px 6px 0px")).toBeUndefined();
   });
 });

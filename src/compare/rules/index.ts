@@ -1,5 +1,5 @@
 import { backgroundRule, textColorRule } from "./color.js";
-import { borderRule, gapRule, paddingRule, radiusRule } from "./box-style.js";
+import { borderRule, gapRule, paddingRule, radiusRule, shadowRule } from "./box-style.js";
 import { textContentRule } from "./content.js";
 import type { Rule } from "./context.js";
 import { positionRule, sizeRule } from "./geometry.js";
@@ -21,4 +21,5 @@ export const PAIR_RULES: Rule[] = [
   gapRule,
   radiusRule,
   borderRule,
+  shadowRule,
 ];

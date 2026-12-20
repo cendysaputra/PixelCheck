@@ -108,6 +108,16 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
         const bg = solidColor(node.fills);
         if (bg) design.background = bg;
       }
+      const shadow = node.effects?.find((e) => e.type === "DROP_SHADOW" && e.visible !== false && e.color);
+      if (shadow && type !== "text") {
+        design.shadow = {
+          x: shadow.offset?.x ?? 0,
+          y: shadow.offset?.y ?? 0,
+          blur: shadow.radius ?? 0,
+          spread: shadow.spread ?? 0,
+          color: fromFigmaColor(shadow.color!, 1),
+        };
+      }
       const radius = radiusOf(node);
       if (radius !== undefined && radius > 0) design.borderRadius = radius;
       const stroke = solidColor(node.strokes);

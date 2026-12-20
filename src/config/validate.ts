@@ -131,6 +131,7 @@ export const ISSUE_KINDS = [
   "padding",
   "radius",
   "border",
+  "shadow",
   "missing",
   "visual",
 ] as const satisfies readonly IssueKind[];

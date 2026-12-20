@@ -126,4 +126,22 @@ describe("normalizeFrame visibility", () => {
     // 2:1 is off the artboard, 3:2 sticks out of a clipping card; 2:2 is half inside, 4:2 overflows a frame that does not clip
     expect(nodes.map((n) => n.id)).toEqual(["1:1", "2:2", "3:1", "4:1", "4:2"]);
   });
+
+  it("keeps the first visible drop shadow of a box", () => {
+    const nodes = normalizeFrame(
+      frame([
+        {
+          id: "5:1",
+          name: "Card",
+          type: "RECTANGLE",
+          absoluteBoundingBox: { x: 0, y: 0, width: 100, height: 100 },
+          effects: [
+            { type: "DROP_SHADOW", visible: false, color: { r: 1, g: 0, b: 0, a: 1 }, offset: { x: 9, y: 9 }, radius: 9 },
+            { type: "DROP_SHADOW", color: { r: 0, g: 0, b: 0, a: 0.25 }, offset: { x: 0, y: 4 }, radius: 12, spread: 0 },
+          ],
+        },
+      ]),
+    );
+    expect(nodes[1]?.shadow).toEqual({ x: 0, y: 4, blur: 12, spread: 0, color: { r: 0, g: 0, b: 0, a: 0.25 } });
+  });
 });

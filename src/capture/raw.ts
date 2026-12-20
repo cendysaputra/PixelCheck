@@ -30,6 +30,8 @@ export interface RawStyles {
   borderColor: string;
   borderWidth: string;
   borderStyle: string;
+  /** box-shadow; optional for older captures */
+  boxShadow?: string;
   paddingTop: string;
   paddingRight: string;
   paddingBottom: string;

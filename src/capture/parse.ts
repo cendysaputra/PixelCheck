@@ -1,4 +1,4 @@
-import type { PageElement, RGBA, TextStyle } from "../types.js";
+import type { PageElement, RGBA, Shadow, TextStyle } from "../types.js";
 import { isTransparent, parseColor } from "../util/color.js";
 import { parseFontWeight, parsePx, primaryFontFamily, resolveLetterSpacing, resolveLineHeight } from "../util/units.js";
 import type { RawElement, RawStyles } from "./raw.js";
@@ -40,6 +40,36 @@ function cornerRadius(value: string | undefined): number {
   return parsePx(value.trim().split(/\s+/)[0]) ?? 0;
 }
 
+/** First outer shadow of a computed box-shadow such as "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, …" */
+export function parseBoxShadow(value: string | undefined): Shadow | undefined {
+  if (!value || value === "none") return undefined;
+  // Split on commas outside parentheses
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (c === "," && depth === 0) {
+      parts.push(value.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(value.slice(start));
+  for (const part of parts) {
+    if (/\binset\b/.test(part)) continue;
+    const colorText = /[a-z-]+\([^)]*\)|#[0-9a-f]{3,8}\b/i.exec(part)?.[0];
+    const color = colorText ? parseColor(colorText) : parseColor("black");
+    if (!color || isTransparent(color)) continue;
+    const lengths = (colorText ? part.replace(colorText, " ") : part).match(/-?\d*\.?\d+(?:px)?/g)?.map((n) => parseFloat(n)) ?? [];
+    if (lengths.length < 2) continue;
+    const [x = 0, y = 0, blur = 0, spread = 0] = lengths;
+    return { x, y, blur, spread, color };
+  }
+  return undefined;
+}
+
 /** Parse raw element */
 export function parseElement(raw: RawElement): PageElement {
   const s = raw.styles;
@@ -75,6 +105,8 @@ export function parseElement(raw: RawElement): PageElement {
       el.borderWidth = borderWidth;
     }
   }
+  const shadow = parseBoxShadow(s.boxShadow);
+  if (shadow) el.shadow = shadow;
   el.padding = {
     top: parsePx(s.paddingTop) ?? 0,
     right: parsePx(s.paddingRight) ?? 0,

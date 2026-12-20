@@ -7,6 +7,15 @@ export interface Rect {
   height: number;
 }
 
+/** Drop shadow, the first visible one */
+export interface Shadow {
+  x: number;
+  y: number;
+  blur: number;
+  spread: number;
+  color: RGBA;
+}
+
 /** RGBA colour */
 export interface RGBA {
   r: number;
@@ -65,6 +74,7 @@ export interface DesignNode {
   opacity?: number;
   /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
   dynamicText?: boolean;
+  shadow?: Shadow;
 }
 
 /** Captured DOM element */
@@ -83,6 +93,7 @@ export interface PageElement {
   textStyle?: TextStyle;
   color?: RGBA;
   background?: RGBA;
+  shadow?: Shadow;
   /** Painted by background-image rather than a colour */
   backgroundImage?: "gradient" | "image";
   borderRadius?: number;
@@ -111,6 +122,7 @@ export type IssueKind =
   | "text-transform"
   | "font-style"
   | "text-decoration"
+  | "shadow"
   | "position"
   | "size"
   | "spacing"

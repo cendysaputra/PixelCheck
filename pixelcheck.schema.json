@@ -203,6 +203,7 @@
           "padding",
           "radius",
           "border",
+          "shadow",
           "missing",
           "visual"
         ]
@@ -526,6 +527,7 @@
               "padding",
               "radius",
               "border",
+              "shadow",
               "missing",
               "visual"
             ]
@@ -845,6 +847,7 @@
               "padding",
               "radius",
               "border",
+              "shadow",
               "missing",
               "visual"
             ]

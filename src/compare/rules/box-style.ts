@@ -1,4 +1,4 @@
-import type { Issue, Padding } from "../../types.js";
+import type { Issue, Padding, Shadow } from "../../types.js";
 import { flatten, toHex } from "../../util/color.js";
 import { colorDistance } from "../../util/delta-e.js";
 import { formatPx } from "../../util/units.js";
@@ -97,4 +97,19 @@ export const gapRule: Rule = (match, { tolerances }) => {
       delta,
     }),
   ];
+};
+
+/** Drop shadow rule: one side has a shadow the other lacks, or the shadow sits or spreads differently */
+export const shadowRule: Rule = (match) => {
+  const { design, element } = match;
+  if (design.type === "text") return [];
+  const want = design.shadow;
+  const got = element.shadow;
+  if (!want && !got) return [];
+  const fmt = (s: Shadow) => `${formatPx(s.x)} ${formatPx(s.y)} ${formatPx(s.blur)}`;
+  if (want && !got) return [issueFor(match, "shadow", "warning", "Drop shadow from the design is missing.", { expected: fmt(want), actual: "none" })];
+  if (got && !want) return [issueFor(match, "shadow", "warning", "Has a drop shadow the design does not have.", { expected: "none", actual: fmt(got) })];
+  const delta = Math.max(Math.abs(got!.x - want!.x), Math.abs(got!.y - want!.y), Math.abs(got!.blur - want!.blur));
+  if (delta <= 4) return [];
+  return [issueFor(match, "shadow", "info", `Drop shadow is ${fmt(got!)}, design says ${fmt(want!)} (x, y, blur).`, { expected: fmt(want!), actual: fmt(got!), delta })];
 };

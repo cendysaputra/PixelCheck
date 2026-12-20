@@ -109,7 +109,7 @@ Keep passwords and tokens in environment variables with `${NAME}`. PixelCheck ne
 
 ## Issue kinds
 
-Use these names in `disabledRules`: `color`, `background`, `font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`, `text-content`, `text-transform`, `font-style`, `text-decoration`, `position`, `size`, `spacing`, `padding`, `radius`, `border`, `missing`, `visual`.
+Use these names in `disabledRules`: `color`, `background`, `font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`, `text-content`, `text-transform`, `font-style`, `text-decoration`, `position`, `size`, `spacing`, `padding`, `radius`, `border`, `shadow`, `missing`, `visual`.
 
 ## Command line overrides
 

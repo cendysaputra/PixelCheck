@@ -253,6 +253,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
           borderColor: border.color,
           borderWidth: border.width,
           borderStyle: border.style,
+          boxShadow: style.boxShadow,
           paddingTop: style.paddingTop,
           paddingRight: style.paddingRight,
           paddingBottom: style.paddingBottom,
