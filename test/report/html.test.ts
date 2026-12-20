@@ -89,6 +89,8 @@ describe("pngSize", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(html).toContain('<button type="button" class="copy" data-copy="p.copy" title="Copy selector"');
     expect(html).toContain("navigator.clipboard.writeText");
+    // Falls back where the clipboard API is missing or refused
+    expect(html).toContain('document.execCommand("copy")');
   });
 
   it("prints every issue, not only the part that fits on screen or the current filter", () => {

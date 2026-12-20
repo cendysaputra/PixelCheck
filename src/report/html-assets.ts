@@ -97,14 +97,34 @@ document.querySelectorAll("section.check").forEach(function (sec) {
       applyFilters();
     });
   });
+  function copied(btn, ok) {
+    btn.textContent = ok ? "Copied" : "Press Ctrl+C";
+    setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+  }
+  // Older browsers, and some that open the report from disk, have no clipboard API: copy through a
+  // selected text field instead, and as a last resort leave the text selected for Ctrl+C
+  function copyByHand(btn) {
+    var field = document.createElement("textarea");
+    field.value = btn.dataset.copy;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(field);
+    if (!ok) {
+      var code = btn.parentNode.querySelector("code");
+      if (code) window.getSelection().selectAllChildren(code);
+    }
+    copied(btn, ok);
+  }
   sec.querySelectorAll("button.copy").forEach(function (btn) {
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(btn.dataset.copy).then(function () {
-        btn.textContent = "Copied";
-        setTimeout(function () { btn.textContent = "Copy"; }, 1200);
-      });
+      if (!navigator.clipboard || !window.isSecureContext) return copyByHand(btn);
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () { copied(btn, true); }, function () { copyByHand(btn); });
     });
   });
   rows.forEach(function (row) {
