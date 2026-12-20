@@ -193,6 +193,11 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       let text = textOf(el, withInline).replace(/\s+/g, " ").trim();
       let placeholderColor: string | null = null;
       const tag = el.tagName.toLowerCase();
+      if (tag === "select") {
+        // The option shown in the closed box, not every option's text run together
+        const select = el as HTMLSelectElement;
+        text = (select.selectedOptions[0]?.textContent ?? "").replace(/\s+/g, " ").trim();
+      }
       if (!text && (tag === "input" || tag === "button" || tag === "textarea")) {
         // A typed value, or else the placeholder that a design of an empty field shows
         const field = el as HTMLInputElement;
@@ -244,6 +249,8 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     }
     // An inline SVG is one picture; its paths and shapes are not page elements to compare
     if (el.namespaceURI === "http://www.w3.org/2000/svg") return;
+    // Options of a closed select are not on screen
+    if (el.tagName === "SELECT") return;
     for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden && onCanvas ? depth + 1 : depth, opacity);
   };
 

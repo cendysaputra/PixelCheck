@@ -38,4 +38,10 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     // Compared in the placeholder's own colour, not the colour typed text would get
     expect(elements.find((e) => e.tag === "input")?.color).toEqual({ r: 156, g: 163, b: 175, a: 1 });
   });
+
+  it("reads the chosen option of a select box", async () => {
+    const { elements } = await capture();
+    expect(elements.find((e) => e.tag === "select")?.text).toBe("Medium");
+    expect(elements.some((e) => e.tag === "option")).toBe(false);
+  });
 });
