@@ -154,6 +154,8 @@ Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-
 
 Picking checks: `--only` and `--skip` take a check name and can be given more than once; `*` matches anything, so `--only "blog-*" --skip blog-archive` runs every blog page but one. A name that matches nothing is an error that suggests the closest name.
 
+`--open` opens the HTML report in your browser when the run ends (not on CI). `--url` also takes `localhost:3000`, a bare domain such as `staging.example.com` (https is added) or the path of an HTML file.
+
 The terminal lists the first 20 issues of each check; `--max-issues 50` lists more (the reports always have all of them). Info notes are left out of the terminal unless you add `--show-info`.
 
-The Figma cache lives in `.pixelcheck-cache` in the folder you run from; set `PIXELCHECK_CACHE_DIR` to keep it elsewhere. `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
+The Figma cache lives in `.pixelcheck-cache` in the folder you run from; set `PIXELCHECK_CACHE_DIR` to keep it elsewhere. The folder holds its own `.gitignore`, so it is never committed by accident. `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
