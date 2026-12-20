@@ -65,6 +65,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     }
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
     if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
+    for (const p of checkToleranceProblems(check.tolerances, config.tolerances)) problems.push(`${label}: ${p}`);
     if (check.locale !== undefined && !isLocale(check.locale)) problems.push(`${label}: locale "${check.locale}" is not a language tag like "en-US" or "id-ID".`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
@@ -100,6 +101,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "storageState",
   "colorScheme",
   "locale",
+  "tolerances",
 ];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
@@ -141,6 +143,24 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
   const vp = check.viewport as Record<string, unknown> | undefined;
   if (vp !== undefined && (!vp || typeof vp !== "object" || typeof vp.width !== "number" || typeof vp.height !== "number")) {
     out.push("viewport needs numeric width and height.");
+  }
+  return out;
+}
+
+/** Problems in a check's own tolerances, after laying them over the top-level ones */
+function checkToleranceProblems(own: CheckConfig["tolerances"], base: PixelCheckConfig["tolerances"]): string[] {
+  if (own === undefined) return [];
+  if (!own || typeof own !== "object" || Array.isArray(own)) return ["tolerances must be an object."];
+  const out: string[] = [];
+  for (const [name, t] of Object.entries(own)) {
+    if (!(name in base)) {
+      const near = closestMatch(name, Object.keys(base));
+      out.push(`unknown tolerance "${name}"${near ? ` (did you mean "${near}"?)` : ""}.`);
+      continue;
+    }
+    const merged = { ...base[name as keyof typeof base], ...t };
+    if (!(merged.warn >= 0) || !(merged.error >= 0)) out.push(`tolerance "${name}" must not be negative.`);
+    else if (merged.warn > merged.error) out.push(`tolerance "${name}": warn (${merged.warn}) is larger than error (${merged.error}).`);
   }
   return out;
 }

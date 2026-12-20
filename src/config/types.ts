@@ -66,6 +66,8 @@ export interface CheckConfig {
   colorScheme?: "light" | "dark";
   /** Browser locale, e.g. id-ID */
   locale?: string;
+  /** Tolerances for this check, on top of the top-level ones */
+  tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
 }
 
 export interface VisualConfig {

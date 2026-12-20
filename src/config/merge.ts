@@ -43,6 +43,16 @@ export function applyDefaults<T extends CheckDefaults | CheckConfig>(check: T, d
     const b = check[key];
     if (isPlainObject(a) && isPlainObject(b)) out[key] = { ...a, ...b };
   }
+  const baseTol = defaults.tolerances;
+  const ownTol = check.tolerances;
+  if (baseTol && ownTol && typeof baseTol === "object" && typeof ownTol === "object") {
+    const merged: NonNullable<CheckDefaults["tolerances"]> = { ...baseTol };
+    for (const [k, v] of Object.entries(ownTol)) {
+      const key = k as keyof typeof merged;
+      merged[key] = { ...merged[key], ...v };
+    }
+    out.tolerances = merged;
+  }
   return out;
 }
 

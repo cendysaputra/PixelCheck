@@ -4,7 +4,7 @@ import { compareDesign } from "../compare/engine.js";
 import { summarize } from "../compare/summary.js";
 import { visualDiff, visualIssue } from "../compare/visual.js";
 import { DEFAULT_VIEWPORT_HEIGHT } from "../config/defaults.js";
-import type { CheckConfig, PixelCheckConfig } from "../config/types.js";
+import type { CheckConfig, PixelCheckConfig, Tolerances } from "../config/types.js";
 import type { fetchDesign } from "../figma/fetch-design.js";
 import { figmaNodeLink } from "../figma/url.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
@@ -30,6 +30,17 @@ export interface RunCheckOptions {
 }
 
 type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes">;
+
+/** Top-level tolerances with the check's own laid over them, field by field */
+export function checkTolerances(base: Tolerances, own: CheckConfig["tolerances"]): Tolerances {
+  if (!own) return base;
+  const out = { ...base };
+  for (const [key, value] of Object.entries(own)) {
+    const k = key as keyof Tolerances;
+    if (k in out && value) out[k] = { ...out[k], ...value };
+  }
+  return out;
+}
 
 /** Run one check */
 export async function runCheck(check: CheckConfig, config: RunConfig, options: RunCheckOptions = {}): Promise<CheckReport> {
@@ -68,7 +79,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     logger: log,
   });
 
-  const result = compareDesign({ design: design.nodes, elements: page.elements, config });
+  const result = compareDesign({ design: design.nodes, elements: page.elements, config: { ...config, tolerances: checkTolerances(config.tolerances, check.tolerances) } });
   const issues: Issue[] = [...result.issues];
   const notes: string[] = [];
   let images: CheckImages = { page: page.screenshot };

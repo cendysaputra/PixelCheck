@@ -151,4 +151,13 @@ describe("assertValidConfig", () => {
       'Check "home": locale "indonesian please" is not a language tag like "en-US" or "id-ID".',
     ]);
   });
+
+  it("checks a check's own tolerances against the top-level ones", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, tolerances: { position: { warn: 6, error: 20 } } }] }))).toEqual([]);
+    const bad = [{ ...check, tolerances: { position: { warn: 30 }, colour: { warn: 1 } } }];
+    expect(findConfigProblems(mergeConfig({ checks: bad as never }))).toEqual([
+      'Check "home": tolerance "position": warn (30) is larger than error (8).',
+      'Check "home": unknown tolerance "colour" (did you mean "color"?).',
+    ]);
+  });
 });

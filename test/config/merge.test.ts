@@ -62,4 +62,12 @@ describe("mergeConfig", () => {
     const config = mergeConfig({ defaults: { hide: ["#cookie-banner"] } }, { checks: [{ name: "x", url: "https://x.test", design: "a.json" }] });
     expect(config.checks[0]?.hide).toEqual(["#cookie-banner"]);
   });
+
+  it("merges tolerances from defaults and the check field by field", () => {
+    const config = mergeConfig({
+      defaults: { tolerances: { position: { warn: 4, error: 12 } } },
+      checks: [{ name: "a", url: "https://x.test", design: "a.json", tolerances: { position: { error: 20 }, color: { warn: 3 } } }],
+    });
+    expect(config.checks[0]?.tolerances).toEqual({ position: { warn: 4, error: 20 }, color: { warn: 3 } });
+  });
 });

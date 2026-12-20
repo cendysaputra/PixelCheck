@@ -97,6 +97,18 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ locale: "id-ID" });
   });
 
+  it("uses the check's own tolerances on top of the top-level ones", async () => {
+    const strict = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture: fakeCapture() });
+    const loose = await runCheck(
+      { ...check, tolerances: { color: { warn: 1000, error: 1000 } } },
+      mergeConfig({ visual: { enabled: false } }),
+      { design: design(), capture: fakeCapture() },
+    );
+    const geometry = (r: typeof strict) => r.issues.filter((i) => i.kind === "color").length;
+    expect(geometry(strict)).toBeGreaterThan(0);
+    expect(geometry(loose)).toBe(0);
+  });
+
   it("passes a saved login session to the browser", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

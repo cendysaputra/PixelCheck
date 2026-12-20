@@ -360,6 +360,148 @@
         "locale": {
           "type": "string",
           "description": "Browser language and region, e.g. \"id-ID\", sent as Accept-Language and used for dates and numbers. For sites that pick their language from the browser."
+        },
+        "tolerances": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Tolerances for this page only, on top of the top-level ones; e.g. looser position for a page with a carousel.",
+          "properties": {
+            "color": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Colour difference in CIEDE2000 ΔE (about 2 is barely visible)."
+            },
+            "position": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Offset of a layer's box, in px."
+            },
+            "size": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Width and height difference, in px (height only for text)."
+            },
+            "fontSize": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Font size difference, in px."
+            },
+            "lineHeight": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Line height difference, in px."
+            },
+            "letterSpacing": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Letter spacing difference, in px."
+            },
+            "spacing": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Gap between neighbouring layers and auto-layout item spacing, in px."
+            },
+            "padding": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Padding difference on any side, in px."
+            },
+            "radius": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Corner radius difference, in px."
+            }
+          }
         }
       }
     },
@@ -502,6 +644,148 @@
         "locale": {
           "type": "string",
           "description": "Browser language and region, e.g. \"id-ID\", sent as Accept-Language and used for dates and numbers. For sites that pick their language from the browser."
+        },
+        "tolerances": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Tolerances for this page only, on top of the top-level ones; e.g. looser position for a page with a carousel.",
+          "properties": {
+            "color": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Colour difference in CIEDE2000 ΔE (about 2 is barely visible)."
+            },
+            "position": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Offset of a layer's box, in px."
+            },
+            "size": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Width and height difference, in px (height only for text)."
+            },
+            "fontSize": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Font size difference, in px."
+            },
+            "lineHeight": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Line height difference, in px."
+            },
+            "letterSpacing": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Letter spacing difference, in px."
+            },
+            "spacing": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Gap between neighbouring layers and auto-layout item spacing, in px."
+            },
+            "padding": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Padding difference on any side, in px."
+            },
+            "radius": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warn": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "error": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "description": "Corner radius difference, in px."
+            }
+          }
         }
       },
       "anyOf": [
