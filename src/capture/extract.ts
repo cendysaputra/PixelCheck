@@ -192,6 +192,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         styles: {
           color: style.color,
           backgroundColor: style.backgroundColor,
+          backgroundImage: style.backgroundImage,
           fontFamily: style.fontFamily,
           fontSize: style.fontSize,
           fontWeight: style.fontWeight,

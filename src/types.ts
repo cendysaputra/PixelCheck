@@ -79,6 +79,8 @@ export interface PageElement {
   textStyle?: TextStyle;
   color?: RGBA;
   background?: RGBA;
+  /** Painted by background-image rather than a colour */
+  backgroundImage?: "gradient" | "image";
   borderRadius?: number;
   borderColor?: RGBA;
   borderWidth?: number;

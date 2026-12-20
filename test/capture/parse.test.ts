@@ -84,4 +84,11 @@ describe("parseElement", () => {
   it("parses lists", () => {
     expect(parseElements([rawElement({ id: "a" }), rawElement({ id: "b" })]).map((e) => e.id)).toEqual(["a", "b"]);
   });
+
+  it("notes a background painted by a gradient or an image", () => {
+    expect(parseElement(rawElement({ styles: { backgroundImage: "linear-gradient(90deg, rgb(37, 99, 235), rgb(59, 130, 246))" } })).backgroundImage).toBe("gradient");
+    expect(parseElement(rawElement({ styles: { backgroundImage: 'url("hero.jpg")' } })).backgroundImage).toBe("image");
+    expect(parseElement(rawElement({ styles: { backgroundImage: "none" } })).backgroundImage).toBeUndefined();
+    expect(parseElement(rawElement()).backgroundImage).toBeUndefined();
+  });
 });

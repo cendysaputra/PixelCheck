@@ -54,6 +54,8 @@ export function parseElement(raw: RawElement): PageElement {
   }
   const bg = opaqueColor(s.backgroundColor);
   if (bg) el.background = bg;
+  const image = s.backgroundImage?.trim();
+  if (image && image !== "none") el.backgroundImage = /gradient\(/i.test(image) ? "gradient" : "image";
   const radius = parsePx(s.borderTopLeftRadius);
   if (radius) el.borderRadius = radius;
   const borderWidth = parsePx(s.borderWidth) ?? 0;

@@ -10,6 +10,8 @@ export interface RawBox {
 export interface RawStyles {
   color: string;
   backgroundColor: string;
+  /** background-image, e.g. a gradient or url(); optional for older captures */
+  backgroundImage?: string;
   fontFamily: string;
   fontSize: string;
   fontWeight: string;
