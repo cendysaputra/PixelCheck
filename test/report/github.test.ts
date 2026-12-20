@@ -26,4 +26,11 @@ describe("toGithubAnnotations", () => {
     expect(out).toContain("::notice title=PixelCheck::3 more issues are in the report.");
     expect(toGithubAnnotations(buildRunReport([sampleCheck({ issues: [] })], "error", "0.1.0"))).toBe("");
   });
+
+  it("prints notes as notices after the issues", () => {
+    const out = toGithubAnnotations(buildRunReport([sampleCheck({ notes: ["The page threw 1 JavaScript error while loading."] })], "error", "0.1.0"));
+    const lines = out.split("\n").filter(Boolean);
+    expect(lines).toHaveLength(3);
+    expect(lines[2]).toBe("::notice title=PixelCheck landing::The page threw 1 JavaScript error while loading.");
+  });
 });

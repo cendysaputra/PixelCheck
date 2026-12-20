@@ -37,6 +37,10 @@ export function toGithubAnnotations(run: RunReport, options: AnnotationOptions =
     const where = issue.designNodeName ? `: ${issue.designNodeName}` : "";
     lines.push(`::${level} title=${property(`PixelCheck ${check}${where}`)}::${data(issue.message)}`);
   }
+  // Notes last, as notices: they explain issues (a font fell back, a login page) but fail nothing
+  for (const check of run.checks) {
+    for (const note of check.notes) lines.push(`::notice title=${property(`PixelCheck ${check.name}`)}::${data(note)}`);
+  }
   const shown = lines.slice(0, max);
   if (lines.length > max) shown.push(`::notice title=PixelCheck::${lines.length - max} more issues are in the report.`);
   return shown.length ? shown.join("\n") + "\n" : "";
