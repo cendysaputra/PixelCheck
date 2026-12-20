@@ -69,3 +69,13 @@ First version.
 - JUnit: failures show the design and page values and the element; notes go in each suite's output.
 - `report.json` has a `reportVersion` and the time each check took; a stopped run says how many checks were planned.
 
+### Fixed
+
+- A Figma token pasted with curly quotes, an ellipsis or a non-breaking space is refused with a clear message instead of failing as a network error; Figma's own reason for a refusal is shown.
+- A frame Figma cannot render no longer stops the check; only the pixel diff is skipped. Renders cached by earlier versions are not reused.
+- A config file or `.env` file saved with a byte order mark (Windows Notepad) is read correctly.
+- A viewport with an extra zero and empty selectors are config errors instead of failed checks; `--skip` that leaves nothing to run says so.
+- A page with a flagged layer never scores 100.
+- `PIXELCHECK_CHROMIUM` from `--env-file` is used.
+- `report.md` lists page, design and totals on separate lines and escapes notes; the JUnit matching-layer count ignores the page-wide pixel diff.
+
