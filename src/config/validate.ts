@@ -27,6 +27,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     problems.push("visual.maxDiffPercent must be between 0 and 100.");
   }
   if (!(config.cacheMinutes >= 0)) problems.push("cacheMinutes must not be negative.");
+  problems.push(...ruleProblems(config.disabledRules));
   if (!Number.isInteger(config.concurrency) || config.concurrency < 1 || config.concurrency > 16) {
     problems.push("concurrency must be a whole number from 1 to 16.");
   }

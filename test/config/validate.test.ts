@@ -167,4 +167,10 @@ describe("assertValidConfig", () => {
       'Check "home": unknown issue kind "letterspacing" in disabledRules (did you mean "letter-spacing"?).',
     ]);
   });
+
+  it("checks the issue kinds in the top-level disabledRules", () => {
+    expect(findConfigProblems(mergeConfig({ disabledRules: ["colour" as never], checks: [check] }))).toEqual([
+      'unknown issue kind "colour" in disabledRules (did you mean "color"?).',
+    ]);
+  });
 });
