@@ -1,4 +1,6 @@
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { withEnvFile } from "../../config/env-file.js";
 import { findConfigFile, loadConfigFile } from "../../config/load.js";
 import { mergeConfig } from "../../config/merge.js";
 import { findConfigProblems } from "../../config/validate.js";
@@ -12,6 +14,8 @@ import { resolveToken } from "../token.js";
 export const DOCTOR_OPTIONS = {
   help: { type: "boolean", short: "h" },
   offline: { type: "boolean" },
+  config: { type: "string", short: "c" },
+  "env-file": { type: "string" },
 } as const;
 
 export interface DoctorDeps {
@@ -31,6 +35,7 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
     io.stdout(DOCTOR_HELP);
     return EXIT.ok;
   }
+  if (values["env-file"]) io = { ...io, env: withEnvFile(resolve(io.cwd, values["env-file"]), io.env) };
   const results: Array<[Status, string]> = [];
 
   const node = deps.nodeVersion ?? process.versions.node;
@@ -58,8 +63,10 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
     }
   }
 
-  const file = findConfigFile(io.cwd);
-  if (!file) {
+  const file = values.config ? resolve(io.cwd, values.config) : findConfigFile(io.cwd);
+  if (file && !existsSync(file)) {
+    results.push(["fail", `${file} does not exist.`]);
+  } else if (!file) {
     results.push(["warn", "No pixelcheck.config.json here. Run pixelcheck init, or pass --url and --figma to compare."]);
   } else {
     try {

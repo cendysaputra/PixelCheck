@@ -59,4 +59,30 @@ describe("doctor", () => {
     expect(offline.out()).toContain("not tested with --offline");
     rmSync(empty, { recursive: true, force: true });
   });
+
+  it("reads the token from --env-file and checks the config given with -c", async () => {
+    const other = mkdtempSync(join(tmpdir(), "pixelcheck-doctor-env-"));
+    writeFileSync(join(other, ".env.qa"), "FIGMA_TOKEN=figd_from_file\nSITE_URL=https://qa.test\n");
+    writeFileSync(join(other, "qa.json"), JSON.stringify({ checks: [{ name: "home", url: "${SITE_URL}/", design: "d.json" }] }));
+    const io = memoryIO(other, {});
+    const seen: string[] = [];
+    const code = await main(["doctor", "--env-file", ".env.qa", "-c", "qa.json"], io, {
+      nodeVersion: "20.18.0",
+      chromiumPath: async () => browser,
+      figmaMe: async (token) => {
+        seen.push(token);
+        return { handle: "cendi" };
+      },
+    });
+    expect(seen).toEqual(["figd_from_file"]);
+    expect(io.out()).toContain("qa.json is valid (1 check)");
+    expect(code).toBe(0);
+  });
+
+  it("fails when the config given with -c does not exist", async () => {
+    const io = memoryIO(dir, {});
+    const code = await main(["doctor", "--offline", "-c", "nope.json"], io, { nodeVersion: "22.0.0", chromiumPath: async () => browser });
+    expect(io.out()).toContain("nope.json does not exist.");
+    expect(code).toBe(3);
+  });
 });

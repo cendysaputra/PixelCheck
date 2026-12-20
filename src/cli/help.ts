@@ -94,9 +94,14 @@ Options
 
 export const DOCTOR_HELP = `pixelcheck doctor: check that everything PixelCheck needs is in place
 
-  pixelcheck doctor [--offline]
+  pixelcheck doctor [--offline] [-c pixelcheck.config.json] [--env-file .env]
 
 Checks the Node version, that Playwright's Chromium is installed, that FIGMA_TOKEN is set and
-accepted by Figma (skipped with --offline), and that pixelcheck.config.json in this folder is valid.
+accepted by Figma (skipped with --offline), and that the config file is valid.
 Exits with 3 when something needs fixing.
+
+Options:
+      --offline          Do not ask Figma whether the token works
+  -c, --config <file>    Config file to check (default: pixelcheck.config.json in this folder)
+      --env-file <file>  Read FIGMA_TOKEN and the config's variables from a .env file
 `;
