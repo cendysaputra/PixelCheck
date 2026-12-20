@@ -35,5 +35,7 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const { elements } = await capture();
     expect(elements.find((e) => e.tag === "input")?.text).toBe("Your email");
     expect(elements.find((e) => e.tag === "textarea")?.text).toBe("Your message");
+    // Compared in the placeholder's own colour, not the colour typed text would get
+    expect(elements.find((e) => e.tag === "input")?.color).toEqual({ r: 156, g: 163, b: 175, a: 1 });
   });
 });

@@ -191,12 +191,14 @@ export function extractElements(options: ExtractOptions): ExtractResult {
       // Include inline children only when the element has text of its own
       const withInline = hasOwnText(el);
       let text = textOf(el, withInline).replace(/\s+/g, " ").trim();
+      let placeholderColor: string | null = null;
       const tag = el.tagName.toLowerCase();
       if (!text && (tag === "input" || tag === "button" || tag === "textarea")) {
         // A typed value, or else the placeholder that a design of an empty field shows
         const field = el as HTMLInputElement;
         const hiddenType = tag === "input" && ["hidden", "password", "checkbox", "radio", "file", "range", "color"].includes(field.type);
         if (!hiddenType) text = String(field.value || field.placeholder || "").trim();
+        if (!hiddenType && !field.value && field.placeholder) placeholderColor = getComputedStyle(el, "::placeholder").color;
       }
       const border = mainBorder(style);
       elements.push({
@@ -209,7 +211,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         depth,
         text,
         styles: {
-          color: style.color,
+          color: placeholderColor ?? style.color,
           backgroundColor: style.backgroundColor,
           backgroundImage: style.backgroundImage,
           fontFamily: style.fontFamily,
