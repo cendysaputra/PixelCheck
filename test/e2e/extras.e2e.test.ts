@@ -16,4 +16,12 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(elements.some((e) => e.text === "Skip to content")).toBe(false);
     expect(elements.some((e) => e.text === "Hidden label")).toBe(false);
   });
+
+  it("reads an inline SVG as one element, without its shapes", async () => {
+    const { elements } = await capture();
+    const icons = elements.filter((e) => e.tag === "svg");
+    expect(icons).toHaveLength(1);
+    expect(icons[0]?.box).toMatchObject({ width: 48, height: 48 });
+    expect(elements.some((e) => e.tag === "rect" || e.tag === "circle" || e.tag === "path")).toBe(false);
+  });
 });

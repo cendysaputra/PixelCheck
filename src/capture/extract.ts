@@ -229,6 +229,8 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         figmaHint: el.getAttribute("data-figma"),
       });
     }
+    // An inline SVG is one picture; its paths and shapes are not page elements to compare
+    if (el.namespaceURI === "http://www.w3.org/2000/svg") return;
     for (const child of Array.from(el.children)) walk(child, myId, sized && !hidden ? depth + 1 : depth, opacity);
   };
 
