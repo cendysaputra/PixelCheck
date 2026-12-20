@@ -1,4 +1,5 @@
 import { join, relative, resolve } from "node:path";
+import { withEnvFile } from "../../config/env-file.js";
 import { ConfigError, PixelCheckError } from "../../errors.js";
 import { selectChecks } from "../../run/run.js";
 import { resolveCompareConfig } from "../compare-config.js";
@@ -20,6 +21,7 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
     io.stdout(SNAPSHOT_HELP);
     return EXIT.ok;
   }
+  if (values["env-file"]) io = { ...io, env: withEnvFile(resolve(io.cwd, values["env-file"]), io.env) };
   if (values.all) return snapshotAll(values, io, deps);
   if (!values.figma) throw new ConfigError("snapshot needs --figma <frame link>, or --all to refresh the snapshots in the config.", "Run pixelcheck snapshot --help.");
   if (!values.out) throw new ConfigError("snapshot needs --out <file>, e.g. designs/home.json.");

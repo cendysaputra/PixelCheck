@@ -27,6 +27,7 @@ For one page, without a config file:
 
 Options
   -c, --config <file>      Config file to use
+      --env-file <file>    Read variables (FIGMA_TOKEN, SITE_URL, …) from a .env file
   -u, --url <url>          Page to check (makes a one-off check)
   -f, --figma <link>       Figma frame link, from "Copy link to selection"
   -d, --design <file>      Design snapshot to use instead of --figma
@@ -64,6 +65,7 @@ Options
   -o, --out <file>           Where to write the snapshot (required)
       --all                  Refresh every snapshot listed in the config instead
   -c, --config <file>        Config file to use with --all
+      --env-file <file>      Read variables such as FIGMA_TOKEN from a .env file
       --only <name>          With --all, refresh only this check (repeatable)
       --no-image             Leave out the PNG render (no pixel diff later)
       --ignore-layer <glob>  Drop layers by name, e.g. "Annotations/*" (repeatable)

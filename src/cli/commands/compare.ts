@@ -1,4 +1,5 @@
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
+import { withEnvFile } from "../../config/env-file.js";
 import { toConsole } from "../../report/console.js";
 import { checkReportFailed } from "../../report/totals.js";
 import { writeReports } from "../../report/write.js";
@@ -21,6 +22,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     io.stdout(COMPARE_HELP);
     return EXIT.ok;
   }
+  if (values["env-file"]) io = { ...io, env: withEnvFile(resolve(io.cwd, values["env-file"]), io.env) };
   const { config, file } = resolveCompareConfig(values, io.cwd, io.env);
   const logger = createLogger({
     level: values.quiet ? "error" : values.verbose ? "debug" : "info",

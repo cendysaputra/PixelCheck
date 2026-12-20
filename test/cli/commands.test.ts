@@ -74,6 +74,13 @@ describe("snapshot", () => {
     rmSync(project, { recursive: true, force: true });
   });
 
+  it("reads the token from a .env file with --env-file", async () => {
+    writeFileSync(join(dir, ".env.test"), "FIGMA_TOKEN=figd_from_env_file\n");
+    const code = await main(["snapshot", "--figma", link, "--out", "designs/env.json", "--env-file", ".env.test"], memoryIO(dir), { fetch });
+    expect(code).toBe(0);
+    expect(fetch).toHaveBeenLastCalledWith(link, expect.objectContaining({ token: "figd_from_env_file" }));
+  });
+
   it("needs a link, an output file and a token", async () => {
     for (const args of [["snapshot", "--out", "x.json"], ["snapshot", "--figma", link]]) {
       expect(await main(args, memoryIO(dir, { FIGMA_TOKEN: "t" }), { fetch })).toBe(2);

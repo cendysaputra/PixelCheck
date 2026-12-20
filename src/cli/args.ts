@@ -3,6 +3,7 @@ import { ConfigError } from "../errors.js";
 
 export const COMPARE_OPTIONS = {
   config: { type: "string", short: "c" },
+  "env-file": { type: "string" },
   url: { type: "string", short: "u" },
   figma: { type: "string", short: "f" },
   design: { type: "string", short: "d" },
@@ -30,6 +31,7 @@ export const SNAPSHOT_OPTIONS = {
   out: { type: "string", short: "o" },
   all: { type: "boolean" },
   config: { type: "string", short: "c" },
+  "env-file": { type: "string" },
   only: { type: "string", multiple: true },
   "no-image": { type: "boolean" },
   "ignore-layer": { type: "string", multiple: true },
