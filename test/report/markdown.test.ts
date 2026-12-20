@@ -64,4 +64,12 @@ describe("toMarkdown", () => {
     expect(md).toMatch(/…and \d+ more\./);
     expect(toMarkdown(buildRunReport([sampleCheck()], "error", "0.1.0"), { maxLength: 100 }).length).toBeLessThanOrEqual(100);
   });
+
+  it("folds long tables away so the comment stays short", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ ...SAMPLE_ISSUES[0]!, designNodeName: `Layer ${i}` }));
+    const md = toMarkdown(buildRunReport([sampleCheck({ issues: many })], "error", "0.1.0"));
+    expect(md).toContain("<details><summary>12 differences</summary>\n\n| Severity |");
+    expect(md).toContain("\n\n</details>");
+    expect(toMarkdown(run)).not.toContain("<details>");
+  });
 });

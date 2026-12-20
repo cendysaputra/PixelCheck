@@ -9,6 +9,8 @@ export interface MarkdownOptions {
   maxIssues?: number;
   /** Hide info issues */
   hideInfo?: boolean;
+  /** Tables with more rows than this are folded in a <details> block (default 10) */
+  collapseAfter?: number;
   /** Longest output in characters; tables are cut to fit (default 60000, under GitHub's 65536 limit for a comment) */
   maxLength?: number;
 }
@@ -43,6 +45,9 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
     return lines.join("\n");
   }
   const max = options.maxIssues ?? Infinity;
+  // Long tables fold away so a PR comment stays readable; GitHub needs the blank lines around the table
+  const fold = issues.length > (options.collapseAfter ?? 10);
+  if (fold) lines.push("", `<details><summary>${plural(issues.length, "difference")}</summary>`);
   lines.push("", "| Severity | Layer | Issue | Expected | Actual |", "| --- | --- | --- | --- | --- |");
   for (const i of issues.slice(0, max)) {
     lines.push(
@@ -50,6 +55,7 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
     );
   }
   if (issues.length > max) lines.push("", `…and ${issues.length - max} more.`);
+  if (fold) lines.push("", "</details>");
   return lines.join("\n");
 }
 
