@@ -8,6 +8,16 @@ Before PixelCheck can say "this heading is 2px too low", it has to know which el
 
 Everything else is left alone: groups, decorative vectors, and frames that only hold other layers. A text layer or box with no partner is reported as missing.
 
+Text layers listed in a check's `dynamicText` skip the text pass: their words change on the page (a date, a price, a user name), so they pair with the text element in the same place instead, and only their style is compared.
+
+## What counts as page text
+
+- An element's own text, plus links and other inline elements inside its sentence.
+- The placeholder of an empty input or textarea (in the placeholder's colour), and the chosen option of a select.
+- Text inside web components with an open shadow root.
+
+Left out: text only screen readers get (WordPress `.screen-reader-text`, Tailwind `sr-only`), elements that sit outside the page such as off-canvas menus, the shapes inside an inline SVG (the SVG itself is one element), and anything matched by `ignore` or hidden with `hide`.
+
 One element may pair with both a text layer and a box layer. A button is often a single `<a>` on the page but a frame plus a label in Figma.
 
 ## When pairing goes wrong
@@ -40,7 +50,7 @@ Pairing works best when the design file is tidy. These habits help:
 - **Real copy in the design.** Lorem ipsum in Figma and real text on the page cannot pair by text. Fill the design with the final copy, or tag the elements.
 - **Unique names for boxes you care about.** "Card", "Card", "Card" makes tags ambiguous; "Card / Starter", "Card / Pro" does not.
 - **Annotations in their own group.** Put redlines, notes and grids in a group such as `Annotations` and skip it with `"ignoreLayers": ["Annotations*"]`.
-- **Hide what is not built.** Layers hidden in Figma are skipped, so a hidden "old hero" does not show up as missing.
+- **Hide what is not built.** Layers hidden in Figma, set to 0% opacity, or lying outside the frame (or outside a parent frame with Clip content on) are skipped, so a parked "old hero" does not show up as missing.
 - **One frame per breakpoint.** A 1440px frame and a 390px frame are two checks with two viewports, not one.
 
 ## Coordinates
