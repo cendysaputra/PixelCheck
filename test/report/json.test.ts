@@ -13,4 +13,10 @@ describe("toJson", () => {
     expect(parsed.totals.errors).toBe(1);
     expect(JSON.stringify(parsed)).not.toContain('"type":"Buffer"');
   });
+
+  it("starts with the report layout version, for scripts that read it", () => {
+    const text = toJson(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(JSON.parse(text).reportVersion).toBe(1);
+    expect(text.startsWith('{\n  "reportVersion": 1,')).toBe(true);
+  });
 });
