@@ -132,6 +132,9 @@ describe("main", () => {
     const flagged = memoryIO(dir);
     await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "gh", "--annotations"], flagged, { capture });
     expect(flagged.out()).toContain("::error");
+    const off = memoryIO(dir, { GITHUB_ACTIONS: "true" });
+    await main(["--url", "http://localhost:3000", "--design", "landing.json", "--out", "gh", "--no-annotations"], off, { capture });
+    expect(off.out()).not.toContain("::error");
   });
 
   it("suggests the command that was meant", async () => {
