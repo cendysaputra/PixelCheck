@@ -49,6 +49,13 @@ describe("loadConfigFile", () => {
     expect(c.checks?.[0]?.design).toBe(join(dir, "designs", "home.json"));
   });
 
+  it("reads a config file saved with a byte order mark", () => {
+    const dir = tempDir();
+    const file = join(dir, "pixelcheck.config.json");
+    writeFileSync(file, '\uFEFF{ "failOn": "warning" }');
+    expect(loadConfigFile(file, {}).failOn).toBe("warning");
+  });
+
   it("reports invalid JSON and non-object files", () => {
     const dir = tempDir();
     const bad = join(dir, "bad.json");

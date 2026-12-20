@@ -44,7 +44,8 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   if (seen.includes(full)) throw new ConfigError(`Config files extend each other in a loop: ${[...seen, full].join(" -> ")}.`);
   let raw: string;
   try {
-    raw = readFileSync(path, "utf8");
+    // Editors on Windows may save with a byte order mark, which JSON.parse refuses
+    raw = readFileSync(path, "utf8").replace(/^\uFEFF/, "");
   } catch {
     throw new ConfigError(`Cannot read config file ${path}.`);
   }
