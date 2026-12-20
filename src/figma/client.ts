@@ -28,6 +28,8 @@ export interface FigmaClientOptions {
 export interface ImageOptions {
   scale?: number;
   format?: "png" | "jpg" | "svg";
+  /** Render exactly the node's own bounds, without the extra room drop shadows and blurs take (default true) */
+  absoluteBounds?: boolean;
 }
 
 /** Max Retry-After wait */
@@ -81,6 +83,7 @@ export class FigmaClient {
       format: options.format ?? "png",
       scale: String(options.scale ?? 1),
     });
+    if (options.absoluteBounds ?? true) params.set("use_absolute_bounds", "true");
     const res = (await this.getJson(`/v1/images/${encodeURIComponent(fileKey)}?${params}`)) as FigmaImagesResponse;
     if (res.err) throw new FigmaError(`Figma could not render the image: ${res.err}`);
     return res.images;

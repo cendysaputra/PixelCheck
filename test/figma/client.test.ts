@@ -44,6 +44,8 @@ describe("FigmaClient", () => {
     const client = new FigmaClient({ token: "t", fetch: ok.fn, sleep: noSleep });
     expect(await client.getImageUrls("KEY", ["1:2"], { scale: 2 })).toEqual({ "1:2": "https://s3/x.png" });
     expect(ok.calls[0]?.url).toContain("scale=2");
+    // Same size as the frame, so the pixel diff lines up even with drop shadows
+    expect(ok.calls[0]?.url).toContain("use_absolute_bounds=true");
 
     const bad = fakeFetch([{ status: 200, body: { err: "boom", images: {} } }]);
     const client2 = new FigmaClient({ token: "t", fetch: bad.fn, sleep: noSleep });
