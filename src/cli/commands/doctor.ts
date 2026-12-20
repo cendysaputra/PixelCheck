@@ -43,7 +43,7 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
   results.push(major >= 20 ? ["ok", `Node ${node}`] : ["fail", `Node ${node} is too old; PixelCheck needs Node 20 or newer.`]);
 
   try {
-    const path = await (deps.chromiumPath ?? defaultChromiumPath)();
+    const path = await (deps.chromiumPath ?? (() => defaultChromiumPath(io.env)))();
     results.push(existsSync(path) ? ["ok", `Chromium at ${path}`] : ["fail", `Chromium is not installed (looked for ${path}). Run: npx playwright install chromium`]);
   } catch (err) {
     results.push(["fail", `Playwright is not usable: ${(err as Error).message.split("\n")[0]}. Run: npm install playwright`]);
@@ -87,8 +87,8 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
   return results.some(([status]) => status === "fail") ? EXIT.error : EXIT.ok;
 }
 
-async function defaultChromiumPath(): Promise<string> {
-  if (process.env.PIXELCHECK_CHROMIUM) return process.env.PIXELCHECK_CHROMIUM;
+async function defaultChromiumPath(env: NodeJS.ProcessEnv): Promise<string> {
+  if (env.PIXELCHECK_CHROMIUM) return env.PIXELCHECK_CHROMIUM;
   const { chromium } = await import("playwright");
   return chromium.executablePath();
 }

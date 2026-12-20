@@ -1,5 +1,6 @@
 import { join, relative, resolve } from "node:path";
 import { withEnvFile } from "../../config/env-file.js";
+import { launchBrowser } from "../../capture/browser.js";
 import { ConfigError } from "../../errors.js";
 import { toConsole } from "../../report/console.js";
 import { toGithubAnnotations } from "../../report/github.js";
@@ -52,7 +53,8 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   });
   const run = await runAll(config, {
     capture: deps.capture,
-    launch: deps.launch,
+    // PIXELCHECK_CHROMIUM may come from --env-file, which only this command's environment has
+    launch: deps.launch ?? (io.env.PIXELCHECK_CHROMIUM ? () => launchBrowser({ executablePath: io.env.PIXELCHECK_CHROMIUM }) : undefined),
     signal: controller.signal,
     only: splitList(values.only),
     skip: splitList(values.skip),
