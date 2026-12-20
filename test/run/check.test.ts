@@ -4,7 +4,7 @@ import { solidPng, writePng } from "../../src/compare/image.js";
 import { mergeConfig } from "../../src/config/merge.js";
 import { normalizeFrame } from "../../src/figma/normalize.js";
 import type { DesignSnapshot } from "../../src/figma/snapshot.js";
-import { runCheck } from "../../src/run/check.js";
+import { looksLikeLogin, runCheck } from "../../src/run/check.js";
 import { createLogger } from "../../src/util/logger.js";
 import { landingFrame } from "../helpers/fixtures.js";
 import { landingPage } from "../helpers/landing-page.js";
@@ -124,6 +124,19 @@ describe("runCheck", () => {
     const capture = fakeCapture();
     await runCheck({ ...check, storageState: "/tmp/auth.json" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ storageState: "/tmp/auth.json" });
+  });
+
+  it("notes when the page sent the browser to a login page", async () => {
+    const capture = vi.fn(async (url: string, options?: unknown) => ({
+      ...(await fakeCapture()(url, options)),
+      finalUrl: "https://staging.test/wp-login.php?redirect_to=%2Fpricing",
+    }));
+    const report = await runCheck({ ...check, url: "https://staging.test/pricing" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(report.notes.some((n) => n.includes("sent the browser to a login page"))).toBe(true);
+    expect(looksLikeLogin("https://x.test/account/login")).toBe(true);
+    expect(looksLikeLogin("https://x.test/auth/callback")).toBe(true);
+    expect(looksLikeLogin("https://x.test/blog/login-tips-for-users")).toBe(false);
+    expect(looksLikeLogin("https://x.test/pricing")).toBe(false);
   });
 
   it("adds the pixel diff when the design has a render", async () => {

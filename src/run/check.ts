@@ -31,6 +31,16 @@ export interface RunCheckOptions {
 
 type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes">;
 
+/** A URL of a login page: WordPress, and the usual /login, /signin and /auth paths */
+export function looksLikeLogin(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return /(?:^|\/)(?:wp-login\.php|login|log-in|signin|sign-in|sso|auth)(?:\/|\.|$)/i.test(u.pathname) || /[?&]redirect_to=/.test(u.search);
+  } catch {
+    return false;
+  }
+}
+
 /** Top-level tolerances with the check's own laid over them, field by field */
 export function checkTolerances(base: Tolerances, own: CheckConfig["tolerances"]): Tolerances {
   if (!own) return base;
@@ -90,6 +100,11 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
   let images: CheckImages = { page: page.screenshot };
   let visual: CheckReport["visual"];
 
+  if (looksLikeLogin(page.finalUrl) && !looksLikeLogin(check.url)) {
+    notes.push(
+      `The page sent the browser to a login page (${redact(page.finalUrl)}), so the login form was compared, not the page. Set auth, headers or storageState for this check.`,
+    );
+  }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
   if (Math.abs(page.rootBox.width - design.frame.width) > 1) {
     notes.push(
