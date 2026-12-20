@@ -56,12 +56,15 @@ First version.
 - `--env-file` reads variables from a `.env` file; `${NAME:-fallback}` gives a variable a default; `extends` starts a config from a shared one; `PIXELCHECK_CACHE_DIR` moves the Figma cache.
 - Ctrl+C stops after the checks in progress and still writes the reports (exit code 130); each check's time is shown.
 - An unknown command suggests the right one, and `--verbose` logs how layers were paired.
+- `compare --open` opens the HTML report when the run ends; `doctor` takes `--env-file` and `-c`.
+- The Figma cache folder holds its own `.gitignore`, and reports an earlier run wrote in formats no longer asked for are removed.
 
 ### Reports
 
 - New `csv` format: `issues.csv` with one row per issue, safe to open in a spreadsheet.
 - Inside GitHub Actions, issues and notes are printed as annotations (`--no-annotations` turns them off).
-- HTML: issues can be filtered by kind, reached with the keyboard, and their selector copied; printing includes every issue.
+- HTML: issues can be filtered by kind, reached with the keyboard, and their selector copied (also where the browser has no clipboard API); printing includes every issue.
+- The terminal says how many info notes it left out, and `snapshot --all` ends with a count of updated and unchanged files.
 - Markdown: long tables fold away, the report is cut to fit a GitHub comment, and notes are escaped like the rest of the page text.
 - JUnit: failures show the design and page values and the element; notes go in each suite's output.
 - `report.json` has a `reportVersion` and the time each check took; a stopped run says how many checks were planned.
