@@ -22,11 +22,12 @@ Want to see a report before setting anything up? Clone the repo and run `npm ins
 | Check | How |
 | --- | --- |
 | Text colour, background, border colour | CIEDE2000 ΔE, so "looks the same" means the same |
-| Font family, size, weight, line height, letter spacing, case | Computed style against the Figma text style |
+| Font family, size, weight, line height, letter spacing, case, italic, underline | Computed style against the Figma text style |
 | Position and size | Against the layer's box in the frame |
 | Padding and gap | Against auto-layout padding and item spacing |
 | Spacing between neighbours | Vertical and horizontal gaps between sibling layers |
-| Corner radius, border width | Against the layer's radius and stroke |
+| Corner radius, border width, drop shadow | Against the layer's radius, stroke and shadow effect |
+| Broken images | A design image whose `<img>` did not load on the page |
 | Text content | Typos and copy that changed after the design |
 | Missing layers | Design layers with nothing on the page |
 | Pixel diff | Figma render against the screenshot, as a share of the frame |
@@ -102,10 +103,12 @@ Then `npx pixelcheck compare` runs every check, or `--only pricing` runs one. `$
 | Command | Does |
 | --- | --- |
 | `pixelcheck compare` | Checks pages against frames, writes the report, exits 1 if a check fails |
+| `pixelcheck compare --dry-run` | Checks the config and lists what would run, without a browser or Figma |
 | `pixelcheck snapshot --figma <link> --out designs/home.json` | Saves a frame (layers and render) so checks run without a token |
-| `pixelcheck init` | Writes a starter `pixelcheck.config.json` |
+| `pixelcheck snapshot --all` | Refreshes the snapshot of every check that has both `figma` and `design` |
+| `pixelcheck init [--url <page> --figma <link>]` | Writes a starter `pixelcheck.config.json`, with the first check filled in |
 
-`pixelcheck <command> --help` lists the options. Exit codes: 0 passed, 1 a check failed at `failOn`, 2 bad options or config, 3 Figma or the browser failed.
+`pixelcheck <command> --help` lists the options. Exit codes: 0 passed, 1 a check failed at `failOn`, 2 bad options or config, 3 Figma or the browser failed, 130 stopped with Ctrl+C (the report still holds the checks that finished).
 
 ## How layers are paired
 
@@ -173,6 +176,9 @@ See [examples/api.mjs](examples/api.mjs).
 - Animations are frozen and the page is scrolled once before capture, so lazy images load.
 - Staging sites behind a header, basic auth or a login form: see [Staging sites behind a login](docs/configuration.md#staging-sites-behind-a-login).
 - Many pages? `"concurrency": 3` (or `-j 3`) checks three at a time in one browser.
+- Inside GitHub Actions the issues also show as annotations on the pull request (`--no-annotations` turns that off).
+- Dates, prices and other text that changes: list the layers in `dynamicText` and only their style is compared.
+- Web components with an open shadow root, placeholders of empty fields and the chosen option of a select are read like any other text; screen-reader-only text, off-canvas menus and the inside of inline SVGs are skipped.
 - WordPress and Elementor tips are in [docs/wordpress.md](docs/wordpress.md). Ada juga panduan singkat dalam Bahasa Indonesia: [docs/panduan-id.md](docs/panduan-id.md).
 
 ## License
