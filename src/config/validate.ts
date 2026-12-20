@@ -72,6 +72,12 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     }
     if (check.viewport && (!(check.viewport.width > 0) || !(check.viewport.height > 0))) {
       problems.push(`${label}: viewport width and height must be positive.`);
+    } else if (check.viewport && (check.viewport.width > MAX_VIEWPORT || check.viewport.height > MAX_VIEWPORT)) {
+      // 14400 for 1440 is the usual slip; such a window would also take a huge amount of memory
+      problems.push(`${label}: viewport ${check.viewport.width}×${check.viewport.height} is larger than ${MAX_VIEWPORT} pixels; check for an extra zero.`);
+    }
+    for (const key of ["hide", "remove", "click", "ignore"] as const) {
+      if (check[key]?.some((sel) => !sel.trim())) problems.push(`${label}: ${key} has an empty selector.`);
     }
     if (check.delay !== undefined && check.delay < 0) problems.push(`${label}: delay must not be negative.`);
     if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
@@ -83,6 +89,9 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
 
   return problems;
 }
+
+/** Widest or tallest browser window a check may ask for */
+const MAX_VIEWPORT = 10_000;
 
 /** Assert valid config */
 export function assertValidConfig(config: PixelCheckConfig): void {

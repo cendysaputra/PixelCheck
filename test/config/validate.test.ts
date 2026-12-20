@@ -43,6 +43,17 @@ describe("findConfigProblems", () => {
     expect(p).toHaveLength(2);
   });
 
+  it("flags a viewport with an extra zero and empty selectors", () => {
+    const p = findConfigProblems(
+      mergeConfig({ checks: [{ ...check, viewport: { width: 14400, height: 900 }, hide: ["#cookie", " "], click: [""] }] }),
+    );
+    expect(p).toEqual([
+      'Check "home": viewport 14400×900 is larger than 10000 pixels; check for an extra zero.',
+      'Check "home": hide has an empty selector.',
+      'Check "home": click has an empty selector.',
+    ]);
+  });
+
   it("accepts a root selector and flags an empty one", () => {
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, root: "#pricing" }] }))).toEqual([]);
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, root: " " }] }))).toEqual([
