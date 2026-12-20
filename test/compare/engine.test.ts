@@ -4,6 +4,7 @@ import { mergeConfig } from "../../src/config/merge.js";
 import { normalizeFrame } from "../../src/figma/normalize.js";
 import { landingFrame } from "../helpers/fixtures.js";
 import { landingPage } from "../helpers/landing-page.js";
+import { designNode, element } from "../helpers/page.js";
 
 describe("compareDesign", () => {
   const design = normalizeFrame(landingFrame(), { ignoreLayers: ["Decoration/*"] });
@@ -36,5 +37,31 @@ describe("compareDesign", () => {
   it("drops disabled rules", () => {
     const quiet = compareDesign({ design, elements: landingPage(), config: mergeConfig({ disabledRules: ["color", "missing"] }) });
     expect(quiet.issues.some((i) => i.kind === "color" || i.kind === "missing")).toBe(false);
+  });
+});
+
+describe("foldInheritedShifts", () => {
+  const b = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+  const fill = { r: 37, g: 99, b: 235, a: 1 };
+
+  it("reports a moved section once instead of every layer inside it", () => {
+    const design = [
+      designNode({ id: "root", depth: 0, box: b(0, 0, 1000, 1000) }),
+      designNode({ id: "sec", parentId: "root", name: "Pricing", background: fill, box: b(0, 200, 1000, 400) }),
+      designNode({ id: "t1", parentId: "sec", depth: 2, type: "text", name: "Title", text: "Plans", box: b(40, 240, 200, 40) }),
+      designNode({ id: "t2", parentId: "sec", depth: 2, type: "text", name: "Note", text: "Cancel any time", box: b(40, 300, 300, 24) }),
+      designNode({ id: "t3", parentId: "sec", depth: 2, type: "text", name: "Price", text: "Rp 99.000", box: b(40, 340, 200, 30) }),
+    ];
+    // The whole section is 40px lower; the price is 20px further off on top of that
+    const elements = [
+      element({ id: "e-sec", background: fill, box: b(0, 240, 1000, 400) }),
+      element({ id: "e-t1", text: "Plans", box: b(40, 280, 200, 40) }),
+      element({ id: "e-t2", text: "Cancel any time", box: b(40, 340, 300, 24) }),
+      element({ id: "e-t3", text: "Rp 99.000", box: b(40, 400, 200, 30) }),
+    ];
+    const { issues } = compareDesign({ design, elements, config: mergeConfig() });
+    const positions = issues.filter((i) => i.kind === "position");
+    expect(positions.map((i) => i.designNodeName).sort()).toEqual(["Price", "Pricing"]);
+    expect(positions.find((i) => i.designNodeName === "Pricing")?.message).toBe("Sits 40px lower than in the design. 2 layers inside moved with it.");
   });
 });
