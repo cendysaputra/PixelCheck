@@ -110,6 +110,13 @@ function notRunSection(check: CheckReport, id: string): string {
 </section>`;
 }
 
+/** Issues per kind, most first: shows at a glance whether a page is off in colour, spacing or type */
+function kindSummary(check: CheckReport): string {
+  const kinds = Object.entries(check.summary.byKind).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
+  if (kinds.length < 2) return "";
+  return `<div class="kinds muted">${kinds.map(([kind, n]) => `<span>${h(kind)} ${n}</span>`).join(" · ")}</div>`;
+}
+
 function checkSection(check: CheckReport, run: RunReport, id: string): string {
   if (check.error) return notRunSection(check, id);
   const s = check.summary;
@@ -129,6 +136,7 @@ function checkSection(check: CheckReport, run: RunReport, id: string): string {
 <div class="muted">${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}</div>
 </div>
 ${notes}
+${kindSummary(check)}
 <div class="body">${viewer(check)}${issueTable(check)}</div>
 ${unmatched}
 </section>`;

@@ -72,4 +72,9 @@ describe("pngSize", () => {
     expect(html).toContain('e.key === "Enter"');
     expect(html).toContain("tr.issue:focus-visible");
   });
+
+  it("sums up the issues per kind, most first", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(html).toMatch(/<div class="kinds muted"><span>(color|radius|missing) 1<\/span> · /);
+  });
 });
