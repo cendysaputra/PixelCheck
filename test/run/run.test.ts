@@ -45,6 +45,25 @@ const config = mergeConfig({
   ],
 });
 
+describe("selectChecks patterns", () => {
+  const many = mergeConfig({
+    checks: ["home-desktop", "home-mobile", "pricing-desktop"].map((name) => ({ name, url: "http://localhost/", design: "d.json" })),
+  });
+  const names = (list: Array<{ name: string }>) => list.map((c) => c.name);
+
+  it("picks checks by pattern and leaves out skipped ones", () => {
+    expect(names(selectChecks(many, ["home-*"]))).toEqual(["home-desktop", "home-mobile"]);
+    expect(names(selectChecks(many, ["*-DESKTOP"]))).toEqual(["home-desktop", "pricing-desktop"]);
+    expect(names(selectChecks(many, [], ["*-mobile"]))).toEqual(["home-desktop", "pricing-desktop"]);
+    expect(names(selectChecks(many, ["home-*"], ["home-mobile"]))).toEqual(["home-desktop"]);
+  });
+
+  it("rejects a pattern or skip name that matches nothing", () => {
+    expect(() => selectChecks(many, ["about-*"])).toThrow(/No check named "about-\*"/);
+    expect(() => selectChecks(many, [], ["contact"])).toThrow(/No check named "contact"/);
+  });
+});
+
 describe("selectChecks", () => {
   it("filters by name and rejects unknown names", () => {
     expect(selectChecks(config, ["about"]).map((c) => c.name)).toEqual(["about"]);

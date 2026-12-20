@@ -31,7 +31,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   });
   if (file) logger.debug(`Using ${file}`);
   if (values["dry-run"]) {
-    io.stdout(describeChecks(config, splitList(values.only), file));
+    io.stdout(describeChecks(config, splitList(values.only), file, splitList(values.skip)));
     return EXIT.ok;
   }
   if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
@@ -45,6 +45,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     ...deps,
     signal: controller.signal,
     only: splitList(values.only),
+    skip: splitList(values.skip),
     token: await resolveToken(values, io),
     cacheDir: cacheDirFor(io),
     logger,
@@ -69,8 +70,8 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
 }
 
 /** What a run would do, without opening a browser or calling Figma */
-export function describeChecks(config: PixelCheckConfig, only: string[], file: string | null): string {
-  const checks = selectChecks(config, only);
+export function describeChecks(config: PixelCheckConfig, only: string[], file: string | null, skip: string[] = []): string {
+  const checks = selectChecks(config, only, skip);
   const lines = [`Config ${file ?? "from flags"} is valid. ${checks.length} check${checks.length === 1 ? "" : "s"} would run:`];
   for (const c of checks) {
     const design = c.design ? `snapshot ${c.design}` : `Figma ${c.figma}`;

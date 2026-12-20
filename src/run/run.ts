@@ -6,6 +6,7 @@ import { fetchDesign } from "../figma/fetch-design.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
 import type { CheckConfig } from "../config/types.js";
 import { ConfigError, PixelCheckError } from "../errors.js";
+import { globToRegExp } from "../util/glob.js";
 import { closestMatch } from "../util/text.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
 import { buildRunReport } from "../report/totals.js";
@@ -15,8 +16,10 @@ import { type RunCheckOptions, runCheck } from "./check.js";
 import { pixelcheckVersion } from "./version.js";
 
 export interface RunOptions extends Omit<RunCheckOptions, "design" | "browser"> {
-  /** Selected check names */
+  /** Selected check names; * matches anything */
   only?: string[];
+  /** Check names to leave out; * matches anything */
+  skip?: string[];
   browser?: Browser;
   /** Fake launcher hook */
   launch?: () => Promise<Browser>;
@@ -29,24 +32,29 @@ export interface RunOptions extends Omit<RunCheckOptions, "design" | "browser"> 
   signal?: AbortSignal;
 }
 
-/** Select checks */
-export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: string[]) {
-  if (!only || only.length === 0) return config.checks;
-  const names = new Set(config.checks.map((c) => c.name));
-  const unknown = only.filter((n) => !names.has(n));
+/** Select checks by name; a name with * picks every check it matches (case-insensitive) */
+export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: string[], skip?: string[]) {
+  const names = config.checks.map((c) => c.name);
+  const unknown = [...(only ?? []), ...(skip ?? [])].filter((n) => !names.some((name) => nameMatches(name, n)));
   if (unknown.length > 0) {
-    const guesses = unknown.map((n) => closestMatch(n, [...names])).filter((g): g is string => Boolean(g));
+    const guesses = unknown.map((n) => closestMatch(n, names)).filter((g): g is string => Boolean(g));
     const hint = guesses.length ? `Did you mean ${guesses.map((g) => `"${g}"`).join(", ")}? ` : "";
-    throw new ConfigError(`No check named ${unknown.map((n) => `"${n}"`).join(", ")}.`, `${hint}Known checks: ${[...names].join(", ") || "none"}.`);
+    throw new ConfigError(`No check named ${unknown.map((n) => `"${n}"`).join(", ")}.`, `${hint}Known checks: ${names.join(", ") || "none"}.`);
   }
-  return config.checks.filter((c) => only.includes(c.name));
+  return config.checks.filter(
+    (c) => (!only || only.length === 0 || only.some((n) => nameMatches(c.name, n))) && !(skip ?? []).some((n) => nameMatches(c.name, n)),
+  );
+}
+
+function nameMatches(name: string, pattern: string): boolean {
+  return pattern.includes("*") ? globToRegExp(pattern).test(name) : name === pattern;
 }
 
 /** Run all checks */
 export async function runAll(config: PixelCheckConfig, options: RunOptions = {}): Promise<RunReport> {
   const log = options.logger ?? silentLogger;
   const startedAt = Date.now();
-  const checks = selectChecks(config, options.only);
+  const checks = selectChecks(config, options.only, options.skip);
   if (checks.length === 0) throw new ConfigError("There are no checks to run.", "Add one to pixelcheck.config.json, or pass --url and --figma.");
 
   // Checks of the same frame (often one long frame checked section by section with root) share one fetch
