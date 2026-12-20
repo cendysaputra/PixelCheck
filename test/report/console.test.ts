@@ -41,4 +41,10 @@ describe("toConsole", () => {
     expect(text).toContain("  Check the URL.");
     expect(text).toContain("2 checks, 2 failed, 1 could not run,");
   });
+
+  it("shows how long each check and the whole run took", () => {
+    const text = toConsole({ ...buildRunReport([sampleCheck({ durationMs: 4200 })], "error", "0.1.0"), durationMs: 65_400 });
+    expect(text).toContain("9/10 layers matched · 4.2s");
+    expect(text).toContain("1 check, 1 failed, 1 error, 1 warning in 65s");
+  });
 });

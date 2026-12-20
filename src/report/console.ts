@@ -20,6 +20,10 @@ function painter(enabled: boolean) {
   return (style: Style, text: string) => (enabled ? `\u001b[${CODES[style]}m${text}\u001b[0m` : text);
 }
 
+function seconds(ms: number): string {
+  return ms < 10_000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 1000)}s`;
+}
+
 /** Terminal summary */
 export function toConsole(run: RunReport, options: ConsoleOptions = {}): string {
   const paint = painter(options.color ?? false);
@@ -43,7 +47,8 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     lines.push(
       `${failed ? paint("red", "✖") : paint("green", "✔")} ${paint("bold", safe(check.name))} ` +
         paint("dim", `score ${s.score} · ${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched`) +
-        (check.visual ? paint("dim", ` · ${check.visual.diffPercent}% pixels differ`) : ""),
+        (check.visual ? paint("dim", ` · ${check.visual.diffPercent}% pixels differ`) : "") +
+        (check.durationMs > 0 ? paint("dim", ` · ${seconds(check.durationMs)}`) : ""),
     );
     for (const note of check.notes) lines.push(`  ${paint("yellow", "!")} ${safe(note)}`);
     const shown = check.issues.filter((i) => atLeast(i.severity, min));
@@ -60,7 +65,8 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     "",
     `${plural(t.checks, "check")}, ${t.failed} failed, ` +
       (t.notRun ? `${paint("red", `${t.notRun} could not run`)}, ` : "") +
-      `${paint(t.errors ? "red" : "dim", plural(t.errors, "error"))}, ${paint(t.warnings ? "yellow" : "dim", plural(t.warnings, "warning"))}`,
+      `${paint(t.errors ? "red" : "dim", plural(t.errors, "error"))}, ${paint(t.warnings ? "yellow" : "dim", plural(t.warnings, "warning"))}` +
+      (run.durationMs !== undefined ? paint("dim", ` in ${seconds(run.durationMs)}`) : ""),
   );
   return lines.join("\n") + "\n";
 }

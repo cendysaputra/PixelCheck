@@ -45,6 +45,7 @@ export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: st
 /** Run all checks */
 export async function runAll(config: PixelCheckConfig, options: RunOptions = {}): Promise<RunReport> {
   const log = options.logger ?? silentLogger;
+  const startedAt = Date.now();
   const checks = selectChecks(config, options.only);
   if (checks.length === 0) throw new ConfigError("There are no checks to run.", "Add one to pixelcheck.config.json, or pass --url and --figma.");
 
@@ -99,9 +100,9 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   const done = reports.filter((r): r is CheckReport => r !== undefined);
   if (done.length < checks.length) {
     log.warn(`Stopped after ${done.length} of ${checks.length} checks.`);
-    return { ...buildRunReport(done, config.failOn, pixelcheckVersion()), stopped: { planned: checks.length } };
+    return { ...buildRunReport(done, config.failOn, pixelcheckVersion()), durationMs: Date.now() - startedAt, stopped: { planned: checks.length } };
   }
-  return buildRunReport(reports, config.failOn, pixelcheckVersion());
+  return { ...buildRunReport(reports, config.failOn, pixelcheckVersion()), durationMs: Date.now() - startedAt };
 }
 
 /** Report for a check whose page or design could not be loaded */
