@@ -40,6 +40,17 @@ describe("compareDesign", () => {
   });
 });
 
+describe("severity overrides", () => {
+  it("changes how serious an issue kind is", () => {
+    const design = normalizeFrame(landingFrame(), { ignoreLayers: ["Decoration/*"] });
+    const plain = compareDesign({ design, elements: landingPage(), config: mergeConfig() });
+    const relaxed = compareDesign({ design, elements: landingPage(), config: mergeConfig({ severity: { color: "info", missing: "error" } }) });
+    expect(plain.issues.some((i) => i.kind === "color" && i.severity === "error")).toBe(true);
+    expect(relaxed.issues.filter((i) => i.kind === "color").every((i) => i.severity === "info")).toBe(true);
+    expect(relaxed.issues.filter((i) => i.kind === "missing").every((i) => i.severity === "error")).toBe(true);
+  });
+});
+
 describe("foldInheritedShifts", () => {
   const b = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
   const fill = { r: 37, g: 99, b: 235, a: 1 };

@@ -11,6 +11,7 @@ export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelChec
     if (layer.formats !== undefined) result.formats = [...layer.formats];
     if (layer.failOn !== undefined) result.failOn = layer.failOn;
     if (layer.disabledRules !== undefined) result.disabledRules = [...layer.disabledRules];
+    if (layer.severity) result.severity = { ...result.severity, ...layer.severity };
     if (layer.cacheMinutes !== undefined) result.cacheMinutes = layer.cacheMinutes;
     if (layer.concurrency !== undefined) result.concurrency = layer.concurrency;
     if (layer.visual) result.visual = { ...result.visual, ...stripUndefined(layer.visual) };
@@ -72,6 +73,7 @@ function stripUndefined<T extends object>(obj: T): Partial<T> {
 export function combineUserConfigs(base: UserConfig, top: UserConfig): UserConfig {
   const out: UserConfig = { ...base, ...stripUndefined(top) };
   if (base.visual || top.visual) out.visual = { ...base.visual, ...top.visual };
+  if (base.severity || top.severity) out.severity = { ...base.severity, ...top.severity };
   if (base.tolerances || top.tolerances) {
     const tolerances: NonNullable<UserConfig["tolerances"]> = { ...base.tolerances };
     for (const [key, value] of Object.entries(top.tolerances ?? {})) {

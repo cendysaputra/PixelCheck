@@ -29,6 +29,14 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
   }
   if (!(config.cacheMinutes >= 0)) problems.push("cacheMinutes must not be negative.");
   problems.push(...ruleProblems(config.disabledRules));
+  for (const [kind, level] of Object.entries(config.severity ?? {})) {
+    if (!(ISSUE_KINDS as readonly string[]).includes(kind)) {
+      const near = closestMatch(kind, ISSUE_KINDS);
+      problems.push(`severity: unknown issue kind "${kind}"${near ? ` (did you mean "${near}"?)` : ""}.`);
+    } else if (!["error", "warning", "info"].includes(level as string)) {
+      problems.push(`severity.${kind} must be "error", "warning" or "info".`);
+    }
+  }
   if (!Number.isInteger(config.concurrency) || config.concurrency < 1 || config.concurrency > 16) {
     problems.push("concurrency must be a whole number from 1 to 16.");
   }

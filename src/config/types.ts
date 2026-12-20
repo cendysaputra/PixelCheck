@@ -96,6 +96,8 @@ export interface PixelCheckConfig {
   tolerances: Tolerances;
   /** Disabled issue kinds */
   disabledRules: IssueKind[];
+  /** Severity per issue kind, replacing the rule's own */
+  severity: Partial<Record<IssueKind, Severity>>;
   visual: VisualConfig;
   /** Figma cache minutes */
   cacheMinutes: number;
@@ -108,7 +110,8 @@ export interface PixelCheckConfig {
 export type CheckDefaults = Partial<Omit<CheckConfig, "name" | "url" | "figma" | "design">>;
 
 /** User config shape */
-export type UserConfig = Partial<Omit<PixelCheckConfig, "tolerances" | "visual" | "checks">> & {
+export type UserConfig = Partial<Omit<PixelCheckConfig, "tolerances" | "visual" | "checks" | "severity">> & {
+  severity?: Partial<Record<IssueKind, Severity>>;
   tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
   visual?: Partial<VisualConfig>;
   /** Base config file to start from */

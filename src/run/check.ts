@@ -29,7 +29,7 @@ export interface RunCheckOptions {
   now?: () => Date;
 }
 
-type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes">;
+type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes"> & Partial<Pick<PixelCheckConfig, "severity">>;
 
 /** A URL of a login page: WordPress, and the usual /login, /signin and /auth paths */
 export function looksLikeLogin(url: string): boolean {
@@ -130,7 +130,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       visual = { diffPercent: diff.diffPercent, diffPixels: diff.diffPixels, width: diff.width, height: diff.height };
       images = { page: diff.page, design: designPng, diff: diff.diff, overlay: diff.overlay };
       const issue = visualIssue(diff, config.visual.maxDiffPercent);
-      if (issue) issues.unshift(issue);
+      if (issue) issues.unshift(config.severity?.visual ? { ...issue, severity: config.severity.visual } : issue);
     } else {
       notes.push("No Figma render in the design, so the pixel diff was skipped. Make the snapshot with images to get it.");
     }

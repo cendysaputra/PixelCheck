@@ -213,6 +213,161 @@
       "uniqueItems": true,
       "description": "Issue kinds to skip entirely."
     },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Change how serious an issue kind is, e.g. {\"text-content\": \"info\"} when copy changes are expected. Tolerances still decide whether there is an issue at all.",
+      "properties": {
+        "color": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "background": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "font-family": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "font-size": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "font-weight": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "line-height": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "letter-spacing": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "text-content": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "text-transform": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "font-style": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "text-decoration": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "position": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "size": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "spacing": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "radius": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "border": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "shadow": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "image": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "missing": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "visual": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        }
+      }
+    },
     "visual": {
       "type": "object",
       "additionalProperties": false,

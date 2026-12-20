@@ -173,4 +173,12 @@ describe("assertValidConfig", () => {
       'unknown issue kind "colour" in disabledRules (did you mean "color"?).',
     ]);
   });
+
+  it("checks severity overrides", () => {
+    expect(findConfigProblems(mergeConfig({ severity: { "text-content": "info" }, checks: [check] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ severity: { textcontent: "info", color: "fatal" } as never, checks: [check] }))).toEqual([
+      'severity: unknown issue kind "textcontent" (did you mean "text-content"?).',
+      'severity.color must be "error", "warning" or "info".',
+    ]);
+  });
 });

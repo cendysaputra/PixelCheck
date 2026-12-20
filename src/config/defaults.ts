@@ -23,6 +23,7 @@ export function defaultConfig(): PixelCheckConfig {
     failOn: "error",
     tolerances: structuredClone(DEFAULT_TOLERANCES),
     disabledRules: [],
+    severity: {},
     visual: { enabled: true, threshold: 0.1, maxDiffPercent: 5 },
     cacheMinutes: 60,
     concurrency: 1,

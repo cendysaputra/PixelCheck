@@ -7,7 +7,7 @@ import { combineUserConfigs } from "./merge.js";
 import type { UserConfig } from "./types.js";
 
 /** Options a config file may set */
-export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "visual", "cacheMinutes", "concurrency", "extends", "defaults", "checks"];
+export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "severity", "visual", "cacheMinutes", "concurrency", "extends", "defaults", "checks"];
 
 /** Find config file */
 export function findConfigFile(dir: string): string | null {
@@ -74,7 +74,7 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   }
   if (shape.extends !== undefined && typeof shape.extends !== "string") throw new ConfigError(`Config file ${path}: "extends" must be the path of another config file.`);
   if (shape.outDir !== undefined && typeof shape.outDir !== "string") throw new ConfigError(`Config file ${path}: "outDir" must be a folder path.`);
-  for (const key of ["tolerances", "visual", "defaults"]) {
+  for (const key of ["tolerances", "visual", "defaults", "severity"]) {
     const v = shape[key];
     if (v !== undefined && (!v || typeof v !== "object" || Array.isArray(v))) throw new ConfigError(`Config file ${path}: "${key}" must be an object.`);
   }
