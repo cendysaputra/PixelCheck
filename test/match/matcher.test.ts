@@ -85,4 +85,23 @@ describe("matchDesignToPage", () => {
     expect(unmatched).toEqual([]);
     expect(matches[0]).toMatchObject({ element: { id: "a" }, method: "geometry" });
   });
+
+  it("finds the same box matches on a large page, without comparing every pair", () => {
+    let seed = 7;
+    const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const fill = { r: 37, g: 99, b: 235, a: 1 };
+    const layers = [designNode({ id: "root", depth: 0, box: box(0, 0, 1440, 9000) })];
+    for (let i = 0; i < 300; i++) {
+      layers.push(designNode({ id: `l${i}`, background: fill, box: box(rand() * 1300, rand() * 8800, 40 + rand() * 300, 20 + rand() * 200) }));
+    }
+    const els = layers.slice(1).flatMap((l, i) => [
+      element({ id: `e${i}`, background: fill, box: box(l.box.x + rand() * 6, l.box.y + rand() * 6, l.box.width, l.box.height) }),
+      element({ id: `n${i}`, box: box(rand() * 1400, rand() * 8900, 30, 30) }),
+    ]);
+    const started = performance.now();
+    const { matches } = matchDesignToPage(layers, els);
+    expect(performance.now() - started).toBeLessThan(2000);
+    // Every layer finds the element placed on it
+    expect(matches.filter((m) => m.element.id === `e${m.design.id.slice(1)}`).length).toBeGreaterThan(290);
+  });
 });

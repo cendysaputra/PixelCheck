@@ -92,9 +92,11 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
 
   // Box pass
   const boxCandidates: Candidate[] = [];
+  // Only elements that overlap a layer can reach the IoU threshold, so look them up in a grid
+  const grid = new SpatialGrid(elements);
   for (const node of layers) {
     if (!isBoxLayer(node) || usedDesign.has(node.id)) continue;
-    for (const el of elements) {
+    for (const el of grid.near(node.box)) {
       const score = boxScore(node, el, options.minIou);
       if (score > 0) boxCandidates.push({ design: node, element: el, score, method: "geometry" });
     }
@@ -105,4 +107,34 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   const unmatched = layers.filter((n) => !usedDesign.has(n.id) && (n.type === "text" ? Boolean(n.text?.trim()) : isBoxLayer(n)));
   matches.sort((a, b) => a.design.box.y - b.design.box.y || a.design.box.x - b.design.box.x);
   return { matches, unmatched };
+}
+
+/** Elements bucketed by 256px cells, to find the ones overlapping a box without checking them all */
+class SpatialGrid {
+  private static readonly CELL = 256;
+  private readonly cells = new Map<string, number[]>();
+
+  constructor(private readonly elements: PageElement[]) {
+    elements.forEach((el, i) => {
+      for (const key of this.keys(el.box)) {
+        const list = this.cells.get(key);
+        if (list) list.push(i);
+        else this.cells.set(key, [i]);
+      }
+    });
+  }
+
+  private *keys(r: { x: number; y: number; width: number; height: number }): Generator<string> {
+    const c = SpatialGrid.CELL;
+    const x1 = Math.floor((r.x + Math.max(0, r.width)) / c);
+    const y1 = Math.floor((r.y + Math.max(0, r.height)) / c);
+    for (let x = Math.floor(r.x / c); x <= x1; x++) for (let y = Math.floor(r.y / c); y <= y1; y++) yield `${x},${y}`;
+  }
+
+  /** Elements sharing a cell with the box, each once, in their original order */
+  near(box: { x: number; y: number; width: number; height: number }): PageElement[] {
+    const found = new Set<number>();
+    for (const key of this.keys(box)) for (const i of this.cells.get(key) ?? []) found.add(i);
+    return [...found].sort((a, b) => a - b).map((i) => this.elements[i]!);
+  }
 }
