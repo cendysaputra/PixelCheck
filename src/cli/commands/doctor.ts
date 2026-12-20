@@ -6,6 +6,7 @@ import { mergeConfig } from "../../config/merge.js";
 import { findConfigProblems } from "../../config/validate.js";
 import { PixelCheckError } from "../../errors.js";
 import { FigmaClient } from "../../figma/client.js";
+import { pixelcheckVersion } from "../../run/version.js";
 import { parseFlags } from "../args.js";
 import { DOCTOR_HELP } from "../help.js";
 import { type CliIO, EXIT } from "../io.js";
@@ -38,6 +39,8 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
   if (values["env-file"]) io = { ...io, env: withEnvFile(resolve(io.cwd, values["env-file"]), io.env) };
   const results: Array<[Status, string]> = [];
 
+  // Version and platform first: the lines to paste into a bug report
+  results.push(["ok", `pixelcheck ${pixelcheckVersion()} on ${process.platform}-${process.arch}`]);
   const node = deps.nodeVersion ?? process.versions.node;
   const major = Number(node.split(".")[0]);
   results.push(major >= 20 ? ["ok", `Node ${node}`] : ["fail", `Node ${node} is too old; PixelCheck needs Node 20 or newer.`]);

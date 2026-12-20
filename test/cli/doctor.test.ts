@@ -19,7 +19,7 @@ describe("doctor", () => {
       chromiumPath: async () => browser,
       figmaMe: async () => ({ handle: "cendi" }),
     });
-    expect(io.out()).toContain("✔ Node 22.12.0");
+    expect(io.out()).toMatch(/^✔ pixelcheck \d+\.\d+\.\d+\S* on \w+-\w+\n✔ Node 22\.12\.0/);
     expect(io.out()).toContain(`✔ Chromium at ${browser}`);
     expect(io.out()).toContain("✔ FIGMA_TOKEN works (Figma account cendi)");
     expect(io.out()).toContain("is valid (1 check)");
