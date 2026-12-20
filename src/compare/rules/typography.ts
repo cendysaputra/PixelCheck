@@ -49,7 +49,16 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
-  // Skip normal line-height
+  // "normal" depends on the font, so it cannot be graded; it is only noted when the design sets a height
+  if (want.lineHeight !== null && got.lineHeight === null) {
+    issues.push(
+      issueFor(match, "line-height", "info", `Line height is the browser's "normal", design says ${formatPx(want.lineHeight)}.`, {
+        expected: want.lineHeight,
+        actual: "normal",
+        box,
+      }),
+    );
+  }
   if (want.lineHeight !== null && got.lineHeight !== null) {
     const lhDelta = got.lineHeight - want.lineHeight;
     const lhSeverity = classify(lhDelta, tolerances.lineHeight);

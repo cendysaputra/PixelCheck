@@ -49,6 +49,11 @@ describe("typographyRule", () => {
     expect(kinds(pair({ lineHeight: null }, { lineHeight: 30 }))).toEqual([]);
   });
 
+  it("notes a page line height left at normal when the design sets one", () => {
+    const [issue] = typographyRule(pair({ lineHeight: 24 }, { lineHeight: null }), ctx);
+    expect(issue).toMatchObject({ kind: "line-height", severity: "info", expected: 24, actual: "normal" });
+  });
+
   it("flags letter spacing", () => {
     const issues = typographyRule(pair({ letterSpacing: -1 }, { letterSpacing: 0 }), ctx);
     expect(issues[0]).toMatchObject({ kind: "letter-spacing", severity: "warning", expected: -1, actual: 0, delta: 1 });
