@@ -58,6 +58,8 @@ export function toJunit(run: RunReport): string {
     if (cleanLayers > 0 || byLayer.size === 0) {
       out.push(`    <testcase classname="${x(check.name)}" name="${cleanLayers || 1} matching layers"/>`);
     }
+    // Notes (fonts that fell back, a login page, JavaScript errors) show in the suite's output
+    if (check.notes.length > 0) out.push(`    <system-out>${x(check.notes.map((n) => `note: ${n}`).join("\n"))}</system-out>`);
     out.push("  </testsuite>");
   }
   out.push("</testsuites>");

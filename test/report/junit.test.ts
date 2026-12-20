@@ -44,4 +44,9 @@ describe("toJunit", () => {
     expect(xml).toContain('<testcase classname="landing" name="(page)">');
     expect(xml).toContain('name="7 matching layers"');
   });
+
+  it("puts the check's notes in the suite output", () => {
+    const xml = toJunit(buildRunReport([sampleCheck({ notes: ["Looks like a login page <form>."] })], "error", "0.1.0"));
+    expect(xml).toContain("    <system-out>note: Looks like a login page &lt;form&gt;.</system-out>\n  </testsuite>");
+  });
 });
