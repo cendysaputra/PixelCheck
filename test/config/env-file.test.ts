@@ -26,6 +26,10 @@ describe("parseEnvFile", () => {
 });
 
 describe("withEnvFile", () => {
+  it("reads the first variable of a file saved with a byte order mark", () => {
+    expect(parseEnvFile("\uFEFFFIGMA_TOKEN=figd_abc\r\nSITE_URL=https://x.test\r\n")).toEqual({ FIGMA_TOKEN: "figd_abc", SITE_URL: "https://x.test" });
+  });
+
   it("adds the file's variables without overriding ones already set", () => {
     const path = join(mkdtempSync(join(tmpdir(), "pixelcheck-env-")), ".env");
     writeFileSync(path, "SITE_URL=https://from-file.test\nFIGMA_TOKEN=figd_file\n");
