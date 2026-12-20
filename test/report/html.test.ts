@@ -69,7 +69,7 @@ describe("pngSize", () => {
   it("lets issue rows be reached and opened with the keyboard", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(html).toContain('<tr class="issue" tabindex="0" data-issue="0"');
-    expect(html).toContain('e.key === "Enter"');
+    expect(html).toContain("e.target === row && (e.key === \"Enter\"");
     expect(html).toContain("tr.issue:focus-visible");
   });
 
@@ -83,5 +83,11 @@ describe("pngSize", () => {
     const html = toHtml(buildRunReport([sampleCheck({ images: { page, design: page } })], "error", "0.1.0"));
     expect(html).toContain('<img data-view="page" alt="Page" decoding="async" src="data:image/png;base64,');
     expect(html).toContain('<img data-view="design" alt="Design" decoding="async" loading="lazy" hidden src=');
+  });
+
+  it("offers to copy the element's selector", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(html).toContain('<button type="button" class="copy" data-copy="p.copy" title="Copy selector"');
+    expect(html).toContain("navigator.clipboard.writeText");
   });
 });

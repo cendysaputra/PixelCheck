@@ -45,6 +45,7 @@ th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(-
 tr.issue { cursor:pointer; } tr.issue:hover, tr.issue.active { background:rgba(37,99,235,.08); }
 tr.issue:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 tr.issue[hidden] { display:none; }
+button.copy { border:1px solid var(--line); background:transparent; color:var(--muted); font:11px/1 inherit; padding:2px 6px; border-radius:4px; cursor:pointer; }
 code { font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
 .swatch { display:inline-block; width:10px; height:10px; border-radius:2px; border:1px solid var(--line); vertical-align:middle; margin-right:4px; }
 details { padding:0 20px 16px; } summary { cursor:pointer; padding:10px 0; color:var(--muted); }
@@ -73,9 +74,19 @@ document.querySelectorAll("section.check").forEach(function (sec) {
       sec.querySelectorAll(".box").forEach(function (b) { b.hidden = f !== "all" && !b.classList.contains(f); });
     });
   });
+  sec.querySelectorAll("button.copy").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+      });
+    });
+  });
   rows.forEach(function (row) {
     row.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }
+      if (e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
     });
     row.addEventListener("click", function () {
       rows.forEach(function (r) { r.classList.toggle("active", r === row); });
