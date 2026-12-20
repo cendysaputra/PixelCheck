@@ -1,5 +1,5 @@
 import { applyTextTransform } from "../../util/text.js";
-import { formatPx, sameFontFamily } from "../../util/units.js";
+import { canonicalFontFamily, formatPx, sameFontFamily } from "../../util/units.js";
 import type { Issue } from "../../types.js";
 import { classify } from "../severity.js";
 import { issueFor, pageBox, type Rule } from "./context.js";
@@ -13,10 +13,11 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   const box = pageBox(match);
 
   if (want.fontFamily && !sameFontFamily(want.fontFamily, got.fontFamily)) {
+    const gotName = canonicalFontFamily(got.fontFamily);
     issues.push(
-      issueFor(match, "font-family", "error", `Font is ${got.fontFamily}, design uses ${want.fontFamily}.`, {
+      issueFor(match, "font-family", "error", `Font is ${gotName}, design uses ${want.fontFamily}.`, {
         expected: want.fontFamily,
-        actual: got.fontFamily,
+        actual: gotName,
         box,
       }),
     );

@@ -27,6 +27,12 @@ describe("typographyRule", () => {
     expect(kinds(pair({ fontFamily: "Open Sans" }, { fontFamily: "open sans" }))).toEqual([]);
   });
 
+  it("names a hashed next/font family by its real name", () => {
+    const [issue] = typographyRule(pair({ fontFamily: "Inter" }, { fontFamily: "__Roboto_d65c78" }), ctx);
+    expect(issue?.message).toBe("Font is Roboto, design uses Inter.");
+    expect(issue?.actual).toBe("Roboto");
+  });
+
   it("grades font size differences", () => {
     expect(kinds(pair({ fontSize: 16 }, { fontSize: 15 }))).toEqual(["font-size:warning"]);
     expect(kinds(pair({ fontSize: 16 }, { fontSize: 20 }))).toEqual(["font-size:error"]);
