@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { toGithubAnnotations } from "../../src/report/github.js";
+import { buildRunReport } from "../../src/report/totals.js";
+import { brokenCheck, SAMPLE_ISSUES, sampleCheck } from "../helpers/report.js";
+
+describe("toGithubAnnotations", () => {
+  it("turns failing issues into errors and warnings into warnings, skipping info", () => {
+    const out = toGithubAnnotations(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(out.split("\n").filter(Boolean)).toEqual([
+      "::error title=PixelCheck landing%3A Hero Copy::Text color is #6b7280, design has #4b5563 (ΔE 9.1).",
+      "::warning title=PixelCheck landing%3A CTA <primary>::Corner radius is 6px, design has 8px.",
+    ]);
+  });
+
+  it("reports checks that could not run and escapes newlines and percent signs", () => {
+    const issue = { ...SAMPLE_ISSUES[0]!, message: "100% off\nsecond line", designNodeName: "A, B" };
+    const out = toGithubAnnotations(buildRunReport([brokenCheck(), sampleCheck({ issues: [issue] })], "error", "0.1.0"));
+    expect(out).toContain("::error title=PixelCheck pricing%3A could not run::https://x.test/pricing answered with HTTP 502.");
+    expect(out).toContain("::error title=PixelCheck landing%3A A%2C B::100%25 off%0Asecond line");
+  });
+
+  it("stops at the limit with a notice and prints nothing for a clean run", () => {
+    const many = Array.from({ length: 5 }, () => SAMPLE_ISSUES[0]!);
+    const out = toGithubAnnotations(buildRunReport([sampleCheck({ issues: many })], "error", "0.1.0"), { max: 2 });
+    expect(out.split("\n").filter(Boolean)).toHaveLength(3);
+    expect(out).toContain("::notice title=PixelCheck::3 more issues are in the report.");
+    expect(toGithubAnnotations(buildRunReport([sampleCheck({ issues: [] })], "error", "0.1.0"))).toBe("");
+  });
+});

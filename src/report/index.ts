@@ -1,5 +1,6 @@
 export { toConsole, type ConsoleOptions } from "./console.js";
 export { escapeHtml, escapeMarkdownCell, escapeXml, slugify } from "./escape.js";
+export { toGithubAnnotations, type AnnotationOptions } from "./github.js";
 export { pngSize, toHtml } from "./html.js";
 export { JSON_REPORT_VERSION, toJson, type ImageFiles } from "./json.js";
 export { toJunit } from "./junit.js";
