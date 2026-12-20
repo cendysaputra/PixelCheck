@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -39,5 +39,17 @@ describe("writeReports", () => {
     const written = writeReports(buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0"), dir, ["html", "markdown"]);
     expect(written.map((p) => p.slice(dir.length + 1)).sort()).toEqual(["report.html", "report.md"]);
     expect(existsSync(join(dir, "landing"))).toBe(false);
+  });
+
+  it("removes its own reports from an earlier run in formats no longer written, and nothing else", () => {
+    dir = mkdtempSync(join(tmpdir(), "pixelcheck-report-"));
+    const run = buildRunReport([sampleCheck()], "error", "0.1.0");
+    writeReports(run, dir, REPORT_FORMATS);
+    writeFileSync(join(dir, "report.md"), "# Our own notes\n");
+    writeReports(run, dir, ["html"]);
+    expect(existsSync(join(dir, "report.html"))).toBe(true);
+    for (const f of ["report.json", "junit.xml", "issues.csv"]) expect(existsSync(join(dir, f)), f).toBe(false);
+    // Not written by PixelCheck: kept
+    expect(readFileSync(join(dir, "report.md"), "utf8")).toBe("# Our own notes\n");
   });
 });

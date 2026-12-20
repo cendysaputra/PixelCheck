@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReportFormat } from "../config/types.js";
 import { slugify } from "./escape.js";
@@ -21,9 +21,45 @@ const FILE_NAMES: Record<ReportFormat, string> = {
   csv: "issues.csv",
 };
 
+/** How each report file starts, so a file is only removed when PixelCheck wrote it */
+const SIGNATURES: Record<ReportFormat, RegExp> = {
+  html: /<title>PixelCheck report/,
+  json: /^\{\s*"reportVersion"/,
+  markdown: /^# PixelCheck report/,
+  junit: /<testsuites name="pixelcheck"/,
+  csv: /^\uFEFF?check,severity,kind,/,
+};
+
+function head(path: string): string {
+  let fd: number | undefined;
+  try {
+    fd = openSync(path, "r");
+    const buf = Buffer.alloc(512);
+    return buf.toString("utf8", 0, readSync(fd, buf, 0, buf.length, 0));
+  } catch {
+    return "";
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+/**
+ * Remove reports an earlier run left in the folder in formats this run does not write, so a CI
+ * artifact or test view never shows last week's junit.xml next to today's report. Files that do
+ * not look like PixelCheck's own are left alone.
+ */
+function removeStaleReports(outDir: string, formats: readonly ReportFormat[]): void {
+  for (const format of REPORT_FORMATS) {
+    if (formats.includes(format)) continue;
+    const path = join(outDir, FILE_NAMES[format]);
+    if (SIGNATURES[format].test(head(path))) rmSync(path, { force: true });
+  }
+}
+
 /** Write report files */
 export function writeReports(run: RunReport, outDir: string, formats: readonly ReportFormat[]): string[] {
   mkdirSync(outDir, { recursive: true });
+  removeStaleReports(outDir, formats);
   const written: string[] = [];
   const imageFiles: ImageFiles = {};
   const used = new Set<string>();
