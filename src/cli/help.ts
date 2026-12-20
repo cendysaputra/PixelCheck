@@ -10,6 +10,11 @@ Quick start
   pixelcheck compare --url http://localhost:3000 --figma "https://www.figma.com/design/KEY/Site?node-id=12-34"
 
 Run "pixelcheck <command> --help" for the options of one command.
+
+Environment
+  FIGMA_TOKEN           Figma personal access token (scope file_content:read)
+  PIXELCHECK_CHROMIUM   Path to a Chrome or Chromium to use instead of Playwright's
+  FORCE_COLOR, NO_COLOR Turn coloured output on (FORCE_COLOR=1) or off
 `;
 
 export const COMPARE_HELP = `pixelcheck compare: check pages against Figma frames

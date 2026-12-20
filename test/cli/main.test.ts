@@ -74,6 +74,12 @@ describe("main", () => {
     expect(io2.err()).toContain("FIGMA_TOKEN");
   });
 
+  it("lists the environment variables in the main help", async () => {
+    const io = memoryIO(dir);
+    expect(await main(["--help"], io)).toBe(0);
+    for (const name of ["FIGMA_TOKEN", "PIXELCHECK_CHROMIUM", "FORCE_COLOR"]) expect(io.out()).toContain(name);
+  });
+
   it("suggests the command that was meant", async () => {
     const io = memoryIO(dir);
     expect(await main(["comapre"], io)).toBe(2);
