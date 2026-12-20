@@ -122,6 +122,7 @@ export function parseElement(raw: RawElement): PageElement {
   const opacity = parseFloat(s.opacity);
   if (Number.isFinite(opacity) && opacity < 1) el.opacity = opacity;
   if (raw.figmaHint) el.figmaHint = raw.figmaHint;
+  if (raw.brokenImage) el.brokenImage = true;
   return el;
 }
 

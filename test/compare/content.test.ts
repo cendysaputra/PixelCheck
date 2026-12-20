@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missingIssues, textContentRule } from "../../src/compare/rules/content.js";
+import { brokenImageRule, missingIssues, textContentRule } from "../../src/compare/rules/content.js";
 import type { Match } from "../../src/types.js";
 import { designNode, element, textStyle } from "../helpers/page.js";
 
@@ -41,5 +41,13 @@ describe("missingIssues", () => {
     expect(issues.map((i) => i.severity)).toEqual(["error", "warning"]);
     expect(issues[0]?.message).toBe('Text "$19/mo" from layer "Price" was not found on the page.');
     expect(issues[1]?.message).toBe('Layer "Badge" has no matching element on the page.');
+  });
+});
+
+describe("brokenImageRule", () => {
+  it("reports a design image whose <img> did not load", () => {
+    const m: Match = { design: designNode({ type: "image", name: "Hero photo" }), element: element({ tag: "img", brokenImage: true }), score: 1, method: "geometry" };
+    expect(brokenImageRule(m, ctx)).toEqual([expect.objectContaining({ kind: "image", severity: "error", expected: "Hero photo" })]);
+    expect(brokenImageRule({ ...m, element: element({ tag: "img" }) }, ctx)).toEqual([]);
   });
 });

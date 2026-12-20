@@ -115,6 +115,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     if (!extracted.rootFound || (options.root && (extracted.rootBox.width === 0 || extracted.rootBox.height === 0))) {
       throw new CaptureError(`Root selector ${options.root} matched nothing visible.`);
     }
+    const broken = extracted.elements.filter((e) => e.brokenImage).length;
+    if (broken > 0) log.warn(`${broken} image(s) on ${redact(url)} did not load.`);
     if (extracted.truncated) log.warn(`Page has more than ${options.maxElements ?? 5000} elements; the rest were skipped.`);
 
     const rb = extracted.rootBox;

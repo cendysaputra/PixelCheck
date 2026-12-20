@@ -34,3 +34,9 @@ export function missingIssues(unmatched: DesignNode[]): Issue[] {
     box: node.box,
   }));
 }
+
+/** Image rule: the page element paired with a design image is an <img> that failed to load */
+export const brokenImageRule: Rule = (match) => {
+  if (!match.element.brokenImage) return [];
+  return [issueFor(match, "image", "error", "Image did not load on the page (broken link or blocked file).", { expected: match.design.name, actual: "broken image" })];
+};

@@ -94,6 +94,8 @@ export interface PageElement {
   color?: RGBA;
   background?: RGBA;
   shadow?: Shadow;
+  /** An <img> that failed to load */
+  brokenImage?: boolean;
   /** Painted by background-image rather than a colour */
   backgroundImage?: "gradient" | "image";
   borderRadius?: number;
@@ -123,6 +125,7 @@ export type IssueKind =
   | "font-style"
   | "text-decoration"
   | "shadow"
+  | "image"
   | "position"
   | "size"
   | "spacing"

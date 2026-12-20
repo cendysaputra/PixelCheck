@@ -55,6 +55,8 @@ export interface RawElement {
   text: string;
   styles: RawStyles;
   figmaHint: string | null;
+  /** An <img> that finished loading without a picture */
+  brokenImage?: boolean;
 }
 
 export interface ExtractOptions {

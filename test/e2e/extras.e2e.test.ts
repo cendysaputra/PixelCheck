@@ -52,4 +52,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(title?.color).toEqual({ r: 220, g: 38, b: 38, a: 1 });
     expect(title?.selector).toBe("body > product-card > h2");
   });
+
+  it("marks an image that failed to load", async () => {
+    const { elements } = await capture();
+    expect(elements.find((e) => e.tag === "img")?.brokenImage).toBe(true);
+  });
 });

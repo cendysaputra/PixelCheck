@@ -265,6 +265,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
           opacity: String(opacity),
         },
         figmaHint: el.getAttribute("data-figma"),
+        brokenImage: tag === "img" && (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth === 0,
       });
     }
     // An inline SVG is one picture; its paths and shapes are not page elements to compare

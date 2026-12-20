@@ -204,6 +204,7 @@
           "radius",
           "border",
           "shadow",
+          "image",
           "missing",
           "visual"
         ]
@@ -528,6 +529,7 @@
               "radius",
               "border",
               "shadow",
+              "image",
               "missing",
               "visual"
             ]
@@ -848,6 +850,7 @@
               "radius",
               "border",
               "shadow",
+              "image",
               "missing",
               "visual"
             ]
