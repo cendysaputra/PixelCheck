@@ -57,6 +57,8 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
       lines.push(`  ${tag[i.severity]} ${where}${safe(i.message)}`);
     }
     if (shown.length > max) lines.push(paint("dim", `  …and ${shown.length - max} more in the report`));
+    const quiet = check.issues.length - shown.length;
+    if (quiet > 0 && min === "warning") lines.push(paint("dim", `  ${plural(quiet, "info note")} not listed (--show-info lists them)`));
   }
 
   const t = run.totals;
