@@ -23,6 +23,13 @@ describe("expandEnv", () => {
     expect(expandEnv("https://${HOST}/a", { HOST: "staging.test" })).toBe("https://staging.test/a");
     expect(() => expandEnv("${NOPE}", {})).toThrow(/NOPE is not set/);
   });
+
+  it("uses a fallback when the variable is unset or empty", () => {
+    expect(expandEnv("${SITE_URL:-http://localhost:3000}/a", {})).toBe("http://localhost:3000/a");
+    expect(expandEnv("${SITE_URL:-http://localhost:3000}", { SITE_URL: "" })).toBe("http://localhost:3000");
+    expect(expandEnv("${SITE_URL:-http://localhost:3000}", { SITE_URL: "https://staging.test" })).toBe("https://staging.test");
+    expect(expandEnv("${EMPTY:-}", {})).toBe("");
+  });
 });
 
 describe("loadConfigFile", () => {

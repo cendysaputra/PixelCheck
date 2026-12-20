@@ -19,9 +19,11 @@ export function findConfigFile(dir: string): string | null {
 
 /** Expand env variables */
 export function expandEnv(value: string, env: NodeJS.ProcessEnv = process.env): string {
-  return value.replace(/\$\{([A-Z0-9_]+)\}/gi, (_, name: string) => {
+  // ${NAME}, or ${NAME:-fallback} which uses the fallback when NAME is unset or empty
+  return value.replace(/\$\{([A-Z0-9_]+)(?::-([^}]*))?\}/gi, (_, name: string, fallback: string | undefined) => {
     const v = env[name];
-    if (v === undefined) throw new ConfigError(`Environment variable ${name} is not set.`, `Set it or remove \${${name}} from the config.`);
+    if (fallback !== undefined) return v === undefined || v === "" ? fallback : v;
+    if (v === undefined) throw new ConfigError(`Environment variable ${name} is not set.`, `Set it, give a fallback with \${${name}:-value}, or remove it from the config.`);
     return v;
   });
 }
