@@ -63,22 +63,27 @@ Some checks have fixed rules instead of a tolerance: a different font family is 
 | `root` | CSS selector of the element that matches the frame, when the frame is one section of the page |
 | `viewport` | `{ "width": 1440, "height": 900 }`; defaults to the frame width and 900px |
 | `hide` | CSS selectors hidden before capture: cookie banners, chat widgets, admin bars |
+| `remove` | CSS selectors taken out of the layout before capture (`display: none`), for bars that push the page down and are not in the design |
 | `ignore` | CSS selectors whose elements are never compared (they still show in screenshots) |
 | `ignoreLayers` | Figma layer names to skip; `*` matches anything, e.g. `"Annotations/*"` |
 | `selectors` | Figma layer name → CSS selector, for pairs PixelCheck cannot guess |
 | `waitFor` | Wait for this selector before capturing, e.g. a slider that builds itself |
+| `click` | CSS selectors clicked in order before capture, e.g. a tab or an accordion that the frame shows open. A selector that is not found is skipped with a warning |
 | `delay` | Extra milliseconds to wait after load |
 | `timeout` | Milliseconds to wait for the page to load and for `waitFor` (default 30000) |
 | `headers` | Extra HTTP headers for the page, e.g. `{ "x-vercel-protection-bypass": "${BYPASS}" }` |
 | `auth` | HTTP basic auth: `{ "username": "qa", "password": "${STAGING_PASSWORD}" }` |
 | `storageState` | A Playwright storage state file with the cookies of a logged-in session; see below |
 | `colorScheme` | `"light"` (default) or `"dark"`, for checking a dark-mode frame |
+| `mobile` | `true` opens the page as a phone: a mobile browser name, touch, and the page's own `<meta name="viewport">`. Use it with a phone-sized `viewport` for a mobile frame |
 | `locale` | Browser language such as `"id-ID"`, for sites that pick their language from the browser |
 | `tolerances` | Tolerances for this page only, laid over the top-level ones field by field |
 | `disabledRules` | Issue kinds to skip on this page only, added to the top-level list |
 | `dynamicText` | Text layers whose words change (dates, prices, names), by name with `*`; paired by position, words not compared, style still compared |
 
 Each check needs `figma` or `design`. With both, `design` wins, which is handy for running offline.
+
+`hide` keeps the space an element takes (it becomes invisible), `remove` gives the space back. Use `hide` for things that float over the page, like chat bubbles, and `remove` for bars that push it down, like a WordPress admin bar or a notice strip.
 
 ## Shared options
 
