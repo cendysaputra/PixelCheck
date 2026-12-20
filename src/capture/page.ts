@@ -9,7 +9,7 @@ import { launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
 import { applySelectorHints } from "./hints.js";
 import { parseElements } from "./parse.js";
-import { buildPrepareCss, scrollThroughPage } from "./prepare.js";
+import { buildPrepareCss, MAX_SCROLL_PX, scrollThroughPage } from "./prepare.js";
 
 export interface CaptureOptions {
   viewport: Viewport;
@@ -82,7 +82,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     }
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => log.debug("Network did not go idle, continuing"));
     await page.addStyleTag({ content: buildPrepareCss(options.hide) });
-    await page.evaluate(scrollThroughPage, Math.max(200, options.viewport.height));
+    await page.evaluate(scrollThroughPage, { stepPx: Math.max(200, options.viewport.height), maxPx: MAX_SCROLL_PX });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     if (options.waitFor) {
       await page.waitForSelector(options.waitFor, { state: "visible", timeout }).catch(() => {

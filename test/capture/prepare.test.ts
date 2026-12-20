@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildPrepareCss } from "../../src/capture/prepare.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildPrepareCss, scrollThroughPage } from "../../src/capture/prepare.js";
 
 describe("buildPrepareCss", () => {
   it("always freezes animations and transitions", () => {
@@ -15,5 +15,21 @@ describe("buildPrepareCss", () => {
     expect(css).toContain(".chat-widget {\n  visibility: hidden !important;\n}");
     // One rule each
     expect(css).not.toContain(",\n");
+  });
+});
+
+describe("scrollThroughPage", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("scrolls down in steps and back up, but stops at the limit on endless pages", async () => {
+    const stops: number[] = [];
+    vi.stubGlobal("document", { documentElement: { scrollHeight: 1_000_000 } });
+    vi.stubGlobal("window", { scrollTo: (_x: number, y: number) => stops.push(y) });
+    vi.useFakeTimers();
+    const done = scrollThroughPage({ stepPx: 10_000, maxPx: 30_000 });
+    await vi.runAllTimersAsync();
+    await done;
+    vi.useRealTimers();
+    expect(stops).toEqual([0, 10_000, 20_000, 0]);
   });
 });
