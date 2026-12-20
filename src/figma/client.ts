@@ -58,6 +58,15 @@ export class FigmaClient {
         "Create a personal access token in Figma (Settings > Security) and set FIGMA_TOKEN.",
       );
     }
+    // A token copied from a PDF or a chat app can carry curly quotes, a non-breaking space or an
+    // ellipsis; fetch would refuse the header with a cryptic TypeError that looks like a network fault
+    if (/[^\x21-\x7e]/.test(options.token)) {
+      throw new FigmaError(
+        "The Figma token holds characters a token cannot have (spaces, quotes or other symbols).",
+        undefined,
+        "Copy the token again from Figma (Settings > Security) and paste it as plain text.",
+      );
+    }
     this.token = options.token;
     this.baseUrl = (options.baseUrl ?? "https://api.figma.com").replace(/\/$/, "");
     this.fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);

@@ -31,6 +31,13 @@ describe("FigmaClient", () => {
     expect(() => new FigmaClient({ token: "" })).toThrow(/No Figma token/);
   });
 
+  it("refuses a token with characters no token has, before sending it", () => {
+    for (const token of ["figd_abc\u2026", "\u201Cfigd_abc\u201D", "figd abc", "figd_abc\u00A0"]) {
+      expect(() => new FigmaClient({ token })).toThrow(/characters a token cannot have/);
+    }
+    expect(() => new FigmaClient({ token: "figd_A-b_9" })).not.toThrow();
+  });
+
   it("requests nodes with the token header", async () => {
     const { fn, calls } = fakeFetch([{ status: 200, body: { nodes: {} } }]);
     const client = new FigmaClient({ token: "t0k", fetch: fn, sleep: noSleep });
