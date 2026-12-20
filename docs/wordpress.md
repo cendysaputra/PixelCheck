@@ -6,22 +6,23 @@ Most of what makes a WordPress page hard to compare is not the layout but what l
 
 ```json
 {
+  "defaults": {
+    "hide": ["#wpadminbar", ".elementor-popup-modal", "#cookie-law-info-bar", ".cmplz-cookiebanner", ".chat-widget"],
+    "ignoreLayers": ["Annotations*", "Grid"]
+  },
   "checks": [
     {
       "name": "home-desktop",
       "url": "${SITE_URL}/",
       "figma": "${HOME_DESKTOP_FRAME}",
       "viewport": { "width": 1440, "height": 900 },
-      "hide": ["#wpadminbar", ".elementor-popup-modal", "#cookie-law-info-bar", ".cmplz-cookiebanner", ".chat-widget"],
-      "waitFor": ".swiper-initialized",
-      "ignoreLayers": ["Annotations*", "Grid"]
+      "waitFor": ".swiper-initialized"
     },
     {
       "name": "home-mobile",
       "url": "${SITE_URL}/",
       "figma": "${HOME_MOBILE_FRAME}",
-      "viewport": { "width": 390, "height": 844 },
-      "hide": ["#wpadminbar", ".elementor-popup-modal", "#cookie-law-info-bar", ".cmplz-cookiebanner"]
+      "viewport": { "width": 390, "height": 844 }
     }
   ]
 }
@@ -37,9 +38,23 @@ The class names in `hide` are examples from common plugins. Open the page in Dev
 
 **Sliders and carousels.** Wait for the slider to finish building with `waitFor` (for Swiper, `.swiper-initialized`), and make sure the first slide matches the design.
 
-**Lazy images.** Native `loading="lazy"` and most lazy-load plugins load during the scroll. A placeholder that never swaps shows as an image box with the wrong background.
+**Lazy images.** Native `loading="lazy"` and most lazy-load plugins load during the scroll, and PixelCheck waits a few seconds for them to finish. A placeholder that never swaps shows as an image box with the wrong background, and an image that fails to load is reported as a broken image.
 
-**The admin bar.** Capture runs logged out, so `#wpadminbar` is usually absent. Hiding it costs nothing and protects against a staging site that forces it.
+**The admin bar.** Capture runs logged out, so `#wpadminbar` is usually absent. Hiding it costs nothing and protects against a staging site that forces it, or a run with a saved login.
+
+**Screen-reader text.** Themes print "Skip to content" and similar labels with the `screen-reader-text` class. PixelCheck skips text clipped this way, so it never pairs with a design layer.
+
+**Staging behind a login.** For a site behind WordPress's own login (or a "coming soon" plugin), log in once and save the session, then point `storageState` at the file:
+
+```sh
+npx playwright codegen --save-storage=auth.json https://staging.example.com/wp-login.php
+```
+
+For basic auth set in the hosting panel, use `auth` instead. Both are described in [configuration.md](configuration.md#staging-sites-behind-a-login).
+
+**Multilingual sites.** With WPML or Polylang set to follow the browser language, add `"locale": "id-ID"` (or the language of the frame) to the check.
+
+**Prices, dates and stock.** WooCommerce prices and post dates change; list those layers in `dynamicText` so only their style is compared.
 
 **Breakpoints.** Elementor's default breakpoints are 767px and 1024px. A 768px tablet frame sits just inside the tablet range, which is what you want. Make one check per frame, each with its own `viewport`.
 
