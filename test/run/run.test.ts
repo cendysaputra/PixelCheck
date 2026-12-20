@@ -61,6 +61,8 @@ describe("selectChecks patterns", () => {
   it("rejects a pattern or skip name that matches nothing", () => {
     expect(() => selectChecks(many, ["about-*"])).toThrow(/No check named "about-\*"/);
     expect(() => selectChecks(many, [], ["contact"])).toThrow(/No check named "contact"/);
+    expect(() => selectChecks(many, ["home-*"], ["home-*"])).toThrow(/--skip leaves no checks to run/);
+    expect(() => selectChecks(many, [], ["*"])).toThrow(/--skip leaves no checks to run/);
   });
 });
 

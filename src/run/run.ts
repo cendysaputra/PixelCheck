@@ -41,9 +41,13 @@ export function selectChecks(config: Pick<PixelCheckConfig, "checks">, only?: st
     const hint = guesses.length ? `Did you mean ${guesses.map((g) => `"${g}"`).join(", ")}? ` : "";
     throw new ConfigError(`No check named ${unknown.map((n) => `"${n}"`).join(", ")}.`, `${hint}Known checks: ${names.join(", ") || "none"}.`);
   }
-  return config.checks.filter(
+  const picked = config.checks.filter(
     (c) => (!only || only.length === 0 || only.some((n) => nameMatches(c.name, n))) && !(skip ?? []).some((n) => nameMatches(c.name, n)),
   );
+  if (picked.length === 0 && config.checks.length > 0) {
+    throw new ConfigError("--skip leaves no checks to run.", `Every check that was picked is also skipped. Known checks: ${names.join(", ")}.`);
+  }
+  return picked;
 }
 
 function nameMatches(name: string, pattern: string): boolean {
