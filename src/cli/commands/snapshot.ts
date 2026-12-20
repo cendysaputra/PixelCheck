@@ -69,6 +69,8 @@ async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps
   }
   const logger = createLogger({ level: values.quiet ? "error" : "info", write: (line) => io.stderr(line + "\n") });
   let failed = 0;
+  let saved = 0;
+  let unchanged = 0;
   for (const check of checks) {
     try {
       const snapshot = await (deps.fetch ?? fetchDesign)(check.figma!, {
@@ -81,15 +83,20 @@ async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps
       const where = relative(io.cwd, check.design!) || check.design!;
       if (sameDesign(check.design!, snapshot)) {
         if (!values.quiet) io.stdout(`${check.name}: "${snapshot.frame.name}" has not changed, ${where} kept as it is\n`);
+        unchanged++;
         continue;
       }
       saveSnapshot(check.design!, snapshot);
+      saved++;
       if (!values.quiet) io.stdout(`${check.name}: saved "${snapshot.frame.name}" to ${where}\n`);
     } catch (err) {
       if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
       failed++;
       io.stderr(`pixelcheck: ${check.name}: ${err.message}\n`);
     }
+  }
+  if (checks.length > 1 && !values.quiet) {
+    io.stdout(`\n${saved} updated, ${unchanged} unchanged${failed ? `, ${failed} failed` : ""}.\n`);
   }
   return failed > 0 ? EXIT.error : EXIT.ok;
 }

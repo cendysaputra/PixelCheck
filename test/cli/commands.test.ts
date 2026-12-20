@@ -73,6 +73,7 @@ describe("snapshot", () => {
     const all = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
     expect(await main(["snapshot", "--all"], all, { fetch })).toBe(0);
     expect(all.out()).toContain("home: saved");
+    expect(all.out()).toMatch(/\n\n1 updated, 1 unchanged\.\n$/);
     // Nothing changed in Figma: the files stay byte for byte as they were
     const before = readFileSync(join(project, "designs", "home.json"), "utf8");
     const again = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
