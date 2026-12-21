@@ -24,4 +24,9 @@ describe("summarize", () => {
     expect(summarize([issue("error", "color", "a")], 300, 300).score).toBe(99);
     expect(summarize([issue("info", "border", "a")], 300, 300).score).toBe(100);
   });
+
+  it("is below 100 when only the pixel diff of the whole page fails", () => {
+    expect(summarize([issue("error", "visual")], 300, 300).score).toBe(99);
+    expect(summarize([issue("info", "visual")], 300, 300).score).toBe(100);
+  });
 });

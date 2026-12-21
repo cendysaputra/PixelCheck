@@ -17,7 +17,9 @@ export function summarize(issues: Issue[], layers: number, matched: number): Sum
   const byKind: Partial<Record<IssueKind, number>> = {};
   for (const i of issues) byKind[i.kind] = (byKind[i.kind] ?? 0) + 1;
   const flagged = new Set(issues.filter((i) => i.severity !== "info" && i.designNodeId).map((i) => i.designNodeId));
-  const clean = Math.max(0, layers - flagged.size);
+  // An issue without a layer (the pixel diff of the whole page) still means the page is not clean
+  const pageWide = issues.some((i) => i.severity !== "info" && !i.designNodeId);
+  const clean = Math.max(0, layers - flagged.size - (pageWide && flagged.size === 0 ? 1 : 0));
   return {
     errors: count("error"),
     warnings: count("warning"),
