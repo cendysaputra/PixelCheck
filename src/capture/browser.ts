@@ -7,6 +7,18 @@ export interface LaunchOptions {
   executablePath?: string;
 }
 
+/**
+ * Options for chromium.launch. Playwright's own SIGINT handler is off: it would close the browser and exit
+ * the process at the first Ctrl+C, before PixelCheck can finish the running checks and write the report.
+ */
+export function browserLaunchOptions(options: LaunchOptions = {}, env: NodeJS.ProcessEnv = process.env) {
+  return {
+    headless: options.headless ?? true,
+    executablePath: options.executablePath || env.PIXELCHECK_CHROMIUM || undefined,
+    handleSIGINT: false,
+  };
+}
+
 /** Launch Chromium */
 export async function launchBrowser(options: LaunchOptions = {}): Promise<Browser> {
   let playwright: typeof import("playwright");
@@ -16,10 +28,7 @@ export async function launchBrowser(options: LaunchOptions = {}): Promise<Browse
     throw new CaptureError("Playwright is not installed.", "Run: npm install playwright");
   }
   try {
-    return await playwright.chromium.launch({
-      headless: options.headless ?? true,
-      executablePath: options.executablePath || process.env.PIXELCHECK_CHROMIUM || undefined,
-    });
+    return await playwright.chromium.launch(browserLaunchOptions(options));
   } catch (err) {
     const message = (err as Error).message ?? String(err);
     if (/Executable doesn't exist|browserType.launch/i.test(message)) {
