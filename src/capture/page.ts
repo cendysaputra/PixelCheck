@@ -64,6 +64,25 @@ export interface CaptureResult {
 export const MOBILE_USER_AGENT =
   "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
 
+/** Basic auth limited to the origin of the page under test */
+export function scopedCredentials(pageUrl: string, creds: CaptureOptions["httpCredentials"]) {
+  if (!creds) return undefined;
+  try {
+    return { ...creds, origin: new URL(pageUrl).origin };
+  } catch {
+    return creds;
+  }
+}
+
+/** Extra headers for a request, only when it goes to the same origin as the page under test */
+export function headersFor(requestUrl: string, pageUrl: string, headers: Record<string, string>): Record<string, string> | undefined {
+  try {
+    return new URL(requestUrl).origin === new URL(pageUrl).origin ? headers : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Capture page */
 export async function capturePage(url: string, options: CaptureOptions): Promise<CaptureResult> {
   const log = options.logger ?? silentLogger;
@@ -80,8 +99,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     context = await browser.newContext({
       viewport: options.viewport,
       deviceScaleFactor: 1,
-      extraHTTPHeaders: options.headers,
-      httpCredentials: options.httpCredentials,
+      // Basic auth is only answered for the page's own origin, not for CDNs, fonts or analytics
+      httpCredentials: scopedCredentials(url, options.httpCredentials),
       storageState: options.storageState,
       colorScheme: options.colorScheme ?? "light",
       locale: options.locale,
@@ -90,6 +109,15 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       // Bypass strict CSP
       bypassCSP: true,
     });
+    if (options.headers && Object.keys(options.headers).length > 0) {
+      // Headers often carry a bypass key or access token: send them to the site under test only.
+      // (extraHTTPHeaders on the context would send them to every third-party origin the page loads.)
+      const extra = options.headers;
+      await context.route("**/*", (route) => {
+        const headers = headersFor(route.request().url(), url, extra);
+        return headers ? route.continue({ headers: { ...route.request().headers(), ...headers } }) : route.continue();
+      });
+    }
     const page = await context.newPage();
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => {

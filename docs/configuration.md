@@ -142,7 +142,9 @@ Pick the option that matches how the site is locked:
 
   The file holds live session cookies: keep it out of git and make it again when the session expires.
 
-Keep passwords and tokens in environment variables with `${NAME}`. PixelCheck never writes them to the log or the reports.
+Headers and `auth` are only sent to the origin of the page under test (same scheme, host and port), not to CDNs, font services or analytics the page loads. A login that redirects to another host (single sign-on) does not get them either; use `storageState` for that.
+
+Keep passwords and tokens in environment variables with `${NAME}`. PixelCheck does not write `headers`, `auth` or the Figma token to the log or the reports.
 
 ## Issue kinds
 
