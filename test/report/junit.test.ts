@@ -7,7 +7,9 @@ describe("toJunit", () => {
   it("turns issues at failOn into failures", () => {
     const xml = toJunit(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(xml).toMatch(/^<\?xml version="1.0"/);
-    expect(xml).toContain('<testsuites name="pixelcheck" tests="10" failures="1">');
+    // 3 layers with issues + 1 case for the 7 matching layers: the counts match the testcase elements
+    expect(xml).toContain('<testsuites name="pixelcheck" tests="4" failures="1">');
+    expect(xml.match(/<testcase /g)).toHaveLength(4);
     expect(xml).toContain('<testcase classname="landing" name="Hero Copy">');
     expect(xml).toContain('<failure type="color"');
     expect(xml).toContain('name="CTA &lt;primary&gt;"');
@@ -27,7 +29,7 @@ describe("toJunit", () => {
 
   it("reports a check that could not run as a test error", () => {
     const xml = toJunit(buildRunReport([sampleCheck(), brokenCheck()], "error", "0.1.0"));
-    expect(xml).toContain('<testsuites name="pixelcheck" tests="11" failures="1" errors="1">');
+    expect(xml).toContain('<testsuites name="pixelcheck" tests="5" failures="1" errors="1">');
     expect(xml).toContain('<testsuite name="pricing" tests="1" failures="0" errors="1"');
     expect(xml).toContain('<error type="not-run" message="https://x.test/pricing answered with HTTP 502.">');
     expect(xml).toContain("Check the URL.</error>");
