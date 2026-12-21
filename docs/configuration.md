@@ -61,7 +61,7 @@ Tolerances decide how big a difference must be before it counts. `severity` over
 { "severity": { "letter-spacing": "info", "text-content": "error" } }
 ```
 
-Here letter spacing never fails the run, and any copy change does. A kind in `disabledRules` is skipped altogether, which `severity` cannot undo.
+Here letter spacing never fails the run (unless `failOn` is `"info"`, which fails on every issue), and any copy change does. A kind in `disabledRules` is skipped altogether, which `severity` cannot undo.
 
 ## Checks
 
