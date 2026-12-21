@@ -47,8 +47,8 @@ export function compareDesign(input: CompareInput): CompareResult {
 
 /**
  * A section that is 40px too low moves everything inside it by 40px. Reporting each of those layers
- * buries the one real problem, so a position issue is dropped when the layer sits where it should
- * relative to its nearest paired ancestor, and that ancestor's own issue says how many layers moved with it.
+ * buries the one real problem, so a position issue is dropped when the layer moved together with a paired
+ * ancestor whose own position issue is reported, and that ancestor's issue says how many layers moved with it.
  */
 export function foldInheritedShifts(issues: Issue[], matches: Match[], design: DesignNode[], tolerancePx: number): Issue[] {
   const byDesign = new Map(matches.map((m) => [m.design.id, m]));
@@ -66,25 +66,37 @@ export function foldInheritedShifts(issues: Issue[], matches: Match[], design: D
     }
     return undefined;
   };
+  const depth = (m: Match) => {
+    let d = 0;
+    for (let up = pairedAncestor(m); up; up = pairedAncestor(up)) d++;
+    return d;
+  };
+  // Ancestors first, so a layer is only folded into an ancestor whose own issue is still reported.
+  // Otherwise a chain where each layer drifts a little more than its parent drops every issue.
+  const order = issues
+    .map((issue, index) => ({ issue, index, match: issue.kind === "position" && issue.designNodeId ? byDesign.get(issue.designNodeId) : undefined }))
+    .sort((a, b) => (a.match ? depth(a.match) : -1) - (b.match ? depth(b.match) : -1) || a.index - b.index);
+  const reported = new Map<string, number>(); // design id -> severity rank of its reported issue
+  const dropped = new Set<number>();
   const movedWith = new Map<string, number>();
-  const kept = issues.filter((issue) => {
-    if (issue.kind !== "position" || !issue.designNodeId) return true;
-    const m = byDesign.get(issue.designNodeId);
-    const parent = m && pairedAncestor(m);
-    if (!m || !parent) return true;
+  for (const { issue, index, match: m } of order) {
+    if (!m) continue;
     const own = offset(m);
-    const inherited = offset(parent);
-    const relative = Math.max(Math.abs(own.dx - inherited.dx), Math.abs(own.dy - inherited.dy));
-    if (relative > tolerancePx) return true;
-    // Count it against the outermost ancestor that is itself off
-    let top = parent;
-    for (let up = pairedAncestor(top); up; up = pairedAncestor(up)) {
+    let top: Match | undefined;
+    for (let up = pairedAncestor(m); up; up = pairedAncestor(up)) {
       const o = offset(up);
-      if (Math.max(Math.abs(own.dx - o.dx), Math.abs(own.dy - o.dy)) <= tolerancePx) top = up;
+      const rank = reported.get(up.design.id);
+      // An error is never folded into a warning: the run must still fail
+      if (rank !== undefined && rank >= severityRank(issue.severity) && Math.max(Math.abs(own.dx - o.dx), Math.abs(own.dy - o.dy)) <= tolerancePx) top = up;
     }
-    movedWith.set(top.design.id, (movedWith.get(top.design.id) ?? 0) + 1);
-    return false;
-  });
+    if (top) {
+      dropped.add(index);
+      movedWith.set(top.design.id, (movedWith.get(top.design.id) ?? 0) + 1);
+    } else {
+      reported.set(issue.designNodeId!, severityRank(issue.severity));
+    }
+  }
+  const kept = issues.filter((_, index) => !dropped.has(index));
   return kept.map((issue) => {
     const n = issue.kind === "position" && issue.designNodeId ? movedWith.get(issue.designNodeId) : undefined;
     return n ? { ...issue, message: `${issue.message} ${n} layer${n === 1 ? "" : "s"} inside moved with it.` } : issue;

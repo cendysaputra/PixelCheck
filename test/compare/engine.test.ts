@@ -75,4 +75,22 @@ describe("foldInheritedShifts", () => {
     expect(positions.map((i) => i.designNodeName).sort()).toEqual(["Price", "Pricing"]);
     expect(positions.find((i) => i.designNodeName === "Pricing")?.message).toBe("Sits 40px lower than in the design. 2 layers inside moved with it.");
   });
+
+  it("keeps the issues of a nested chain where each layer drifts a little more", () => {
+    // Each layer sits 2px lower than its parent (within tolerance), so it ends up 10px off at the bottom.
+    // Before, every issue was folded into a parent whose own issue was folded too, and the run passed.
+    const design = [designNode({ id: "root", depth: 0, box: b(0, 0, 1000, 1000) })];
+    const elements = [];
+    let parent = "root";
+    for (let i = 1; i <= 5; i++) {
+      const id = `L${i}`;
+      design.push(designNode({ id, parentId: parent, depth: i, name: id, background: fill, box: b(i * 10, 100 + i * 10, 800 - i * 20, 600 - i * 20) }));
+      elements.push(element({ id: `e-${id}`, background: fill, box: b(i * 10, 100 + i * 10 + i * 2, 800 - i * 20, 600 - i * 20) }));
+      parent = id;
+    }
+    const { issues } = compareDesign({ design, elements, config: mergeConfig() });
+    const positions = issues.filter((i) => i.kind === "position");
+    expect(positions.length).toBeGreaterThan(0);
+    expect(positions.find((i) => i.designNodeName === "L5")).toMatchObject({ severity: "error" });
+  });
 });
