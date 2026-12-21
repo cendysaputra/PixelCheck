@@ -39,7 +39,7 @@ function expandDeep<T>(value: T, env: NodeJS.ProcessEnv): T {
 }
 
 /** Load config file, with the files it extends */
-export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.env, seen: string[] = []): UserConfig {
+export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.env, seen: string[] = [], dropChecks = false): UserConfig {
   const full = resolve(path);
   if (seen.includes(full)) throw new ConfigError(`Config files extend each other in a loop: ${[...seen, full].join(" -> ")}.`);
   let raw: string;
@@ -79,7 +79,9 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
     const v = shape[key];
     if (v !== undefined && (!v || typeof v !== "object" || Array.isArray(v))) throw new ConfigError(`Config file ${path}: "${key}" must be an object.`);
   }
-  const config = expandDeep(parsed as UserConfig, env);
+  // A child config that lists its own checks replaces these: don't expand ${NAME} in checks nobody will run
+  const own = dropChecks ? { ...(parsed as UserConfig), checks: undefined } : (parsed as UserConfig);
+  const config = expandDeep(own, env);
   const base = dirname(resolve(path));
   if (config.outDir && !isAbsolute(config.outDir)) config.outDir = resolve(base, config.outDir);
   const withPaths: Array<{ design?: unknown; storageState?: unknown }> = [...(config.checks ?? []), ...(config.defaults ? [config.defaults] : [])];
@@ -92,7 +94,7 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   }
   if (typeof config.extends === "string") {
     const parentPath = resolve(base, config.extends);
-    const parent = loadConfigFile(parentPath, env, [...seen, full]);
+    const parent = loadConfigFile(parentPath, env, [...seen, full], dropChecks || config.checks !== undefined);
     const { extends: _done, ...own } = config;
     return combineUserConfigs(parent, own);
   }

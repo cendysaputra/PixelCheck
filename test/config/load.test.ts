@@ -139,4 +139,14 @@ describe("loadConfigFile", () => {
     writeFileSync(join(dir, "b.json"), JSON.stringify({ extends: "a.json" }));
     expect(() => loadConfigFile(join(dir, "a.json"), {})).toThrow(/extend each other in a loop/);
   });
+
+  it("does not need the variables of base checks that the file replaces", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "base.json"), JSON.stringify({ checks: [{ name: "base", url: "${BASE_URL}", design: "b.json" }] }));
+    writeFileSync(
+      join(dir, "local.json"),
+      JSON.stringify({ extends: "base.json", checks: [{ name: "home", url: "http://localhost:3000", design: "h.json" }] }),
+    );
+    expect(loadConfigFile(join(dir, "local.json"), {}).checks?.map((c) => c.name)).toEqual(["home"]);
+  });
 });
