@@ -47,7 +47,13 @@ export class DiskCache {
   getBuffer(key: string): Buffer | undefined {
     if (!this.enabled) return undefined;
     const path = this.pathFor(key, "bin");
-    return this.fresh(path) ? readFileSync(path) : undefined;
+    if (!this.fresh(path)) return undefined;
+    try {
+      return readFileSync(path);
+    } catch {
+      // Removed by a parallel run's cleanup between the check and the read: fetch it again
+      return undefined;
+    }
   }
 
   setBuffer(key: string, value: Buffer): void {

@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,6 +14,15 @@ describe("DiskCache", () => {
     expect(cache.getJson("a")).toEqual({ x: 1 });
     expect(cache.getBuffer("b")?.toString()).toBe("png");
     expect(cache.getJson("missing")).toBeUndefined();
+  });
+
+  it("treats an entry it cannot read as a miss instead of stopping the run", () => {
+    const cache = new DiskCache(dir(), 10);
+    cache.setBuffer("b", Buffer.from("png"));
+    const path = (cache as unknown as { pathFor: (k: string, ext: string) => string }).pathFor("b", "bin");
+    rmSync(path);
+    mkdirSync(path); // still "fresh", but reading it fails like a file deleted mid-read
+    expect(cache.getBuffer("b")).toBeUndefined();
   });
 
   it("keeps itself out of git with a .gitignore of its own", () => {
