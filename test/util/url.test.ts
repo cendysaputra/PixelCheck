@@ -17,4 +17,9 @@ describe("redactUrlCredentials", () => {
       expect(redactUrlCredentials(url)).toBe(url);
     }
   });
+
+  it("hides a token used as the user name", () => {
+    expect(redactUrlCredentials("https://ghp_abcDEF123456@github.com/me/site")).toBe("https://***@github.com/me/site");
+    expect(redactUrlCredentials("https://x9f8e7d6c5b4a3f2e1d0c9b8@preview.example.com/")).toBe("https://***@preview.example.com/");
+  });
 });
