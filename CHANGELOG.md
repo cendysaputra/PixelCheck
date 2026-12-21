@@ -4,6 +4,22 @@
 
 First version.
 
+Fixes from the review on 21 December 2026:
+
+- Ctrl+C stops after the running checks and still writes the report (Playwright's own SIGINT handler is off).
+- A chain of nested layers that each drift a little more no longer folds every position issue away; an error is never folded into a warning.
+- `headers` and `auth` are only sent to the origin of the page under test, not to CDNs, fonts or analytics.
+- Tokens used as a URL user name and secret query values (`token`, `key`, `sig`, Vercel bypass, …) are shown as `***`.
+- Misspelt `tolerances` names and `visual` options, and top-level values of the wrong type, are config errors instead of being ignored.
+- `extends` no longer needs the variables of base checks that the file replaces.
+- A check that fails only on the pixel diff scores below 100.
+- Bare words on the command line are refused (`compare http://…` suggests `--url`); `snapshot --only/--config` need `--all`.
+- Private network addresses and `.local` names get `http://` with `--url`.
+- JUnit `tests` and `failures` count the testcases written.
+- Screenshots from an earlier run are removed when the report is written again.
+- A cache entry that disappears mid-read is fetched again instead of stopping the run.
+- Node.js 22.12 or newer is required (Node.js 20 reached end of life); vitest 5.
+
 - `pixelcheck compare` checks live pages against Figma frames: text colour, background, border, font family, size, weight, line height, letter spacing, case, position, size, padding, gap, spacing between neighbours, corner radius, text content and missing layers, each with warning and error tolerances.
 - Pixel diff between the Figma render and the page, with a heatmap and a 50/50 overlay.
 - Reports: self-contained HTML with issues drawn on the screenshot, JSON, Markdown for PR comments, JUnit for CI test views, and a terminal summary.
