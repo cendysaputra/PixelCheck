@@ -1,5 +1,5 @@
-import { closeSync, mkdirSync, openSync, readSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { ReportFormat } from "../config/types.js";
 import { slugify } from "./escape.js";
 import { toCsv } from "./csv.js";
@@ -56,9 +56,40 @@ function removeStaleReports(outDir: string, formats: readonly ReportFormat[]): v
   }
 }
 
+/**
+ * Remove the screenshots an earlier run listed in its report.json. Without this, a renamed check or a run
+ * without "json" leaves old image folders behind. Only paths of the form <folder>/<name>.png are touched.
+ */
+function removeStaleImages(outDir: string): void {
+  const path = join(outDir, FILE_NAMES.json);
+  if (!SIGNATURES.json.test(head(path))) return;
+  let old: { checks?: Array<{ images?: Record<string, unknown> }> };
+  try {
+    old = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return;
+  }
+  const dirs = new Set<string>();
+  for (const check of old.checks ?? []) {
+    for (const rel of Object.values(check.images ?? {})) {
+      if (typeof rel !== "string" || !/^[a-z0-9-]+\/[a-z-]+\.png$/.test(rel)) continue;
+      rmSync(join(outDir, rel), { force: true });
+      dirs.add(join(outDir, dirname(rel)));
+    }
+  }
+  for (const dir of dirs) {
+    try {
+      if (readdirSync(dir).length === 0) rmdirSync(dir);
+    } catch {
+      // Already gone or not ours to remove
+    }
+  }
+}
+
 /** Write report files */
 export function writeReports(run: RunReport, outDir: string, formats: readonly ReportFormat[]): string[] {
   mkdirSync(outDir, { recursive: true });
+  removeStaleImages(outDir);
   removeStaleReports(outDir, formats);
   const written: string[] = [];
   const imageFiles: ImageFiles = {};

@@ -41,6 +41,18 @@ describe("writeReports", () => {
     expect(existsSync(join(dir, "landing"))).toBe(false);
   });
 
+  it("removes screenshots of an earlier run that are no longer written", () => {
+    dir = mkdtempSync(join(tmpdir(), "pixelcheck-report-"));
+    const page = writePng(solidPng(4, 4, [255, 255, 255]));
+    writeReports(buildRunReport([sampleCheck({ name: "Old name", images: { page } })], "error", "0.1.0"), dir, ["json"]);
+    expect(existsSync(join(dir, "old-name", "page.png"))).toBe(true);
+    writeFileSync(join(dir, "notes.png"), "mine");
+    writeReports(buildRunReport([sampleCheck({ name: "New name", images: { page } })], "error", "0.1.0"), dir, ["json"]);
+    expect(existsSync(join(dir, "old-name"))).toBe(false);
+    expect(existsSync(join(dir, "new-name", "page.png"))).toBe(true);
+    expect(existsSync(join(dir, "notes.png"))).toBe(true);
+  });
+
   it("removes its own reports from an earlier run in formats no longer written, and nothing else", () => {
     dir = mkdtempSync(join(tmpdir(), "pixelcheck-report-"));
     const run = buildRunReport([sampleCheck()], "error", "0.1.0");
