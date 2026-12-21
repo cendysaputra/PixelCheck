@@ -4,7 +4,7 @@ PixelCheck membandingkan halaman web yang sudah jadi dengan desainnya di Figma, 
 
 ## Persiapan
 
-1. Node.js 20 atau lebih baru.
+1. Node.js 22.12 atau lebih baru.
 2. Pasang PixelCheck dan Chromium:
 
    ```sh

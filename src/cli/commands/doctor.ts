@@ -42,8 +42,9 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
   // Version and platform first: the lines to paste into a bug report
   results.push(["ok", `pixelcheck ${pixelcheckVersion()} on ${process.platform}-${process.arch}`]);
   const node = deps.nodeVersion ?? process.versions.node;
-  const major = Number(node.split(".")[0]);
-  results.push(major >= 20 ? ["ok", `Node ${node}`] : ["fail", `Node ${node} is too old; PixelCheck needs Node 20 or newer.`]);
+  const [major = 0, minor = 0] = node.split(".").map(Number);
+  const supported = major > 22 || (major === 22 && minor >= 12);
+  results.push(supported ? ["ok", `Node ${node}`] : ["fail", `Node ${node} is too old; PixelCheck needs Node 22.12 or newer.`]);
 
   try {
     const path = await (deps.chromiumPath ?? (() => defaultChromiumPath(io.env)))();

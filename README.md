@@ -36,7 +36,7 @@ Each check has a warning and an error tolerance you can change.
 
 ## Install
 
-Node.js 20 or newer.
+Node.js 22.12 or newer (Node.js 20 reached end of life in April 2026).
 
 ```sh
 npm install --save-dev pixelcheck

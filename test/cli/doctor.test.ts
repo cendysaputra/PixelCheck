@@ -48,14 +48,14 @@ describe("doctor", () => {
   it("only warns about a missing token or config, and skips the Figma call with --offline", async () => {
     const empty = mkdtempSync(join(tmpdir(), "pixelcheck-doctor-none-"));
     const io = memoryIO(empty);
-    expect(await main(["doctor"], io, { nodeVersion: "20.19.0", chromiumPath: async () => browser })).toBe(0);
+    expect(await main(["doctor"], io, { nodeVersion: "22.12.0", chromiumPath: async () => browser })).toBe(0);
     expect(io.out()).toContain("! FIGMA_TOKEN is not set");
     expect(io.out()).toContain("! No pixelcheck.config.json here");
     const offline = memoryIO(empty, { FIGMA_TOKEN: "figd_x" });
     const figmaMe = async () => {
       throw new Error("must not call Figma");
     };
-    expect(await main(["doctor", "--offline"], offline, { nodeVersion: "20.19.0", chromiumPath: async () => browser, figmaMe })).toBe(0);
+    expect(await main(["doctor", "--offline"], offline, { nodeVersion: "22.12.0", chromiumPath: async () => browser, figmaMe })).toBe(0);
     expect(offline.out()).toContain("not tested with --offline");
     rmSync(empty, { recursive: true, force: true });
   });
@@ -67,7 +67,7 @@ describe("doctor", () => {
     const io = memoryIO(other, {});
     const seen: string[] = [];
     const code = await main(["doctor", "--env-file", ".env.qa", "-c", "qa.json"], io, {
-      nodeVersion: "20.18.0",
+      nodeVersion: "24.1.0",
       chromiumPath: async () => browser,
       figmaMe: async (token) => {
         seen.push(token);
@@ -81,7 +81,7 @@ describe("doctor", () => {
 
   it("fails when the config given with -c does not exist", async () => {
     const io = memoryIO(dir, {});
-    const code = await main(["doctor", "--offline", "-c", "nope.json"], io, { nodeVersion: "22.0.0", chromiumPath: async () => browser });
+    const code = await main(["doctor", "--offline", "-c", "nope.json"], io, { nodeVersion: "22.12.0", chromiumPath: async () => browser });
     expect(io.out()).toContain("nope.json does not exist.");
     expect(code).toBe(3);
   });

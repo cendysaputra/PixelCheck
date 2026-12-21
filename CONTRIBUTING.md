@@ -12,7 +12,7 @@ npx vitest run test/e2e           # browser tests
 npm run demo                      # report for the demo page in demo-report/
 ```
 
-Node.js 20 or newer. `npm run typecheck` must pass; CI runs both on Linux, macOS and Windows.
+Node.js 22.12 or newer. `npm run typecheck` must pass; CI runs both on Linux, macOS and Windows.
 
 ## Layout
 
