@@ -22,6 +22,15 @@ describe("findConfigProblems", () => {
     expect(p).toContain('Tolerance "radius" must not be negative.');
   });
 
+  it("flags values of the wrong type instead of coercing them", () => {
+    const p = findConfigProblems(
+      mergeConfig({ checks: [check], visual: { enabled: "false" } as never, cacheMinutes: "60" as never, tolerances: { color: { warn: "1" } } as never }),
+    );
+    expect(p).toContain("visual.enabled must be true or false.");
+    expect(p).toContain("cacheMinutes must be a number.");
+    expect(p).toContain('Tolerance "color" needs numbers for warn and error.');
+  });
+
   it("flags misspelt tolerance names and visual options", () => {
     const p = findConfigProblems(
       mergeConfig({ checks: [check], tolerances: { fontsize: { warn: 1, error: 2 } } as never, visual: { maxDiff: 1 } as never }),

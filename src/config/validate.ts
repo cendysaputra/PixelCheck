@@ -10,7 +10,9 @@ const FAIL_ON = ["error", "warning", "info", "never"];
 
 /** List config problems */
 export function findConfigProblems(config: PixelCheckConfig): string[] {
-  const problems: string[] = [];
+  const problems: string[] = topLevelTypeProblems(config);
+  // Later checks compare with numbers and would let "false" or "60" through by type coercion
+  if (problems.length > 0) return problems;
 
   for (const f of config.formats) {
     if (!FORMATS.includes(f)) problems.push(`Unknown report format "${f}". Use one of: ${FORMATS.join(", ")}.`);
@@ -109,6 +111,30 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
 }
 
 const VISUAL_KEYS = ["enabled", "threshold", "maxDiffPercent"];
+
+/** Wrong value types at the top level of the config */
+function topLevelTypeProblems(config: PixelCheckConfig): string[] {
+  const out: string[] = [];
+  const c = config as unknown as Record<string, unknown>;
+  const visual = (c.visual ?? {}) as Record<string, unknown>;
+  if (typeof c.outDir !== "string") out.push("outDir must be text.");
+  if (!Array.isArray(c.formats) || c.formats.some((f) => typeof f !== "string")) out.push("formats must be a list of report formats.");
+  if (typeof c.failOn !== "string") out.push(`failOn must be one of: ${FAIL_ON.join(", ")}.`);
+  if (!Array.isArray(c.disabledRules)) out.push("disabledRules must be a list of issue kinds.");
+  if (typeof visual.enabled !== "boolean") out.push("visual.enabled must be true or false.");
+  for (const key of ["threshold", "maxDiffPercent"]) {
+    if (typeof visual[key] !== "number") out.push(`visual.${key} must be a number.`);
+  }
+  for (const key of ["cacheMinutes", "concurrency"]) {
+    if (typeof c[key] !== "number") out.push(`${key} must be a number.`);
+  }
+  for (const [name, t] of Object.entries((c.tolerances ?? {}) as Record<string, Record<string, unknown>>)) {
+    if (!t || typeof t !== "object" || typeof t.warn !== "number" || typeof t.error !== "number") {
+      out.push(`Tolerance "${name}" needs numbers for warn and error.`);
+    }
+  }
+  return out;
+}
 
 /** Widest or tallest browser window a check may ask for */
 const MAX_VIEWPORT = 10_000;
