@@ -21,6 +21,13 @@ describe("snapshot", () => {
     image: "iVBORw0KGgo=",
   }));
 
+  it("refuses --only and --config without --all, which a single snapshot would ignore", async () => {
+    const io = memoryIO(dir, { FIGMA_TOKEN: "figd_test" });
+    const code = await main(["snapshot", "--figma", link, "--out", "designs/x.json", "--only", "home"], io, { fetch });
+    expect(code).toBe(2);
+    expect(io.err()).toContain("--only only works with --all");
+  });
+
   it("saves the frame without ignored layers", async () => {
     const io = memoryIO(dir, { FIGMA_TOKEN: "figd_test" });
     const code = await main(["snapshot", "--figma", link, "--out", "designs/home.json", "--ignore-layer", "Decoration*"], io, { fetch });

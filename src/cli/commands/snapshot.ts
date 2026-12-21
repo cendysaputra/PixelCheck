@@ -23,6 +23,11 @@ export async function snapshotCommand(args: string[], io: CliIO, deps: SnapshotD
   }
   if (values["env-file"]) io = { ...io, env: withEnvFile(resolve(io.cwd, values["env-file"]), io.env) };
   if (values.all) return snapshotAll(values, io, deps);
+  // These only choose checks from the config, which a single snapshot does not read
+  const configOnly = (["only", "config"] as const).filter((k) => values[k as keyof typeof values] !== undefined);
+  if (configOnly.length > 0) {
+    throw new ConfigError(`--${configOnly[0]} only works with --all.`, "Use --all to refresh the snapshots listed in the config.");
+  }
   if (!values.figma) throw new ConfigError("snapshot needs --figma <frame link>, or --all to refresh the snapshots in the config.", "Run pixelcheck snapshot --help.");
   if (!values.out) throw new ConfigError("snapshot needs --out <file>, e.g. designs/home.json.");
   const token = await resolveToken(values, io);
