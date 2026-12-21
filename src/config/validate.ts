@@ -2,6 +2,7 @@ import { ConfigError } from "../errors.js";
 import { parseFigmaUrl } from "../figma/url.js";
 import { closestMatch } from "../util/text.js";
 import type { IssueKind } from "../types.js";
+import { DEFAULT_TOLERANCES } from "./defaults.js";
 import type { CheckConfig, PixelCheckConfig, ReportFormat } from "./types.js";
 
 const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit", "csv"];
@@ -17,9 +18,22 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
   if (!FAIL_ON.includes(config.failOn)) {
     problems.push(`failOn must be one of: ${FAIL_ON.join(", ")}.`);
   }
+  const toleranceNames = Object.keys(DEFAULT_TOLERANCES);
   for (const [name, t] of Object.entries(config.tolerances)) {
+    if (!toleranceNames.includes(name)) {
+      // A misspelt name was silently ignored, so the default tolerance stayed in use
+      const near = closestMatch(name, toleranceNames);
+      problems.push(`tolerances: unknown name "${name}"${near ? ` (did you mean "${near}"?)` : ""}.`);
+      continue;
+    }
     if (!(t.warn >= 0) || !(t.error >= 0)) problems.push(`Tolerance "${name}" must not be negative.`);
     else if (t.warn > t.error) problems.push(`Tolerance "${name}": warn (${t.warn}) is larger than error (${t.error}).`);
+  }
+  for (const key of Object.keys(config.visual)) {
+    if (!VISUAL_KEYS.includes(key)) {
+      const near = closestMatch(key, VISUAL_KEYS);
+      problems.push(`visual: unknown option "${key}"${near ? ` (did you mean "${near}"?)` : ""}.`);
+    }
   }
   if (!(config.visual.threshold >= 0 && config.visual.threshold <= 1)) {
     problems.push("visual.threshold must be between 0 and 1.");
@@ -93,6 +107,8 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
 
   return problems;
 }
+
+const VISUAL_KEYS = ["enabled", "threshold", "maxDiffPercent"];
 
 /** Widest or tallest browser window a check may ask for */
 const MAX_VIEWPORT = 10_000;

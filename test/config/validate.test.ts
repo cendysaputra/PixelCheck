@@ -22,6 +22,14 @@ describe("findConfigProblems", () => {
     expect(p).toContain('Tolerance "radius" must not be negative.');
   });
 
+  it("flags misspelt tolerance names and visual options", () => {
+    const p = findConfigProblems(
+      mergeConfig({ checks: [check], tolerances: { fontsize: { warn: 1, error: 2 } } as never, visual: { maxDiff: 1 } as never }),
+    );
+    expect(p).toContain('tolerances: unknown name "fontsize" (did you mean "fontSize"?).');
+    expect(p.some((x) => x.startsWith('visual: unknown option "maxDiff"'))).toBe(true);
+  });
+
   it("flags checks without a design source, bad urls and duplicates", () => {
     const p = findConfigProblems(
       mergeConfig({

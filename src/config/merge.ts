@@ -18,7 +18,8 @@ export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelChec
     if (layer.tolerances) {
       for (const [key, value] of Object.entries(layer.tolerances)) {
         const k = key as keyof Tolerances;
-        if (!value || !(k in result.tolerances)) continue;
+        if (!value) continue;
+        // Unknown names are kept so validation can name them instead of silently ignoring a typo
         result.tolerances[k] = { ...result.tolerances[k], ...stripUndefined(value) };
       }
     }

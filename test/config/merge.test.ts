@@ -31,9 +31,9 @@ describe("mergeConfig", () => {
     expect(c.checks).toHaveLength(1);
   });
 
-  it("ignores unknown tolerance keys", () => {
+  it("keeps unknown tolerance keys so validation can name the typo", () => {
     const c = mergeConfig({ tolerances: { nope: { warn: 1 } } as never });
-    expect(Object.keys(c.tolerances)).not.toContain("nope");
+    expect(Object.keys(c.tolerances)).toContain("nope");
   });
 
   it("starts every check from the shared defaults", () => {
