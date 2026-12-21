@@ -37,7 +37,8 @@ const FORMAT_ALIASES: Record<string, ReportFormat> = {
 };
 
 /**
- * A page address typed on the command line: "localhost:3000" and "127.0.0.1:8080" get http://,
+ * A page address typed on the command line: "localhost:3000", "127.0.0.1:8080", private network addresses
+ * such as "192.168.1.10:8080" and "mac-mini.local" get http://,
  * a bare domain such as "staging.example.com" gets https://, and a path to an HTML file on disk
  * becomes a file: URL. Anything with a scheme is left alone.
  */
@@ -47,6 +48,10 @@ export function normalizeUrlFlag(value: string, cwd: string): string {
   const path = resolve(cwd, v);
   if (/\.x?html?$/i.test(v)) return existsSync(path) && statSync(path).isFile() ? pathToFileURL(path).href : v;
   if (/^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(v)) return `http://${v}`;
+  // A dev server on the local network (another laptop, a phone hotspot) rarely has a certificate
+  if (/^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+(:\d+)?(\/|$)/.test(v) || /^[a-z0-9-]+\.local(:\d+)?(\/|$)/i.test(v)) {
+    return `http://${v}`;
+  }
   if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(v)) return `https://${v}`;
   return v;
 }

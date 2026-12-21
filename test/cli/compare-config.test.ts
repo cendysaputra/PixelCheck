@@ -86,6 +86,14 @@ describe("normalizeUrlFlag", () => {
     expect(normalizeUrlFlag("staging.example.com/pricing", cwd)).toBe("https://staging.example.com/pricing");
   });
 
+  it("uses http:// for dev servers on the local network", () => {
+    expect(normalizeUrlFlag("192.168.1.10:8080", cwd)).toBe("http://192.168.1.10:8080");
+    expect(normalizeUrlFlag("10.0.0.5/about", cwd)).toBe("http://10.0.0.5/about");
+    expect(normalizeUrlFlag("172.20.1.2:3000", cwd)).toBe("http://172.20.1.2:3000");
+    expect(normalizeUrlFlag("mac-mini.local:3000", cwd)).toBe("http://mac-mini.local:3000");
+    expect(normalizeUrlFlag("172.40.1.2", cwd)).toBe("https://172.40.1.2");
+  });
+
   it("turns an HTML file on disk into a file URL", () => {
     expect(normalizeUrlFlag("index.html", cwd)).toBe(pathToFileURL(join(cwd, "index.html")).href);
   });
