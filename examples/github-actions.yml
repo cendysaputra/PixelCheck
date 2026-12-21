@@ -23,8 +23,8 @@ jobs:
 
       # Your site's own build and server; adjust to your stack.
       - run: npm run build
-      - run: npx serve -l 3000 dist &
-      - run: npx wait-on http://localhost:3000
+      - run: npx --yes serve@14 -l 3000 dist &
+      - run: npx --yes wait-on@9 http://localhost:3000
 
       # Snapshots in designs/ were made with `pixelcheck snapshot`, so no Figma token is needed here.
       - name: Compare with the design
