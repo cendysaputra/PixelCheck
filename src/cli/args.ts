@@ -60,11 +60,22 @@ type Parsed<O extends Options> = ReturnType<typeof parseArgs<{ args: string[]; o
 
 /** Parse CLI flags */
 export function parseFlags<const O extends Options>(args: string[], options: O): Parsed<O> {
+  let parsed: Parsed<O>;
   try {
-    return parseArgs({ args, options, allowPositionals: true, strict: true });
+    parsed = parseArgs({ args, options, allowPositionals: true, strict: true });
   } catch (err) {
     throw new ConfigError((err as Error).message.replace(/^TypeError \[[A-Z_]+\]: /, ""), "Run pixelcheck --help for the options.");
   }
+  // No command takes bare words; ignoring them would run something other than what was typed
+  const extra = parsed.positionals[0];
+  if (extra !== undefined) {
+    const isUrl = /^(https?:\/\/|localhost\b|\d+\.\d+\.\d+\.\d+)/i.test(extra);
+    throw new ConfigError(
+      `Unexpected argument "${extra}".`,
+      isUrl && "url" in options ? `Pass a page with --url ${extra}.` : "Run pixelcheck --help for the options.",
+    );
+  }
+  return parsed;
 }
 
 /** Parse viewport size */

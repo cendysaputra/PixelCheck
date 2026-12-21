@@ -5,14 +5,23 @@ import { ConfigError } from "../../src/errors.js";
 describe("parseFlags", () => {
   it("reads long, short and repeated flags", () => {
     const { values, positionals } = parseFlags(
-      ["-u", "http://localhost", "--figma=https://figma.com/x", "--format", "html", "--format", "json", "--no-visual", "extra"],
+      ["-u", "http://localhost", "--figma=https://figma.com/x", "--format", "html", "--format", "json", "--no-visual"],
       COMPARE_OPTIONS,
     );
     expect(values.url).toBe("http://localhost");
     expect(values.figma).toBe("https://figma.com/x");
     expect(values.format).toEqual(["html", "json"]);
     expect(values["no-visual"]).toBe(true);
-    expect(positionals).toEqual(["extra"]);
+    expect(positionals).toEqual([]);
+  });
+
+  it("refuses bare words instead of ignoring them", () => {
+    expect(() => parseFlags(["extra"], COMPARE_OPTIONS)).toThrow(/Unexpected argument "extra"/);
+    try {
+      parseFlags(["http://localhost:3000"], COMPARE_OPTIONS);
+    } catch (err) {
+      expect((err as { hint?: string }).hint ?? String(err)).toMatch(/--url http:\/\/localhost:3000/);
+    }
   });
 
   it("turns unknown flags into a ConfigError", () => {
