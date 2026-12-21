@@ -22,4 +22,12 @@ describe("redactUrlCredentials", () => {
     expect(redactUrlCredentials("https://ghp_abcDEF123456@github.com/me/site")).toBe("https://***@github.com/me/site");
     expect(redactUrlCredentials("https://x9f8e7d6c5b4a3f2e1d0c9b8@preview.example.com/")).toBe("https://***@preview.example.com/");
   });
+
+  it("hides secret query values", () => {
+    expect(redactUrlCredentials("https://preview.example.com/?x-vercel-protection-bypass=abc123&page=2")).toBe(
+      "https://preview.example.com/?x-vercel-protection-bypass=***&page=2",
+    );
+    expect(redactUrlCredentials("Could not open https://a.test/p?token=t0k3n#top")).toBe("Could not open https://a.test/p?token=***#top");
+    expect(redactUrlCredentials("https://a.test/p?page=2&sort=asc")).toBe("https://a.test/p?page=2&sort=asc");
+  });
 });
