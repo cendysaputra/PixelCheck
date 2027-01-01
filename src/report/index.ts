@@ -1,5 +1,6 @@
 export { applyBaseline, type BaselineSummary, issueKey, readBaseline } from "./baseline.js";
 export { toConsole, type ConsoleOptions } from "./console.js";
+export { cssFixSheet } from "./css-fixes.js";
 export { csvCell, toCsv } from "./csv.js";
 export { escapeHtml, escapeMarkdownCell, escapeXml, slugify } from "./escape.js";
 export { toGithubAnnotations, type AnnotationOptions } from "./github.js";

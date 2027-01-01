@@ -1,3 +1,4 @@
+import { cssFixSheet } from "./css-fixes.js";
 import { figmaNodeLink } from "../figma/url.js";
 import type { ImageFiles } from "./json.js";
 import type { Issue } from "../types.js";
@@ -170,6 +171,10 @@ function checkSection(check: CheckReport, run: RunReport, id: string, files?: Im
   const unmatched = check.unmatched.length
     ? `<details><summary>${check.unmatched.length} design layers not found on the page</summary><ul>${check.unmatched.map((u) => `<li>${h(u.name)} <span class="muted">(${h(u.type)})</span></li>`).join("")}</ul></details>`
     : "";
+  const sheet = cssFixSheet(check.issues);
+  const fixes = sheet
+    ? `<details class="fixes"><summary>CSS with the design's values, per element</summary><p class="muted">A starting point: check each rule against your stylesheet before you use it.</p><pre><code>${h(sheet)}</code></pre><button type="button" class="copy" data-copy="${h(sheet)}" aria-label="Copy the CSS">Copy CSS</button></details>`
+    : "";
   return `<section class="check" id="${id}">
 <div class="check-head">
 <div class="score ${scoreClass(s.score)}" title="Share of layers without errors or warnings">${s.score}</div>
@@ -180,6 +185,7 @@ function checkSection(check: CheckReport, run: RunReport, id: string, files?: Im
 ${notes}
 ${kindSummary(check)}
 <div class="body">${viewer(check, files ? (key, png) => files[key] ?? dataUri(png) : undefined)}${issueTable(check)}</div>
+${fixes}
 ${unmatched}
 ${paired}
 </section>`;

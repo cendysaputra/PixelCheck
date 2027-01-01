@@ -78,6 +78,14 @@ describe("pngSize", () => {
     expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain("WebKit");
   });
 
+  it("gathers the CSS fixes of a check per element", () => {
+    const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Off.", elementSelector: "h1", designNodeName: "Title", cssFix: "font-size: 56px;" }];
+    const html = toHtml(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
+    expect(html).toContain("<summary>CSS with the design's values, per element</summary>");
+    expect(html).toContain("<pre><code>/* Title */\nh1 {\n  font-size: 56px;\n}\n</code></pre>");
+    expect(toHtml(buildRunReport([sampleCheck({ issues: [] })], "error", "0.1.0"))).not.toContain('class="fixes"');
+  });
+
   it("offers the CSS fix of an issue to copy", () => {
     const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Font size is 16px, design says 18px.", expected: 18, actual: 16, cssFix: "font-size: 18px;" }];
     const html = toHtml(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
