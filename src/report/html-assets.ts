@@ -35,7 +35,7 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .stage .frame { position:relative; width:100%; }
 .stage img { display:block; width:100%; height:auto; }
 .stage img[hidden] { display:none; }
-.box { position:absolute; border:2px solid var(--warning); background:rgba(217,119,6,.08); pointer-events:none; }
+.box { position:absolute; border:2px solid var(--warning); background:rgba(217,119,6,.08); cursor:pointer; }
 .box.error { border-color:var(--error); background:rgba(220,38,38,.08); }
 .box.info { border-color:var(--info); background:transparent; border-style:dashed; }
 .box.active { outline:3px solid var(--accent); outline-offset:2px; z-index:2; }
@@ -207,7 +207,19 @@ document.querySelectorAll("section.check").forEach(function (sec) {
       rows.forEach(function (r) { r.classList.toggle("active", r === row); });
       sec.querySelectorAll(".box").forEach(function (b) { b.classList.toggle("active", b.dataset.issue === row.dataset.issue); });
       var box = sec.querySelector('.box[data-issue="' + row.dataset.issue + '"]');
-      if (box) box.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (box && !fromBox) box.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  });
+  // Clicking a marked area on the screenshot opens its issue in the list
+  var fromBox = false;
+  sec.querySelectorAll(".box").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var row = sec.querySelector('tr.issue[data-issue="' + b.dataset.issue + '"]');
+      if (!row) return;
+      fromBox = true;
+      row.click();
+      fromBox = false;
+      row.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
   });
 });
