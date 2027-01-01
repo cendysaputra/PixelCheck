@@ -25,7 +25,7 @@ A web font did not load, so the page shows a fallback. The report names fonts th
 
 - **A login form:** the report says when the page was redirected to a login. Use `auth`, `headers` or `storageState`.
 - **Dark mode or another language:** set `colorScheme` or `locale`.
-- **A phone layout:** set `mobile: true` with a phone-sized `viewport`, or use a `mobile` variant.
+- **A phone layout:** set `mobile: true` with a phone-sized `viewport`, or use a `mobile` variant. If the report says the page has no mobile viewport tag, add `<meta name="viewport" content="width=device-width, initial-scale=1">` to the page; without it, phones show the desktop layout zoomed out. Firefox has no phone mode, so check phones in `chromium` or `webkit`.
 - **Dates, "today" or opening hours:** set `timezone`, so a CI machine in UTC shows what the designer saw.
 - **Sections that load on the way down are missing:** they are loaded by scrolling once, up to 40,000px; for content behind a button, use `click`.
 

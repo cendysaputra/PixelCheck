@@ -83,6 +83,8 @@ Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck ti
 
 ## Membaca hasil
 
+Kalau satu properti CSS cukup untuk membetulkan sebuah masalah, laporan menyertakan deklarasinya dengan nilai dari desain, misalnya `font-size: 18px;`. Di laporan HTML ada tombol Copy CSS, dan bagian "CSS with the design's values" mengumpulkan semuanya per elemen. `--format css` menulisnya ke `fixes.css`. Cocokkan dulu dengan stylesheet kamu sebelum dipakai. Kalau layer memakai style warna atau teks dari Figma, namanya ikut disebut, jadi kamu bisa pakai token yang sama.
+
 - **error**: beda jelas, misalnya warna dengan ΔE di atas 5, font family lain, atau teks yang hilang.
 - **warning**: beda kecil yang tetap perlu dilihat, misalnya posisi meleset 3px.
 - **score**: persentase layer desain yang tidak punya error atau warning.
