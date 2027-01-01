@@ -85,14 +85,18 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     running = (async () => {
       do {
         pending = false;
-        io.stdout("\nA file changed; checking again.\n");
+        // The time, and which file, so a glance at the terminal tells whether the result is fresh
+        const at = new Date().toTimeString().slice(0, 8);
+        io.stdout(`\n${at} ${changedFile ? `${relative(io.cwd, changedFile) || changedFile} changed` : "A file changed"}; checking again.\n`);
         code = await once(true, false);
       } while (pending);
       running = undefined;
     })();
   };
+  let changedFile: string | undefined;
   const unwatch = (deps.watch ?? watchFolders)(dirs, (file) => {
     if (WATCH_SKIP.test(file) || resolve(file).startsWith(outDir)) return;
+    changedFile = file;
     // Editors save in bursts; wait for the last write
     clearTimeout(timer);
     timer = setTimeout(rerun, 300);

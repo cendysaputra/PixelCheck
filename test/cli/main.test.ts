@@ -240,10 +240,10 @@ describe("main", () => {
     interrupt();
     expect(await done).toBe(1);
     expect(io.out()).toContain("Watching . for changes. Press Ctrl+C to stop.");
-    expect(io.out()).toContain("A file changed; checking again.");
+    expect(io.out()).toMatch(/\n\d\d:\d\d:\d\d style\.css changed; checking again\.\n/);
     // The second run is compared with the first
-    expect(io.out().split("A file changed")[1]).toContain("Compared with the last run: 0 new, 0 fixed.");
-    expect(io.out().split("A file changed")[0]).not.toContain("Compared with");
+    expect(io.out().split("style.css changed")[1]).toContain("Compared with the last run: 0 new, 0 fixed.");
+    expect(io.out().split("style.css changed")[0]).not.toContain("Compared with");
   });
 });
 
