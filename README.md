@@ -27,7 +27,7 @@ Want to see a report before setting anything up? Clone the repo and run `npm ins
 | Padding and gap | Against auto-layout padding and item spacing |
 | Spacing between neighbours | Vertical and horizontal gaps between sibling layers |
 | Corner radius, border width, drop shadow | Against the layer's radius, stroke and shadow effect |
-| Broken images | A design image whose `<img>` did not load on the page |
+| Broken and stretched images | A design image whose `<img>` did not load, or that the page draws out of shape |
 | Text content | Typos and copy that changed after the design |
 | Missing layers | Design layers with nothing on the page |
 | Pixel diff | Figma render against the screenshot, as a share of the frame |

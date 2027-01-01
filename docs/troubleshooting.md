@@ -26,6 +26,8 @@ A web font did not load, so the page shows a fallback. The report names fonts th
 - **A login form:** the report says when the page was redirected to a login. Use `auth`, `headers` or `storageState`.
 - **Dark mode or another language:** set `colorScheme` or `locale`.
 - **A phone layout:** set `mobile: true` with a phone-sized `viewport`, or use a `mobile` variant.
+- **Dates, "today" or opening hours:** set `timezone`, so a CI machine in UTC shows what the designer saw.
+- **Sections that load on the way down are missing:** they are loaded by scrolling once, up to 40,000px; for content behind a button, use `click`.
 
 ## Figma errors
 
@@ -38,7 +40,12 @@ A web font did not load, so the page shows a fallback. The report names fonts th
 ## The run is flaky
 
 - **A staging server sometimes answers 502 or times out:** `"retries": 2`.
+- **Analytics or chat scripts keep the page busy:** `"block": ["*googletagmanager.com*", "*.hotjar.com/*"]`.
 - **Different results each run:** animations, videos and carousels are frozen or paused, but content that changes (dates, prices) should go in `dynamicText`, and elements that move (ads, embeds) in `ignore`.
+
+## Position or spacing of text looks wrong but the page is right
+
+PixelCheck compares text where the words are: centred text by its centre, right-aligned text by its right edge, and the space next to a fixed-width text box from where its text sits. If a text layer in Figma is set to the wrong alignment, the comparison follows that setting, so fix the alignment in Figma or the page.
 
 ## The differences are real but on purpose
 
