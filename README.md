@@ -142,6 +142,8 @@ More in [docs/matching.md](docs/matching.md), including how to name Figma layers
 | `junit` | `junit.xml` | CI test tabs: one test case per layer with issues, plus one for all matching layers |
 | `csv` | `issues.csv` | Spreadsheets: one row per issue, opens in Excel and Google Sheets |
 
+Where one CSS property fixes an issue, the issue carries the declaration with the design's value (`font-size: 18px;`, with a Copy CSS button in the HTML report), and when the layer uses a shared Figma colour or text style, the issue names it, so the fix can use the same token. Layer names in the HTML report open the layer in Figma.
+
 Text taken from the page is made safe for each format: in `report.md` it cannot @mention people, link issues, or turn into links and images when posted as a PR comment.
 
 When a page cannot be loaded (it times out, answers 502, or its snapshot is broken), that check is marked **could not run** with the reason, the other checks still run, the reports are written, and the exit code is 3.
