@@ -1,3 +1,4 @@
+import type { ImageFiles } from "./json.js";
 import type { Issue } from "../types.js";
 import { escapeHtml as h, slugify } from "./escape.js";
 import { REPORT_CSS, REPORT_JS } from "./html-assets.js";
@@ -44,7 +45,10 @@ function issueBoxes(check: CheckReport, width: number, height: number): string {
     .join("");
 }
 
-function viewer(check: CheckReport): string {
+/** Where each image of a check is read from: a file next to the report, or the image inline */
+type ImageSource = (key: "design" | "page" | "diff" | "overlay", png: Buffer) => string;
+
+function viewer(check: CheckReport, source: ImageSource = (_key, png) => dataUri(png)): string {
   const images = check.images;
   if (!images) return `<div class="viewer muted">No screenshots in this report.</div>`;
   const views = VIEWS.filter((v) => images[v.key]);
@@ -54,7 +58,7 @@ function viewer(check: CheckReport): string {
     (images.design ? `<button type="button" data-view="swipe" aria-pressed="false" title="Drag to uncover the design over the page">Swipe</button>` : "");
   const imgs = views
     // Decoding off the main thread keeps a report with many full-page screenshots responsive
-    .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" decoding="async"${i === 0 ? "" : ' loading="lazy" hidden'} src="${dataUri(images[v.key]!)}">`)
+    .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" decoding="async"${i === 0 ? "" : ' loading="lazy" hidden'} src="${h(source(v.key, images[v.key]!))}">`)
     .join("");
   const size = pngSize(images.page);
   const zoom = images.design ? `<div class="zoom" hidden><figure><figcaption>Design</figcaption><canvas data-of="design"></canvas></figure><figure><figcaption>Page</figcaption><canvas data-of="page"></canvas></figure></div>` : "";
@@ -136,7 +140,7 @@ function kindSummary(check: CheckReport): string {
   return `<div class="kinds muted">${kinds.map(([kind, n]) => `<button type="button" class="kind" data-kind="${h(kind)}" aria-pressed="false" title="Show only ${h(kind)} issues">${h(kind)} ${n}</button>`).join(" · ")}</div>`;
 }
 
-function checkSection(check: CheckReport, run: RunReport, id: string): string {
+function checkSection(check: CheckReport, run: RunReport, id: string, files?: ImageFiles[string]): string {
   if (check.error) return notRunSection(check, id);
   const s = check.summary;
   const failed = checkReportFailed(check, run.failOn);
@@ -162,14 +166,23 @@ function checkSection(check: CheckReport, run: RunReport, id: string): string {
 </div>
 ${notes}
 ${kindSummary(check)}
-<div class="body">${viewer(check)}${issueTable(check)}</div>
+<div class="body">${viewer(check, files ? (key, png) => files[key] ?? dataUri(png) : undefined)}${issueTable(check)}</div>
 ${unmatched}
 ${paired}
 </section>`;
 }
 
-/** Self-contained HTML report */
-export function toHtml(run: RunReport): string {
+export interface HtmlOptions {
+  /**
+   * Image files already written next to the report (by report.json), per check. When given, the HTML
+   * links them instead of carrying every screenshot inline, which keeps a report of many long pages
+   * small enough for a browser to open.
+   */
+  imageFiles?: ImageFiles;
+}
+
+/** HTML report: self-contained, unless imageFiles says where the screenshots are */
+export function toHtml(run: RunReport, options: HtmlOptions = {}): string {
   const t = run.totals;
   const ids = anchorIds(run.checks);
   return `<!DOCTYPE html>
@@ -187,7 +200,8 @@ export function toHtml(run: RunReport): string {
 ${run.stopped ? `<p class="notes">Stopped early: ${t.checks} of ${run.stopped.planned} checks ran.</p>` : ""}
 ${run.baseline ? `<p class="baseline muted">Compared with ${h(run.baseline.file)}${run.baseline.generatedAt ? ` from ${h(new Date(run.baseline.generatedAt).toUTCString())}` : ""}: ${run.baseline.newIssues} new, ${run.baseline.fixed} fixed.</p>` : ""}
 ${toc(run, ids)}
-${run.checks.map((c, i) => checkSection(c, run, ids[i]!)).join("\n")}
+${options.imageFiles ? `<p class="muted">The screenshots are in the folders next to this file; keep them together when you share the report.</p>` : ""}
+${run.checks.map((c, i) => checkSection(c, run, ids[i]!, options.imageFiles?.[c.name])).join("\n")}
 </main>
 <footer>Made with pixelcheck ${h(run.tool.version)}. Fails on: ${h(run.failOn)}.</footer>
 <script>${REPORT_JS}</script>

@@ -87,7 +87,10 @@ function removeStaleImages(outDir: string): void {
 }
 
 /** Write report files */
-export function writeReports(run: RunReport, outDir: string, formats: readonly ReportFormat[]): string[] {
+/** Screenshot bytes above which the HTML report links image files rather than carrying them inline */
+export const INLINE_IMAGE_LIMIT = 40 * 1024 * 1024;
+
+export function writeReports(run: RunReport, outDir: string, formats: readonly ReportFormat[], options: { inlineImageLimit?: number } = {}): string[] {
   mkdirSync(outDir, { recursive: true });
   removeStaleImages(outDir);
   removeStaleReports(outDir, formats);
@@ -95,8 +98,11 @@ export function writeReports(run: RunReport, outDir: string, formats: readonly R
   const imageFiles: ImageFiles = {};
   const used = new Set<string>();
 
-  // Only report.json points at image files; the HTML report carries its images inline
-  const wantFiles = formats.includes("json");
+  // report.json points at image files. The HTML report carries its images inline, up to a size
+  // (base64 makes them a third bigger); past it, the PNG files are written and the HTML links them.
+  const inlineBytes = run.checks.reduce((sum, c) => sum + Object.values(c.images ?? {}).reduce((n, png) => n + (png?.length ?? 0), 0), 0);
+  const linkImages = formats.includes("html") && inlineBytes > (options.inlineImageLimit ?? INLINE_IMAGE_LIMIT);
+  const wantFiles = formats.includes("json") || linkImages;
   for (const check of run.checks) {
     if (!check.images || !wantFiles) continue;
     let dir = slugify(check.name);
@@ -117,7 +123,7 @@ export function writeReports(run: RunReport, outDir: string, formats: readonly R
   for (const format of formats) {
     const body =
       format === "html"
-        ? toHtml(run)
+        ? toHtml(run, linkImages ? { imageFiles } : {})
         : format === "json"
           ? toJson(run, imageFiles)
           : format === "markdown"

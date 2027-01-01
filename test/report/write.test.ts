@@ -41,6 +41,21 @@ describe("writeReports", () => {
     expect(existsSync(join(dir, "landing"))).toBe(false);
   });
 
+  it("links the screenshots from the HTML report instead of carrying them inline when they are large", () => {
+    dir = mkdtempSync(join(tmpdir(), "pixelcheck-report-"));
+    const page = writePng(solidPng(4, 4, [255, 255, 255]));
+    const run = buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0");
+    writeReports(run, dir, ["html"], { inlineImageLimit: 10 });
+    const html = readFileSync(join(dir, "report.html"), "utf8");
+    expect(existsSync(join(dir, "landing", "page.png"))).toBe(true);
+    expect(html).toContain('src="landing/page.png"');
+    expect(html).not.toContain("data:image/png;base64");
+    expect(html).toContain("The screenshots are in the folders next to this file");
+    // Small ones stay inline, so the file can be shared on its own
+    writeReports(run, dir, ["html"]);
+    expect(readFileSync(join(dir, "report.html"), "utf8")).toContain("data:image/png;base64");
+  });
+
   it("removes screenshots of an earlier run that are no longer written", () => {
     dir = mkdtempSync(join(tmpdir(), "pixelcheck-report-"));
     const page = writePng(solidPng(4, 4, [255, 255, 255]));
