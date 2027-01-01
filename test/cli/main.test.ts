@@ -205,4 +205,39 @@ describe("main", () => {
     expect(json.totals).toMatchObject({ checks: 1, failed: 1, notRun: 1 });
     expect(json.checks[0].error.message).toContain("ERR_CONNECTION_REFUSED");
   });
+
+  it("checks again when a watched file changes, and stops on Ctrl+C", async () => {
+    const io = memoryIO(dir);
+    let interrupt = () => {};
+    io.onInterrupt = (fn) => {
+      interrupt = fn;
+      return () => {};
+    };
+    let changed: (file: string) => void = () => {};
+    const watch = vi.fn((_dirs: string[], onChange: (file: string) => void) => {
+      changed = onChange;
+      return () => {};
+    });
+    let runs = 0;
+    const counting = vi.fn(async (url: string, options?: unknown) => {
+      runs++;
+      return capture(url, options);
+    });
+    const done = main(["compare", "--url", "http://localhost:3000", "--design", "landing.json", "--out", "watched", "-q", "--watch", "."], io, { capture: counting, watch });
+    await vi.waitFor(() => expect(watch).toHaveBeenCalled());
+    expect(runs).toBe(1);
+    // Changes to the report folder and node_modules do not count
+    changed(join(dir, "watched", "report.html"));
+    changed(join(dir, "node_modules", "x.js"));
+    await new Promise((r) => setTimeout(r, 400));
+    expect(runs).toBe(1);
+    changed(join(dir, "style.css"));
+    changed(join(dir, "style.css"));
+    await vi.waitFor(() => expect(runs).toBe(2), { timeout: 2000 });
+    interrupt();
+    expect(await done).toBe(1);
+    expect(io.out()).toContain("Watching . for changes. Press Ctrl+C to stop.");
+    expect(io.out()).toContain("A file changed; checking again.");
+  });
 });
+

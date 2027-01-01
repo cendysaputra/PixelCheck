@@ -56,6 +56,7 @@ Options
       --max-issues <n>     Issues listed per check in the terminal (default 20; the reports have all)
       --show-info          List info notes in the terminal too
       --open               Open the HTML report in the browser when the run ends
+      --watch <dir>        Check again each time a file in this folder changes, until Ctrl+C (repeatable)
       --baseline <file>    Compare with report.json from an earlier run: marks new issues, counts fixed ones
       --fail-on-new        With --baseline, fail only on new issues at failOn, not ones the baseline had
   -q, --quiet              Print only the summary line

@@ -30,6 +30,7 @@ export const COMPARE_OPTIONS = {
   open: { type: "boolean" },
   baseline: { type: "string" },
   "fail-on-new": { type: "boolean" },
+  watch: { type: "string", multiple: true },
   quiet: { type: "boolean", short: "q" },
   verbose: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },

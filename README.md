@@ -105,6 +105,7 @@ Then `npx pixelcheck compare` runs every check, or `--only pricing` runs one. `$
 | Command | Does |
 | --- | --- |
 | `pixelcheck compare` | Checks pages against frames, writes the report, exits 1 if a check fails |
+| `pixelcheck compare --watch src` | Checks again each time a file under `src` changes, while you build the page |
 | `pixelcheck compare --dry-run` | Checks the config and lists what would run, without a browser or Figma |
 | `pixelcheck snapshot --figma <link> --out designs/home.json` | Saves a frame (layers and render) so checks run without a token |
 | `pixelcheck snapshot --all` | Refreshes the snapshot of every check that has both `figma` and `design` |

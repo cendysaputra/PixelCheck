@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, watch as watchFs } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { withEnvFile } from "../../config/env-file.js";
 import { launchBrowser } from "../../capture/browser.js";
@@ -23,7 +23,17 @@ import { resolveToken, TOKEN_FLAG_WARNING } from "../token.js";
 export type CompareDeps = Pick<RunOptions, "capture" | "launch"> & {
   /** Opens the HTML report for --open */
   openFile?: (path: string) => void;
+  /** Calls onChange with each changed file under the folders; returns a function that stops watching */
+  watch?: (dirs: string[], onChange: (file: string) => void) => () => void;
 };
+
+/** Folders and files a --watch run never reacts to: its own output, the cache, and tool folders */
+const WATCH_SKIP = /(^|[\\/])(node_modules|\.git|\.pixelcheck-cache|\.next|\.turbo|dist|coverage)([\\/]|$)|~$|\.swp$/;
+
+function watchFolders(dirs: string[], onChange: (file: string) => void): () => void {
+  const watchers = dirs.map((dir) => watchFs(dir, { recursive: true }, (_event, name) => onChange(join(dir, String(name ?? "")))));
+  return () => watchers.forEach((w) => w.close());
+}
 
 export async function compareCommand(args: string[], io: CliIO, deps: CompareDeps = {}): Promise<number> {
   const { values } = parseFlags(args, COMPARE_OPTIONS);
@@ -50,12 +60,73 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
   // Read before the run: the baseline is often last run's report.json, which this run overwrites
   const baseline = values.baseline ? loadBaseline(resolve(io.cwd, values.baseline), logger) : undefined;
+  const token = await resolveToken(values, io);
 
-  const controller = new AbortController();
-  const removeInterrupt = io.onInterrupt?.(() => {
-    io.stderr("Stopping after the checks that are running; press Ctrl+C again to quit now.\n");
-    controller.abort();
+  const once = (watching: boolean, first = true) => runOnce(config, values, io, deps, logger, baseline, token, maxIssues, watching, first);
+  if (!values.watch?.length) return once(false);
+
+  // --watch: run again whenever a file under the folders changes, until Ctrl+C
+  const dirs = values.watch.map((d) => resolve(io.cwd, d));
+  for (const dir of dirs) {
+    if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new ConfigError(`--watch ${dir} is not a folder.`);
+  }
+  const outDir = resolve(io.cwd, config.outDir);
+  let code = await once(true);
+  let pending = false;
+  let running: Promise<void> | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stop!: () => void;
+  const stopped = new Promise<void>((r) => (stop = r));
+  const rerun = () => {
+    if (running) {
+      pending = true;
+      return;
+    }
+    running = (async () => {
+      do {
+        pending = false;
+        io.stdout("\nA file changed; checking again.\n");
+        code = await once(true, false);
+      } while (pending);
+      running = undefined;
+    })();
+  };
+  const unwatch = (deps.watch ?? watchFolders)(dirs, (file) => {
+    if (WATCH_SKIP.test(file) || resolve(file).startsWith(outDir)) return;
+    // Editors save in bursts; wait for the last write
+    clearTimeout(timer);
+    timer = setTimeout(rerun, 300);
   });
+  io.stdout(`Watching ${dirs.map((d) => relative(io.cwd, d) || ".").join(", ")} for changes. Press Ctrl+C to stop.\n`);
+  const removeInterrupt = io.onInterrupt?.(() => stop());
+  await stopped;
+  clearTimeout(timer);
+  unwatch();
+  removeInterrupt?.();
+  await running;
+  return code;
+}
+
+async function runOnce(
+  config: PixelCheckConfig,
+  values: ReturnType<typeof parseFlags<typeof COMPARE_OPTIONS>>["values"],
+  io: CliIO,
+  deps: CompareDeps,
+  logger: ReturnType<typeof createLogger>,
+  baseline: ReturnType<typeof loadBaseline> | undefined,
+  token: string | undefined,
+  maxIssues: number | undefined,
+  watching: boolean,
+  first: boolean,
+): Promise<number> {
+  const controller = new AbortController();
+  // While watching, Ctrl+C ends the watch; the run in progress finishes first
+  const removeInterrupt = watching
+    ? undefined
+    : io.onInterrupt?.(() => {
+        io.stderr("Stopping after the checks that are running; press Ctrl+C again to quit now.\n");
+        controller.abort();
+      });
   const measured = await runAll(config, {
     capture: deps.capture,
     // PIXELCHECK_CHROMIUM may come from --env-file, which only this command's environment has
@@ -63,7 +134,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     signal: controller.signal,
     only: splitList(values.only),
     skip: splitList(values.skip),
-    token: await resolveToken(values, io),
+    token,
     cacheDir: cacheDirFor(io),
     logger,
   }).finally(() => removeInterrupt?.());
@@ -82,7 +153,8 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     const shown = html ?? config.outDir;
     io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);
   }
-  if (values.open) {
+  // While watching, the report opens once; the browser tab can be reloaded after each run
+  if (values.open && first) {
     const html = written.find((p) => p.endsWith("report.html"));
     if (!html) logger.warn('--open needs the html report; add "html" to formats or --format html.');
     else if (io.env.CI) logger.debug("Not opening the report on a CI machine.");
