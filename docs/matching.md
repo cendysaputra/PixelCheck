@@ -2,7 +2,7 @@
 
 Before PixelCheck can say "this heading is 2px too low", it has to know which element on the page is that heading. It pairs Figma layers with page elements in three passes. Each layer and each element is used at most once per pass, best pair first.
 
-1. **Tagged elements.** An element with `data-figma="Layer name"`, or one matched by a check's `selectors`, pairs with the layer of that name (case does not matter). This always wins.
+1. **Tagged elements.** An element with `data-figma="Layer name"`, or one matched by a check's `selectors`, pairs with the layer of that name (case does not matter). When names repeat, as they do inside components, use the layer's id instead: `data-figma="12:34"`, or `12-34` as it appears in a Figma link's `node-id`. This always wins.
 2. **Text.** Each text layer pairs with the element whose own text is most alike (at least 60% similar), with nearby elements preferred when the same words appear twice. Text transforms and extra spaces are ignored, so "GET STARTED" in the design matches "Get started" styled with `text-transform: uppercase`.
 3. **Boxes.** Layers that draw something of their own (a fill, a stroke, a radius, padding, or an image) pair with the element they overlap most, at least 40% IoU, preferring elements of a similar size and colour.
 
