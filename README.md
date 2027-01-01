@@ -188,6 +188,7 @@ When results look wrong, [docs/troubleshooting.md](docs/troubleshooting.md) goes
 - Analytics, chat and ad scripts can be kept from loading with `block`; a consent cookie in `cookies` keeps a cookie banner away; `timezone` makes dates come out as in the design on any machine.
 - Staging sites behind a header, basic auth or a login form: see [Staging sites behind a login](docs/configuration.md#staging-sites-behind-a-login).
 - Many pages? `"concurrency": 3` (or `-j 3`) checks three at a time in one browser.
+- Safari and Firefox: `"browser": "webkit"` or `"firefox"` on a check or a variant, or `--browser webkit` for a run. See [In Safari and Firefox too](docs/configuration.md#in-safari-and-firefox-too).
 - Inside GitHub Actions the issues also show as annotations on the pull request (`--no-annotations` turns that off).
 - Dates, prices and other text that changes: list the layers in `dynamicText` and only their style is compared.
 - Web components with an open shadow root, placeholders of empty fields and the chosen option of a select are read like any other text; screen-reader-only text, off-canvas menus and the inside of inline SVGs are skipped.

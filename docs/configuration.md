@@ -88,6 +88,7 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `auth` | HTTP basic auth: `{ "username": "qa", "password": "${STAGING_PASSWORD}" }` |
 | `storageState` | A Playwright storage state file with the cookies of a logged-in session; see below |
 | `colorScheme` | `"light"` (default) or `"dark"`, for checking a dark-mode frame |
+| `browser` | `"chromium"` (default, as Chrome and Edge), `"firefox"` or `"webkit"` (as Safari). The last two need `npx playwright install firefox` or `webkit` once. `--browser` sets it for every check |
 | `timezone` | Time zone the page sees, such as `"Asia/Jakarta"`, so dates and "today" come out as in the design on any machine |
 | `block` | Requests the browser does not make, by URL with `*`, e.g. `["*googletagmanager.com*", "*.hotjar.com/*"]`: analytics, chat and ad scripts |
 | `cookies` | Cookies set for the page's site before it loads, e.g. `{ "cookieyes-consent": "consent:yes" }` so a consent banner never shows |
@@ -117,6 +118,21 @@ Some differences are decisions, not bugs. List them in a check's `accept` so the
 ```
 
 `layer` is a Figma layer name (`*` matches anything) and `kind` an [issue kind](#issue-kinds); give one or both. A matching issue stays in the reports as info with the reason after it, so it is still visible, but it no longer fails the run or lowers the score. `accept` in `defaults` and in a check are joined. To drop a kind everywhere without a trace, use `disabledRules` instead.
+
+## In Safari and Firefox too
+
+A variant can repeat a check in another browser engine:
+
+```json
+{
+  "name": "home",
+  "url": "${SITE_URL}/",
+  "figma": "https://www.figma.com/design/KEY/Site?node-id=1-2",
+  "variants": [{ "name": "safari", "browser": "webkit" }]
+}
+```
+
+This runs `home` in Chromium and `home-safari` in WebKit, the engine behind Safari on macOS and every browser on iPhone. The reports name the engine of each check. Firefox has no phone mode, so `mobile` there only sets the phone's user agent and touch.
 
 ## Desktop and mobile
 
