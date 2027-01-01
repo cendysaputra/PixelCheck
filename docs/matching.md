@@ -1,12 +1,14 @@
 # How layers are paired
 
-Before PixelCheck can say "this heading is 2px too low", it has to know which element on the page is that heading. It pairs Figma layers with page elements in three passes. Each layer and each element is used at most once per pass, best pair first.
+Before PixelCheck can say "this heading is 2px too low", it has to know which element on the page is that heading. It pairs Figma layers with page elements in four passes. Each layer and each element is used at most once per pass, best pair first.
 
 1. **Tagged elements.** An element with `data-figma="Layer name"`, or one matched by a check's `selectors`, pairs with the layer of that name (case does not matter). When names repeat, as they do inside components, use the layer's id instead: `data-figma="12:34"`, or `12-34` as it appears in a Figma link's `node-id`. This always wins.
 2. **Text.** Each text layer pairs with the element whose own text is most alike (at least 60% similar), with nearby elements preferred when the same words appear twice. Text transforms and extra spaces are ignored, so "GET STARTED" in the design matches "Get started" styled with `text-transform: uppercase`.
 3. **Boxes.** Layers that draw something of their own (a fill, a stroke, a radius, padding, or an image) pair with the element they overlap most, at least 40% IoU, preferring elements of a similar size and colour.
 
-Everything else is left alone: groups, decorative vectors, and frames that only hold other layers. A text layer or box with no partner is reported as missing.
+4. **Icons.** Small vectors, and icon components with no fill of their own (up to 64px), pair by position with the page's small `<svg>` and `<img>` elements. The outer icon pairs, not the paths inside it, and only its position, size and spacing are compared, since its strokes and fills draw the picture. An icon with no partner is not reported missing.
+
+Everything else is left alone: groups, larger decorative vectors, and frames that only hold other layers. A text layer or box with no partner is reported as missing.
 
 Text layers listed in a check's `dynamicText` skip the text pass: their words change on the page (a date, a price, a user name), so they pair with the text element in the same place instead, and only their style is compared.
 
