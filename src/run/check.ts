@@ -184,8 +184,8 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
   }
   const unknown = unknownHints(design.nodes, page.elements);
   if (unknown.length > 0) {
-    const list = unknown.slice(0, 5).map((n) => `"${n}"`).join(", ") + (unknown.length > 5 ? ", …" : "");
-    notes.push(`data-figma tags or selectors name layers that are not in the frame: ${list}. Check the spelling against the layer names, or tag with the layer id (data-figma="12:34").`);
+    const list = unknown.slice(0, 5).map((u) => `"${u.hint}" (did you mean "${u.layer}"?)`).join(", ") + (unknown.length > 5 ? ", …" : "");
+    notes.push(`data-figma tags or selectors name layers that are not in the frame: ${list}.`);
   }
   if (page.failedClicks && page.failedClicks.length > 0) {
     notes.push(`Could not click ${page.failedClicks.join(", ")}, so what it opens is not in the capture. The element may be missing, hidden or covered by another.`);

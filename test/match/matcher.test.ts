@@ -149,7 +149,7 @@ describe("icons", () => {
 });
 
 describe("unknownHints", () => {
-  it("lists data-figma values that name no layer, by name or id", () => {
+  it("lists data-figma values that look like a typo of a layer name", () => {
     const layers = [designNode({ id: "1:2", name: "Hero Title" }), designNode({ id: "1:3", name: "CTA" })];
     const page = [
       element({ figmaHint: "hero title" }),
@@ -157,7 +157,9 @@ describe("unknownHints", () => {
       element({ figmaHint: "Hero Titel" }),
       element({ figmaHint: "9:9" }),
       element({ figmaHint: "Hero Titel" }),
+      // Tags for layers of other frames look like nothing here and are left alone
+      element({ figmaHint: "Footer/Newsletter" }),
     ];
-    expect(unknownHints(layers, page)).toEqual(["Hero Titel", "9:9"]);
+    expect(unknownHints(layers, page)).toEqual([{ hint: "Hero Titel", layer: "Hero Title" }]);
   });
 });

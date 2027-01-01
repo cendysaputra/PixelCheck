@@ -166,7 +166,7 @@ describe("runCheck", () => {
       return { ...result, elements: [...result.elements, { ...result.elements[0]!, id: "extra", figmaHint: "Hero Titel" }] };
     });
     const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
-    expect(report.notes.some((n) => n.startsWith('data-figma tags or selectors name layers that are not in the frame: "Hero Titel".'))).toBe(true);
+    expect(report.notes).toContain('data-figma tags or selectors name layers that are not in the frame: "Hero Titel" (did you mean "Hero Title"?).');
   });
 
   it("passes the block list to the capture", async () => {

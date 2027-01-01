@@ -1,6 +1,6 @@
 import type { DesignNode, Match, PageElement } from "../types.js";
 import { iou } from "../util/geometry.js";
-import { normalizeText } from "../util/text.js";
+import { closestMatch, normalizeText } from "../util/text.js";
 import { boxScore, designMatchText, proximity, textBoxOf, textScoreNormalized } from "./score.js";
 
 export interface MatchOptions {
@@ -67,21 +67,25 @@ function hintId(wanted: string): string | null {
 }
 
 /**
- * data-figma values (and selectors map keys) on the page that name no layer of the frame: usually a
- * typo or a renamed layer, which otherwise only shows as a layer that did not pair.
+ * data-figma values (and selectors map keys) on the page that name no layer of the frame but are close
+ * to one: usually a typo or a renamed layer, which otherwise only shows as a layer that did not pair.
+ * Tags that look like no layer are left alone, since a site tags elements for other frames too.
  */
-export function unknownHints(design: DesignNode[], elements: PageElement[]): string[] {
-  const names = new Set(design.map((n) => n.name.trim().toLowerCase()));
+export function unknownHints(design: DesignNode[], elements: PageElement[]): Array<{ hint: string; layer: string }> {
+  const layerNames = [...new Set(design.filter((n) => n.depth > 0).map((n) => n.name.trim()))];
+  const names = new Set(layerNames.map((n) => n.toLowerCase()));
   const ids = new Set(design.map((n) => n.id.toUpperCase()));
-  const out = new Set<string>();
+  const out = new Map<string, string>();
   for (const el of elements) {
     const raw = el.figmaHint?.trim();
-    if (!raw) continue;
+    if (!raw || out.has(raw)) continue;
     const wanted = raw.toLowerCase();
     const id = hintId(wanted);
-    if (!names.has(wanted) && !(id && ids.has(id))) out.add(raw);
+    if (names.has(wanted) || id) continue;
+    const near = closestMatch(raw, layerNames);
+    if (near) out.set(raw, near);
   }
-  return [...out];
+  return [...out].map(([hint, layer]) => ({ hint, layer }));
 }
 
 /** Match layers to elements */
