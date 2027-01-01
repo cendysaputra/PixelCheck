@@ -334,6 +334,8 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     rootFound,
     rootBox,
     documentWidth: doc.documentElement.scrollWidth,
+    // On a phone without a meta viewport tag, the page is laid out wider than the screen and zoomed out
+    layoutWidth: window.innerWidth,
     documentHeight: doc.documentElement.scrollHeight,
     truncated,
   };

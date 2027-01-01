@@ -65,6 +65,8 @@ export interface CaptureResult {
   elements: PageElement[];
   rootBox: Rect;
   documentWidth: number;
+  /** Width the page was laid out at; wider than the viewport on a phone when the page has no meta viewport */
+  layoutWidth?: number;
   documentHeight: number;
   truncated: boolean;
   /** Boxes of ignored elements, relative to the screenshot */
@@ -253,6 +255,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       elements: parseElements(extracted.elements),
       rootBox: rb,
       documentWidth: extracted.documentWidth,
+      layoutWidth: extracted.layoutWidth,
       documentHeight: extracted.documentHeight,
       truncated: extracted.truncated,
       ignoredBoxes: extracted.ignoredBoxes ?? [],

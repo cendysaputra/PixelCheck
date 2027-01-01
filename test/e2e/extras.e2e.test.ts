@@ -178,6 +178,13 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(elements.find((e) => e.text?.startsWith("A paragraph clamped to two lines"))?.clipped).toBe(true);
   });
 
+  it("tells a phone layout without a meta viewport tag by its layout width", async () => {
+    const wide = await capturePage(pathToFileURL(join(FIXTURES, "site", "wide.html")).href, { viewport: { width: 390, height: 844 }, mobile: true });
+    expect(wide.layoutWidth).toBeGreaterThan(390);
+    const fits = await capturePage(pathToFileURL(join(FIXTURES, "site", "phone.html")).href, { viewport: { width: 390, height: 844 }, mobile: true });
+    expect(fits.layoutWidth).toBe(390);
+  });
+
   it("measures a page that is wider than the window and finds what sticks out", async () => {
     const wide = await capturePage(pathToFileURL(join(FIXTURES, "site", "wide.html")).href, { viewport: { width: 800, height: 600 } });
     expect(wide.documentWidth).toBe(840);

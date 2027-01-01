@@ -195,7 +195,19 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     notes.push(`${page.imagesLoading} image${page.imagesLoading === 1 ? " was" : "s were"} still loading when the screenshot was taken, so the pixel diff may show gaps.`);
   }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
-  const sideways = sidewaysScroll(page.documentWidth, viewport.width, page.elements);
+  const layout = page.layoutWidth ?? viewport.width;
+  if (check.mobile && layout > viewport.width + 1 && !check.root) {
+    // A phone then shows the whole desktop-width page zoomed out: every size and position is off
+    issues.push({
+      kind: "size",
+      severity: "error",
+      message: `The page has no mobile viewport tag, so a phone lays it out ${Math.round(layout)}px wide and zooms it out to ${viewport.width}px. Add <meta name="viewport" content="width=device-width, initial-scale=1">.`,
+      expected: `${viewport.width}px`,
+      actual: `${Math.round(layout)}px`,
+      delta: Math.round(layout - viewport.width),
+    });
+  }
+  const sideways = sidewaysScroll(page.documentWidth, layout, page.elements);
   if (sideways && !check.root) issues.push(sideways);
   if (Math.abs(page.rootBox.width - design.frame.width) > 1) {
     notes.push(

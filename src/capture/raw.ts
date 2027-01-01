@@ -84,6 +84,8 @@ export interface ExtractResult {
   /** Root document box */
   rootBox: RawBox;
   documentWidth: number;
+  /** Width the page was laid out at (window.innerWidth); optional for older captures */
+  layoutWidth?: number;
   documentHeight: number;
   truncated: boolean;
   /** Boxes of the ignored elements, root-relative, for masking the pixel diff */

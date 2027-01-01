@@ -191,6 +191,16 @@ describe("runCheck", () => {
     expect(dynamic.visual?.diffPixels).toBe(0);
   });
 
+  it("reports a page without a mobile viewport tag when checked as a phone", async () => {
+    const base = fakeCapture(390);
+    const capture = vi.fn(async (url: string, options?: unknown) => ({ ...(await base(url, options)), layoutWidth: 980, documentWidth: 980 }));
+    const report = await runCheck({ ...check, mobile: true, viewport: { width: 390, height: 844 } }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    const viewport = report.issues.find((i) => i.message.startsWith("The page has no mobile viewport tag"));
+    expect(viewport).toMatchObject({ kind: "size", severity: "error", expected: "390px", actual: "980px" });
+    // Laid out at 980px, the page does not scroll sideways on top of that
+    expect(report.issues.some((i) => i.message.includes("scrolls sideways"))).toBe(false);
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
