@@ -9,6 +9,7 @@ import { launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
 import { applySelectorHints } from "./hints.js";
 import { parseElements } from "./parse.js";
+import { globToRegExp } from "../util/glob.js";
 import { buildPrepareCss, failedFonts, freezeMedia, MAX_SCROLL_PX, scrollThroughPage, waitForImages } from "./prepare.js";
 
 export interface CaptureOptions {
@@ -37,6 +38,8 @@ export interface CaptureOptions {
   locale?: string;
   /** IANA time zone the page sees */
   timezone?: string;
+  /** URL patterns (with *) of requests to refuse */
+  block?: string[];
   /** Open as a phone */
   mobile?: boolean;
   /** Reuse open browser */
@@ -114,12 +117,20 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       // Bypass strict CSP
       bypassCSP: true,
     });
-    if (options.headers && Object.keys(options.headers).length > 0) {
-      // Headers often carry a bypass key or access token: send them to the site under test only.
-      // (extraHTTPHeaders on the context would send them to every third-party origin the page loads.)
-      const extra = options.headers;
+    const extra = options.headers && Object.keys(options.headers).length > 0 ? options.headers : undefined;
+    const blocked = (options.block ?? []).filter((p) => p.trim()).map(globToRegExp);
+    let refused = 0;
+    if (extra || blocked.length > 0) {
       await context.route("**/*", (route) => {
-        const headers = headersFor(route.request().url(), url, extra);
+        const requestUrl = route.request().url();
+        // Never the page itself: blocking it would only make the check fail
+        if (blocked.some((re) => re.test(requestUrl)) && requestUrl !== url) {
+          refused++;
+          return route.abort("blockedbyclient");
+        }
+        // Headers often carry a bypass key or access token: send them to the site under test only.
+        // (extraHTTPHeaders on the context would send them to every third-party origin the page loads.)
+        const headers = extra && headersFor(requestUrl, url, extra);
         return headers ? route.continue({ headers: { ...route.request().headers(), ...headers } }) : route.continue();
       });
     }
@@ -139,6 +150,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       throw new CaptureError(`${redact(url)} answered with HTTP ${response.status()}.`, "Check the URL, or pass headers/credentials for staging sites.");
     }
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => log.debug("Network did not go idle, continuing"));
+    if (blocked.length > 0) log.debug(`Blocked ${refused} request(s) matching block`);
     await page.addStyleTag({ content: buildPrepareCss(options.hide, options.remove) });
     const media = await page.evaluate(freezeMedia);
     if (media > 0) log.debug(`Paused ${media} video/audio element(s) at the start`);

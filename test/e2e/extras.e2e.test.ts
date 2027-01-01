@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { capturePage } from "../../src/capture/page.js";
 import { hasChromium } from "../helpers/browser.js";
 import { FIXTURES } from "../helpers/fixtures.js";
@@ -130,4 +133,35 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, timezone: "Asia/Jakarta" });
     expect(result.elements.some((e) => e.text === "Zone Asia/Jakarta")).toBe(true);
   });
+
 });
+
+describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {
+  let server: Server;
+  let base = "";
+  beforeAll(async () => {
+    const site = join(FIXTURES, "site");
+    server = createServer((req, res) => {
+      const name = (req.url ?? "/").split("?")[0]!.replace(/^\/+/, "") || "extras.html";
+      try {
+        const body = readFileSync(join(site, name.replace(/\.\./g, "")));
+        res.writeHead(200, { "content-type": name.endsWith(".js") ? "text/javascript" : "text/html" });
+        res.end(body);
+      } catch {
+        res.writeHead(404).end();
+      }
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+  it("does not load requests that match block, but always loads the page", async () => {
+    const plain = await capturePage(`${base}/extras.html`, { viewport: { width: 800, height: 600 } });
+    expect(plain.elements.some((e) => e.text === "Tracker ran")).toBe(true);
+    const blocked = await capturePage(`${base}/extras.html`, { viewport: { width: 800, height: 600 }, block: ["*tracker.js", "*extras.html"] });
+    expect(blocked.elements.some((e) => e.text === "Tracker ran")).toBe(false);
+    expect(blocked.title).toBe("Capture extras fixture");
+  });
+});
+

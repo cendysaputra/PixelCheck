@@ -185,6 +185,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "colorScheme",
   "locale",
   "timezone",
+  "block",
   "mobile",
   "tolerances",
   "disabledRules",
@@ -193,7 +194,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
 ];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale", "timezone"];
-const LIST_FIELDS = ["hide", "remove", "hidePresets", "click", "ignore", "ignoreLayers", "dynamicText"];
+const LIST_FIELDS = ["hide", "remove", "hidePresets", "click", "ignore", "ignoreLayers", "dynamicText", "block"];
 
 /** Every issue kind, for checking disabledRules */
 export const ISSUE_KINDS = [

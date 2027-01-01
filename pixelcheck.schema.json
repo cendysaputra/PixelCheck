@@ -819,6 +819,14 @@
           "type": "string",
           "minLength": 1,
           "description": "Time zone the page sees, such as \"Asia/Jakarta\", so dates and \"today\" come out as in the design wherever the check runs."
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Requests the browser does not make, by URL with * (e.g. \"*googletagmanager.com*\", \"*.hotjar.com/*\"): analytics, chat and ad scripts that slow the page down or paint over it. The page itself is never blocked."
         }
       }
     },
@@ -1580,6 +1588,14 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Time zone the page sees, such as \"Asia/Jakarta\", so dates and \"today\" come out as in the design wherever the check runs."
+              },
+              "block": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Requests the browser does not make, by URL with * (e.g. \"*googletagmanager.com*\", \"*.hotjar.com/*\"): analytics, chat and ad scripts that slow the page down or paint over it. The page itself is never blocked."
               }
             }
           }
@@ -1668,6 +1684,14 @@
           "type": "string",
           "minLength": 1,
           "description": "Time zone the page sees, such as \"Asia/Jakarta\", so dates and \"today\" come out as in the design wherever the check runs."
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Requests the browser does not make, by URL with * (e.g. \"*googletagmanager.com*\", \"*.hotjar.com/*\"): analytics, chat and ad scripts that slow the page down or paint over it. The page itself is never blocked."
         }
       },
       "anyOf": [

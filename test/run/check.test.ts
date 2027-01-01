@@ -137,6 +137,12 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ timezone: "Asia/Jakarta" });
   });
 
+  it("passes the block list to the capture", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ block: ["*hotjar.com*"] });
+  });
+
   it("opens the page in the check's language", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, locale: "id-ID" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
