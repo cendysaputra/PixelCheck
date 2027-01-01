@@ -1,0 +1,492 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/cendysaputra/PixelCheck/report.schema.json",
+  "title": "PixelCheck report.json",
+  "description": "What pixelcheck compare writes to report.json. reportVersion goes up when a field is renamed or removed, not when one is added.",
+  "type": "object",
+  "required": [
+    "reportVersion",
+    "tool",
+    "generatedAt",
+    "checks",
+    "totals",
+    "failOn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "reportVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "pixelcheck"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/check"
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "checks",
+        "failed",
+        "errors",
+        "warnings",
+        "infos",
+        "notRun"
+      ],
+      "properties": {
+        "checks": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "errors": {
+          "type": "integer"
+        },
+        "warnings": {
+          "type": "integer"
+        },
+        "infos": {
+          "type": "integer"
+        },
+        "notRun": {
+          "type": "integer"
+        }
+      }
+    },
+    "failOn": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warning",
+        "info",
+        "never"
+      ]
+    },
+    "durationMs": {
+      "type": "number"
+    },
+    "stopped": {
+      "type": "object",
+      "properties": {
+        "planned": {
+          "type": "integer"
+        }
+      },
+      "description": "Set when the run was stopped early"
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string"
+        },
+        "newIssues": {
+          "type": "integer"
+        },
+        "fixed": {
+          "type": "integer"
+        },
+        "newChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Set when compared with --baseline"
+    }
+  },
+  "definitions": {
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "kind",
+        "severity",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "color",
+            "background",
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-content",
+            "text-transform",
+            "font-style",
+            "text-decoration",
+            "position",
+            "size",
+            "spacing",
+            "padding",
+            "radius",
+            "border",
+            "shadow",
+            "image",
+            "missing",
+            "visual"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "designNodeId": {
+          "type": "string"
+        },
+        "designNodeName": {
+          "type": "string"
+        },
+        "elementSelector": {
+          "type": "string",
+          "description": "CSS selector of the page element"
+        },
+        "expected": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The design's value"
+        },
+        "actual": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The page's value"
+        },
+        "delta": {
+          "type": "number",
+          "description": "Size of the difference (px, ΔE, percent of text changed)"
+        },
+        "box": {
+          "$ref": "#/definitions/rect",
+          "description": "Area on the page screenshot"
+        },
+        "isNew": {
+          "type": "boolean",
+          "description": "With --baseline: the earlier run did not have this issue"
+        },
+        "accepted": {
+          "type": "boolean",
+          "description": "Matched an accept entry of the check and was lowered to info"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "name",
+        "url",
+        "finalUrl",
+        "title",
+        "design",
+        "viewport",
+        "startedAt",
+        "durationMs",
+        "summary",
+        "issues",
+        "matches",
+        "unmatched",
+        "notes",
+        "images"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Page address, with any password shown as ***"
+        },
+        "finalUrl": {
+          "type": "string",
+          "description": "Address after redirects"
+        },
+        "title": {
+          "type": "string"
+        },
+        "design": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "frame": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              }
+            },
+            "link": {
+              "type": "string"
+            }
+          }
+        },
+        "viewport": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationMs": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "errors",
+            "warnings",
+            "infos",
+            "byKind",
+            "layers",
+            "matched",
+            "score"
+          ],
+          "properties": {
+            "errors": {
+              "type": "integer"
+            },
+            "warnings": {
+              "type": "integer"
+            },
+            "infos": {
+              "type": "integer"
+            },
+            "byKind": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "layers": {
+              "type": "integer"
+            },
+            "matched": {
+              "type": "integer"
+            },
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Share of design layers without errors or warnings"
+            }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/issue"
+          }
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "designId": {
+                "type": "string"
+              },
+              "designName": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "hint",
+                  "selector",
+                  "text",
+                  "geometry"
+                ]
+              },
+              "score": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "unmatched": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "box": {
+                "$ref": "#/definitions/rect"
+              }
+            }
+          }
+        },
+        "visual": {
+          "type": "object",
+          "properties": {
+            "diffPercent": {
+              "type": "number"
+            },
+            "diffPixels": {
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "PNG files next to report.json, relative to it",
+          "properties": {
+            "design": {
+              "type": "string"
+            },
+            "page": {
+              "type": "string"
+            },
+            "diff": {
+              "type": "string"
+            },
+            "overlay": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          },
+          "description": "Set when the check could not run"
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "newIssues": {
+              "type": "integer"
+            },
+            "fixed": {
+              "type": "integer"
+            }
+          }
+        },
+        "failOn": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info",
+            "never"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const out = execFileSync(npm, ["pack", "--dry-run", "--json", "--ignore-scripts"], { encoding: "utf8", shell: process.platform === "win32" });
 const files = JSON.parse(out)[0].files.map((f) => f.path.replace(/\\/g, "/"));
 
-const required = ["dist/cli/bin.js", "dist/index.js", "dist/index.d.ts", "pixelcheck.schema.json", "README.md", "LICENSE", "package.json"];
+const required = ["dist/cli/bin.js", "dist/index.js", "dist/index.d.ts", "pixelcheck.schema.json", "report.schema.json", "README.md", "LICENSE", "package.json"];
 const problems = [];
 for (const file of required) if (!files.includes(file)) problems.push(`missing ${file}`);
 for (const file of files) {
