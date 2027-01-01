@@ -56,7 +56,15 @@ function viewer(check: CheckReport): string {
     .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" decoding="async"${i === 0 ? "" : ' loading="lazy" hidden'} src="${dataUri(images[v.key]!)}">`)
     .join("");
   const size = pngSize(images.page);
-  return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div></div>`;
+  const zoom = images.design ? `<div class="zoom" hidden><figure><figcaption>Design</figcaption><canvas data-of="design"></canvas></figure><figure><figcaption>Page</figcaption><canvas data-of="page"></canvas></figure></div>` : "";
+  return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div>${zoom}</div>`;
+}
+
+/** The issue's area in screenshot pixels, for the close-up the report draws when a row is opened */
+function boxAttr(issue: Issue): string {
+  const b = issue.box;
+  if (!b || issue.kind === "visual" || b.width <= 0 || b.height <= 0) return "";
+  return ` data-box="${[b.x, b.y, b.width, b.height].map((n) => Math.round(n)).join(",")}"`;
 }
 
 function issueTable(check: CheckReport): string {
@@ -70,7 +78,7 @@ function issueTable(check: CheckReport): string {
     .join("");
   const rows = check.issues
     .map(
-      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}>
+      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}${boxAttr(i)}>
 <td><span class="pill ${i.severity}">${i.severity}</span>${i.isNew ? ' <span class="pill new" title="Not in the baseline report">new</span>' : ""}</td>
 <td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,

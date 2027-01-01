@@ -40,6 +40,10 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .box.info { border-color:var(--info); background:transparent; border-style:dashed; }
 .box.active { outline:3px solid var(--accent); outline-offset:2px; z-index:2; }
 .boxes[hidden] { display:none; }
+.zoom { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+.zoom[hidden] { display:none; }
+.zoom figure { margin:0; } .zoom figcaption { font-size:12px; color:var(--muted); margin-bottom:4px; }
+.zoom canvas { display:block; max-width:100%; border:1px solid var(--line); border-radius:6px; image-rendering:pixelated; background:#fff; }
 .issues { padding:16px; max-height:85vh; overflow:auto; }
 .filters { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
 table { width:100%; border-collapse:collapse; }
@@ -75,6 +79,28 @@ document.querySelectorAll("section.check").forEach(function (sec) {
     });
   });
   var rows = sec.querySelectorAll("tr.issue");
+  var zoom = sec.querySelector(".zoom");
+  // Close-up of the issue: the same area of the design and of the page, side by side, drawn from the
+  // screenshots already in the report, so it costs nothing until a row is opened
+  function showZoom(row) {
+    if (!zoom) return;
+    var box = (row.dataset.box || "").split(",").map(Number);
+    if (box.length !== 4) { zoom.hidden = true; return; }
+    var pad = 24, x = Math.max(0, box[0] - pad), y = Math.max(0, box[1] - pad);
+    zoom.querySelectorAll("canvas").forEach(function (canvas) {
+      var img = sec.querySelector('.stage img[data-view="' + canvas.dataset.of + '"]');
+      if (!img || !img.naturalWidth) return;
+      var w = Math.min(box[2] + pad * 2, img.naturalWidth - x), h = Math.min(box[3] + pad * 2, img.naturalHeight - y);
+      if (w <= 0 || h <= 0) return;
+      var scale = Math.min(3, Math.max(1, 360 / w));
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    });
+    zoom.hidden = false;
+  }
   var severity = "all", kind = "";
   function applyFilters() {
     var shown = {};
@@ -134,6 +160,7 @@ document.querySelectorAll("section.check").forEach(function (sec) {
       if (e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
     });
     row.addEventListener("click", function () {
+      showZoom(row);
       rows.forEach(function (r) { r.classList.toggle("active", r === row); });
       sec.querySelectorAll(".box").forEach(function (b) { b.classList.toggle("active", b.dataset.issue === row.dataset.issue); });
       var box = sec.querySelector('.box[data-issue="' + row.dataset.issue + '"]');

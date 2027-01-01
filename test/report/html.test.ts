@@ -102,7 +102,7 @@ describe("pngSize", () => {
 
   it("filters the issues by kind from the per-kind line", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
-    expect(html).toMatch(/<tr class="issue" tabindex="0" data-issue="0" data-severity="\w+" data-kind="[\w-]+">/);
+    expect(html).toMatch(/<tr class="issue" tabindex="0" data-issue="0" data-severity="\w+" data-kind="[\w-]+"( data-box="[\d,]+")?>/);
     expect(html).toContain('sec.querySelectorAll(".kinds button")');
     expect(html).toContain("r.dataset.kind !== kind");
   });
@@ -112,10 +112,19 @@ describe("pngSize", () => {
     const check = { ...base, issues: base.issues.map((i, n) => ({ ...i, isNew: n === 1 })), baseline: { newIssues: 1, fixed: 3 } };
     const run = { ...buildRunReport([check], "error", "0.1.0"), baseline: { file: "main/report.json", newIssues: 1, fixed: 3, newChecks: [] } };
     const html = toHtml(run);
-    expect(html).toContain('data-issue="1" data-severity="warning" data-kind="radius" data-new="true">');
+    expect(html).toContain('data-issue="1" data-severity="warning" data-kind="radius" data-new="true" data-box="120,340,160,48">');
     expect(html).toContain('<span class="pill new" title="Not in the baseline report">new</span>');
     expect(html).toContain('<button type="button" data-filter="new" aria-pressed="false">new 1</button>');
     expect(html).toContain("Compared with main/report.json: 1 new, 3 fixed.");
     expect(html).toContain(" · 1 new, 3 fixed</div>");
+  });
+
+  it("draws a close-up of the design and the page for the opened issue", () => {
+    const html = toHtml(buildRunReport([sampleCheck({ images: { page, design } })], "error", "0.1.0"));
+    expect(html).toContain('data-kind="color" data-box="120,260,560,56">');
+    expect(html).toContain('<div class="zoom" hidden><figure><figcaption>Design</figcaption><canvas data-of="design"></canvas>');
+    expect(html).toContain("ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height)");
+    // Without a design render there is nothing to put side by side
+    expect(toHtml(buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0"))).not.toContain('class="zoom"');
   });
 });
