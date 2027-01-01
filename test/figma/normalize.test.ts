@@ -194,6 +194,17 @@ describe("normalizeFrame visibility", () => {
     expect(nodes[3]?.fixedTextHeight).toBe("bottom");
   });
 
+  it("keeps per-corner radii when the corners differ", () => {
+    const nodes = normalizeFrame(
+      frame([
+        { id: "11:1", name: "Tab", type: "RECTANGLE", absoluteBoundingBox: { x: 0, y: 0, width: 100, height: 40 }, rectangleCornerRadii: [8, 8, 0, 0] },
+        { id: "11:2", name: "Card", type: "RECTANGLE", absoluteBoundingBox: { x: 0, y: 0, width: 100, height: 40 }, rectangleCornerRadii: [8, 8, 8, 8] },
+      ]),
+    );
+    expect(nodes[1]).toMatchObject({ borderRadius: 8, cornerRadii: [8, 8, 0, 0] });
+    expect(nodes[2]?.cornerRadii).toBeUndefined();
+  });
+
   it("notes a gradient fill", () => {
     const nodes = normalizeFrame(
       frame([

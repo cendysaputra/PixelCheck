@@ -5,6 +5,8 @@ import { formatPx } from "../../util/units.js";
 import { classify } from "../severity.js";
 import { issueFor, type Rule } from "./context.js";
 
+const CORNERS = ["top-left", "top-right", "bottom-right", "bottom-left"] as const;
+
 /** Corner radius rule */
 export const radiusRule: Rule = (match, { tolerances }) => {
   if (match.design.type === "text") return [];
@@ -13,6 +15,22 @@ export const radiusRule: Rule = (match, { tolerances }) => {
   if (want === 0 && got === 0) return [];
   // Cap pill radius
   const cap = Math.min(match.design.box.width, match.design.box.height) / 2;
+  // A card with only its top corners round (or a tab) is told apart corner by corner
+  if (match.design.cornerRadii || match.element.cornerRadii) {
+    const w = match.design.cornerRadii ?? [want, want, want, want];
+    const g = match.element.cornerRadii ?? [got, got, got, got];
+    const off = CORNERS.map((name, i) => ({ name, delta: Math.min(g[i]!, cap) - Math.min(w[i]!, cap) })).filter((c) => classify(c.delta, tolerances.radius));
+    if (off.length === 0) return [];
+    const worst = off.reduce((a, b) => (Math.abs(b.delta) > Math.abs(a.delta) ? b : a));
+    const fmt = (r: readonly number[]) => r.map((n) => formatPx(n)).join(" ");
+    return [
+      issueFor(match, "radius", classify(worst.delta, tolerances.radius)!, `Corner radius ${off.map((c) => c.name).join(", ")} is off: ${fmt(g)} vs design ${fmt(w)}.`, {
+        expected: fmt(w),
+        actual: fmt(g),
+        delta: worst.delta,
+      }),
+    ];
+  }
   const delta = Math.min(got, cap) - Math.min(want, cap);
   const severity = classify(delta, tolerances.radius);
   if (!severity) return [];

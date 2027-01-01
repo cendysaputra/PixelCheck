@@ -21,6 +21,14 @@ describe("radiusRule", () => {
     expect(radiusRule(pair({ borderRadius: 8 }, { borderRadius: 6 }), ctx)[0]).toMatchObject({ severity: "warning", delta: -2 });
   });
 
+  it("compares corner by corner when the corners differ", () => {
+    // The design rounds the top corners only; the page rounds all four
+    const [issue] = radiusRule(pair({ borderRadius: 12, cornerRadii: [12, 12, 0, 0] }, { borderRadius: 12 }), ctx);
+    expect(issue?.message).toBe("Corner radius bottom-right, bottom-left is off: 12px 12px 12px 12px vs design 12px 12px 0px 0px.");
+    expect(issue?.severity).toBe("error");
+    expect(radiusRule(pair({ borderRadius: 12, cornerRadii: [12, 12, 0, 0] }, { borderRadius: 12, cornerRadii: [12, 12, 0, 0] }), ctx)).toEqual([]);
+  });
+
   it("treats a pill radius as equal to half the height", () => {
     expect(radiusRule(pair({ borderRadius: 26 }, { borderRadius: 9999 }), ctx)).toEqual([]);
   });

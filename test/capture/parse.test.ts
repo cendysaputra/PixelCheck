@@ -96,6 +96,13 @@ describe("parseElement", () => {
     expect(parseElement(rawElement()).borderSides).toBeUndefined();
   });
 
+  it("keeps each corner's radius when the corners differ", () => {
+    const el = parseElement(rawElement({ styles: { borderTopLeftRadius: "12px", borderTopRightRadius: "12px", borderBottomRightRadius: "0px", borderBottomLeftRadius: "0px" } }));
+    expect(el.borderRadius).toBe(12);
+    expect(el.cornerRadii).toEqual([12, 12, 0, 0]);
+    expect(parseElement(rawElement({ styles: { borderTopLeftRadius: "8px", borderTopRightRadius: "8px", borderBottomRightRadius: "8px", borderBottomLeftRadius: "8px" } })).cornerRadii).toBeUndefined();
+  });
+
   it("ignores borders with style none", () => {
     expect(parseElement(rawElement({ styles: { borderWidth: "2px" } })).borderWidth).toBeUndefined();
   });

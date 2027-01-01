@@ -102,8 +102,10 @@ export function parseElement(raw: RawElement): PageElement {
   if (image && image !== "none") el.backgroundImage = /gradient\(/i.test(image) ? "gradient" : "image";
   // Largest corner, as the design side does with per-corner radii
   const corners = [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius];
-  const radius = Math.max(0, ...corners.map((c) => cornerRadius(c, raw.box)));
+  const each = corners.map((c) => cornerRadius(c, raw.box));
+  const radius = Math.max(0, ...each);
   if (radius) el.borderRadius = radius;
+  if (radius && new Set(each).size > 1) el.cornerRadii = [each[0]!, each[1]!, each[2]!, each[3]!];
   const borderWidth = parsePx(s.borderWidth) ?? 0;
   if (borderWidth > 0 && s.borderStyle !== "none") {
     const bc = opaqueColor(s.borderColor);

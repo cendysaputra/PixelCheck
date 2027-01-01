@@ -78,6 +78,8 @@ export interface DesignNode {
   opacity?: number;
   /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
   dynamicText?: boolean;
+  /** Corner radii top-left, top-right, bottom-right, bottom-left, when the corners differ */
+  cornerRadii?: [number, number, number, number];
   /** Filled with a gradient in Figma (background is then unset) */
   gradient?: boolean;
   /** Figma cuts this text with an ellipsis too */
@@ -115,6 +117,8 @@ export interface PageElement {
   /** Painted by background-image rather than a colour */
   backgroundImage?: "gradient" | "image";
   borderRadius?: number;
+  /** Corner radii top-left, top-right, bottom-right, bottom-left, when the corners differ */
+  cornerRadii?: [number, number, number, number];
   borderColor?: RGBA;
   borderWidth?: number;
   padding?: Padding;

@@ -191,6 +191,8 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       }
       const radius = radiusOf(node);
       if (radius !== undefined && radius > 0) design.borderRadius = radius;
+      const radii = node.cornerRadius === undefined ? node.rectangleCornerRadii : undefined;
+      if (radii && radii.length === 4 && new Set(radii).size > 1) design.cornerRadii = [radii[0], radii[1], radii[2], radii[3]];
       // A stroke on text outlines the letters, which CSS does with -webkit-text-stroke, not a border
       const stroke = type === "text" ? undefined : solidColor(node.strokes);
       const strokeWidth = strokeWeightOf(node);
