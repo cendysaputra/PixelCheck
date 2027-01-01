@@ -60,4 +60,11 @@ describe("toConsole", () => {
     expect(text).toContain("warning CTA <primary>");
     expect(text).toContain("Compared with main/report.json: 1 new, 2 fixed.");
   });
+
+  it("ends an issue's line with its CSS fix", () => {
+    const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Font size is 16px, design says 18px.", designNodeName: "Title", cssFix: "font-size: 18px;" }];
+    const text = toConsole(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
+    expect(text).toContain("Title Font size is 16px, design says 18px. → font-size: 18px;");
+  });
 });
+

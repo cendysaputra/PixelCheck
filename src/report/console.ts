@@ -55,7 +55,8 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     for (const i of shown.slice(0, max)) {
       const where = i.designNodeName ? paint("bold", safe(i.designNodeName)) + " " : "";
       const fresh = i.isNew ? paint("bold", "new ") : "";
-      lines.push(`  ${tag[i.severity]} ${fresh}${where}${safe(i.message)}`);
+      const fix = i.cssFix ? paint("dim", ` → ${safe(i.cssFix)}`) : "";
+      lines.push(`  ${tag[i.severity]} ${fresh}${where}${safe(i.message)}${fix}`);
     }
     if (shown.length > max) {
       // Say what the rest is about, so a reader knows whether it is worth opening the report
