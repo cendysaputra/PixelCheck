@@ -95,6 +95,7 @@ Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke
 - **Admin bar WordPress atau strip pengumuman mendorong halaman ke bawah:** pakai `remove`, bukan `hide`, supaya ruangnya ikut hilang.
 - **Tab, accordion, atau menu yang di desain terbuka:** isi `"click": ["#tab-harga"]` supaya diklik dulu sebelum dicek.
 - **Frame mobile:** pakai `"mobile": true` dengan `"viewport": { "width": 390, "height": 844 }`.
+- **Satu halaman punya frame desktop dan mobile:** cukup satu check dengan `"variants"`, masing-masing berisi `name`, `figma`, dan `viewport`-nya. Hasilnya jadi dua check, misalnya `home-desktop` dan `home-mobile`.
 - **Selisih kecil yang tidak penting tetap bikin gagal:** turunkan levelnya, misalnya `"severity": { "letter-spacing": "info" }`.
 - **Error "unknown option":** ada nama opsi yang salah ketik di config; pesan error-nya menyebut nama yang benar.
 - **Halaman lambat dan kena timeout:** naikkan `"timeout": 60000` (milidetik) di check itu atau di `defaults`.

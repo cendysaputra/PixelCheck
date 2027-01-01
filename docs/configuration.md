@@ -90,11 +90,30 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `locale` | Browser language such as `"id-ID"`, for sites that pick their language from the browser |
 | `tolerances` | Tolerances for this page only, laid over the top-level ones field by field |
 | `disabledRules` | Issue kinds to skip on this page only, added to the top-level list |
+| `variants` | The same page in other sizes or states, each a check of its own; see [Desktop and mobile](#desktop-and-mobile) |
 | `dynamicText` | Text layers whose words change (dates, prices, names), by name with `*`; paired by position, words not compared, style still compared |
 
-Each check needs `figma` or `design`. With both, `design` wins, which is handy for running offline.
+Each check needs `figma` or `design` (or variants that have them). With both, `design` wins, which is handy for running offline.
 
 `hide` keeps the space an element takes (it becomes invisible), `remove` gives the space back. Use `hide` for things that float over the page, like chat bubbles, and `remove` for bars that push it down, like a WordPress admin bar or a notice strip.
+
+## Desktop and mobile
+
+A page with a frame per screen size is one check with `variants`. Each variant has a name and the options that differ; it runs as a check of its own named `<check>-<variant>`:
+
+```json
+{
+  "name": "home",
+  "url": "${SITE_URL}/",
+  "hide": ["#cookie-banner"],
+  "variants": [
+    { "name": "desktop", "figma": "${HOME_DESKTOP}", "viewport": { "width": 1440, "height": 900 } },
+    { "name": "mobile", "figma": "${HOME_MOBILE}", "viewport": { "width": 390, "height": 844 }, "mobile": true }
+  ]
+}
+```
+
+This runs `home-desktop` and `home-mobile`. A variant's options are laid over the check's the same way a check is laid over `defaults`: its own values win and lists are joined. `--only "home-*"` runs both, `--only home-mobile` one.
 
 ## Shared options
 
