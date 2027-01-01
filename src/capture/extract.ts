@@ -88,10 +88,21 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   };
 
   const cssEscape = (value: string) => (window.CSS && CSS.escape ? CSS.escape(value) : value.replace(/[^a-zA-Z0-9_-]/g, "\\$&"));
+  // Five levels name most elements; a path that still matches others grows (up to 12) until it is
+  // unique, so the Copy selector button in the report never leads to the wrong element
+  const unique = (parts: string[], inShadow: boolean) => {
+    if (inShadow) return true;
+    try {
+      return doc.querySelectorAll(parts.join(" > ")).length <= 1;
+    } catch {
+      return true;
+    }
+  };
   const selectorFor = (el: Element): string => {
     const parts: string[] = [];
     let cur: Element | null = el;
-    while (cur && cur !== doc.documentElement && parts.length < 5) {
+    let inShadow = false;
+    while (cur && cur !== doc.documentElement && (parts.length < 5 || (parts.length < 12 && !unique(parts, inShadow)))) {
       if (cur.id) {
         parts.unshift(`#${cssEscape(cur.id)}`);
         break;
@@ -103,6 +114,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         const rootNode = cur.getRootNode();
         if (rootNode instanceof ShadowRoot) {
           parts.unshift(`${tag}${nthOfType(rootNode, cur)}`);
+          inShadow = true;
           cur = rootNode.host;
           continue;
         }

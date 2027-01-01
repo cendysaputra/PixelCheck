@@ -115,4 +115,14 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const { fontErrors } = await capture();
     expect(fontErrors).toEqual(["Brand Display"]);
   });
+
+  it("makes selectors long enough to name one element", async () => {
+    const { elements } = await capture();
+    const one = elements.find((e) => e.text === "Deep one")?.selector;
+    const two = elements.find((e) => e.text === "Deep two")?.selector;
+    expect(one).toBeDefined();
+    expect(one).not.toBe(two);
+    // The five closest levels are the same for both; the path has to reach the sections
+    expect(one).toMatch(/section(:nth-of-type\(\d+\))? > div/);
+  });
 });
