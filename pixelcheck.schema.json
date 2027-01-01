@@ -198,6 +198,7 @@
           "text-transform",
           "font-style",
           "text-decoration",
+          "text-align",
           "position",
           "size",
           "spacing",
@@ -290,6 +291,13 @@
           ]
         },
         "text-decoration": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "text-align": {
           "enum": [
             "error",
             "warning",
@@ -685,6 +693,7 @@
               "text-transform",
               "font-style",
               "text-decoration",
+              "text-align",
               "position",
               "size",
               "spacing",
@@ -764,6 +773,7 @@
                   "text-transform",
                   "font-style",
                   "text-decoration",
+                  "text-align",
                   "position",
                   "size",
                   "spacing",
@@ -1104,6 +1114,7 @@
               "text-transform",
               "font-style",
               "text-decoration",
+              "text-align",
               "position",
               "size",
               "spacing",
@@ -1432,6 +1443,7 @@
                     "text-transform",
                     "font-style",
                     "text-decoration",
+                    "text-align",
                     "position",
                     "size",
                     "spacing",
@@ -1517,6 +1529,7 @@
                         "text-transform",
                         "font-style",
                         "text-decoration",
+                        "text-align",
                         "position",
                         "size",
                         "spacing",
@@ -1599,6 +1612,7 @@
                   "text-transform",
                   "font-style",
                   "text-decoration",
+                  "text-align",
                   "position",
                   "size",
                   "spacing",

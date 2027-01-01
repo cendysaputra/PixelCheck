@@ -131,6 +131,18 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
+  // Alignment only shows when the element is wider than its text, or the text wraps
+  const wantAlign = want.textAlign ?? "left";
+  const gotAlign = got.textAlign ?? "left";
+  const textBox = match.element.textBox;
+  const room = textBox ? match.element.box.width - textBox.width : 0;
+  const wraps = textBox ? textBox.height > got.fontSize * 1.9 : false;
+  if (wantAlign !== gotAlign && (room > 4 || wraps) && !(wantAlign === "justify" && gotAlign === "left" && !wraps)) {
+    issues.push(
+      issueFor(match, "text-align", "warning", `Text is aligned ${gotAlign}, design aligns it ${wantAlign}.`, { expected: wantAlign, actual: gotAlign, box }),
+    );
+  }
+
   // Small caps change how the letters look, like a transform does
   if (!mixed.has("textTransform") && (want.smallCaps ?? false) !== (got.smallCaps ?? false)) {
     issues.push(

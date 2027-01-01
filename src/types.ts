@@ -130,6 +130,7 @@ export type IssueKind =
   | "text-transform"
   | "font-style"
   | "text-decoration"
+  | "text-align"
   | "shadow"
   | "image"
   | "position"

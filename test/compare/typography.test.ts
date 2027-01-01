@@ -100,4 +100,16 @@ describe("typographyRule", () => {
     expect(kinds(pair({ smallCaps: true }, { smallCaps: true }))).toEqual([]);
     expect(kinds(pair({}, {}))).toEqual([]);
   });
+
+  it("compares alignment when the element has room for it to show", () => {
+    const wide = (d: object, p: object): Match => {
+      const m = pair(d, p);
+      return { ...m, element: { ...m.element, box: { x: 0, y: 0, width: 600, height: 24 }, textBox: { x: 250, y: 0, width: 100, height: 24 } } };
+    };
+    expect(kinds(wide({ textAlign: "center" }, { textAlign: "left" }))).toEqual(["text-align:warning"]);
+    expect(kinds(wide({ textAlign: "center" }, { textAlign: "center" }))).toEqual([]);
+    // The text fills its element, so where it is aligned cannot be seen
+    const tight = pair({ textAlign: "center" }, { textAlign: "left" });
+    expect(kinds({ ...tight, element: { ...tight.element, box: { x: 0, y: 0, width: 100, height: 24 }, textBox: { x: 0, y: 0, width: 100, height: 24 } } })).toEqual([]);
+  });
 });

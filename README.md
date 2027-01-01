@@ -22,7 +22,7 @@ Want to see a report before setting anything up? Clone the repo and run `npm ins
 | Check | How |
 | --- | --- |
 | Text colour, background, border colour | CIEDE2000 ΔE, so "looks the same" means the same |
-| Font family, size, weight, line height, letter spacing, case, italic, underline | Computed style against the Figma text style |
+| Font family, size, weight, line height, letter spacing, case, small caps, italic, underline, alignment | Computed style against the Figma text style |
 | Position and size | Against the layer's box in the frame |
 | Padding and gap | Against auto-layout padding and item spacing |
 | Spacing between neighbours | Vertical and horizontal gaps between sibling layers |
