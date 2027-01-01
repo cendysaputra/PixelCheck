@@ -54,6 +54,7 @@ Options
       --show-info          List info notes in the terminal too
       --open               Open the HTML report in the browser when the run ends
       --baseline <file>    Compare with report.json from an earlier run: marks new issues, counts fixed ones
+      --fail-on-new        With --baseline, fail only on new issues at failOn, not ones the baseline had
   -q, --quiet              Print only the summary line
   -v, --verbose            Print debug details
 

@@ -28,6 +28,7 @@ export const COMPARE_OPTIONS = {
   "show-info": { type: "boolean" },
   open: { type: "boolean" },
   baseline: { type: "string" },
+  "fail-on-new": { type: "boolean" },
   quiet: { type: "boolean", short: "q" },
   verbose: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },

@@ -41,6 +41,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     level: values.quiet ? "error" : values.verbose ? "debug" : "info",
     write: (line) => io.stderr(line + "\n"),
   });
+  if (values["fail-on-new"] && !values.baseline) throw new ConfigError("--fail-on-new needs --baseline <earlier report.json> to tell which issues are new.");
   if (file) logger.debug(`Using ${file}`);
   if (values["dry-run"]) {
     io.stdout(describeChecks(config, splitList(values.only), file, splitList(values.skip)));
@@ -89,7 +90,10 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   }
   if (run.stopped) return EXIT.interrupted;
   if (run.totals.notRun > 0) return EXIT.error;
-  return run.checks.some((c) => checkReportFailed(c, run.failOn)) ? EXIT.failed : EXIT.ok;
+  // With --fail-on-new, issues the baseline already had are tolerated: a site can adopt PixelCheck and
+  // only block changes that make things worse
+  const failing = values["fail-on-new"] ? run.checks.map((c) => ({ ...c, issues: c.issues.filter((i) => i.isNew) })) : run.checks;
+  return failing.some((c) => checkReportFailed(c, run.failOn)) ? EXIT.failed : EXIT.ok;
 }
 
 /** An earlier report.json to compare with; a missing file (the first run) only warns */

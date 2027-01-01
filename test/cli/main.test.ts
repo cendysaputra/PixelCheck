@@ -174,6 +174,11 @@ describe("main", () => {
     expect(report.baseline).toMatchObject({ newIssues: 0, fixed: 0 });
     expect(report.checks[0].issues.every((i: { isNew: boolean }) => i.isNew === false)).toBe(true);
 
+    // The landing page has errors, all of them in the baseline already
+    expect(await main([...args, "--baseline", "base/report.json"], memoryIO(dir), { capture })).toBe(1);
+    expect(await main([...args, "--baseline", "base/report.json", "--fail-on-new"], memoryIO(dir), { capture })).toBe(0);
+    expect(await main([...args, "--fail-on-new"], memoryIO(dir), { capture })).toBe(2);
+
     writeFileSync(join(dir, "not-a-report.json"), '{"hello":1}');
     expect(await main([...args, "--baseline", "not-a-report.json"], memoryIO(dir), { capture })).toBe(2);
   });
