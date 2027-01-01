@@ -101,6 +101,7 @@ Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke
 - **Ada beda yang memang disengaja:** tulis di `"accept"` check itu, misalnya `[{ "layer": "Hero Title", "kind": "letter-spacing", "reason": "sengaja" }]`. Masalahnya tetap tampil di laporan sebagai info dengan alasannya, tapi tidak bikin gagal.
 - **Selisih kecil yang tidak penting tetap bikin gagal:** turunkan levelnya, misalnya `"severity": { "letter-spacing": "info" }`.
 - **Error "unknown option":** ada nama opsi yang salah ketik di config; pesan error-nya menyebut nama yang benar.
+- **Server staging kadang 502 atau timeout:** tambahkan `"retries": 2` di config (atau `--retries 2`), halaman yang gagal dimuat dicoba lagi.
 - **Halaman lambat dan kena timeout:** naikkan `"timeout": 60000` (milidetik) di check itu atau di `defaults`.
 - **Harga, tanggal, nama user selalu "beda":** masukkan nama layer-nya ke `"dynamicText"`; hanya gaya teksnya yang dibandingkan.
 - **Halaman masih dikerjakan, jangan bikin gagal dulu:** tulis `"failOn": "never"` di check itu saja.

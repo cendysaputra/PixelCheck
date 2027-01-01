@@ -27,6 +27,7 @@ Add `"$schema": "./node_modules/pixelcheck/pixelcheck.schema.json"` at the top a
 | `visual.maxDiffPercent` | `5` | Share of differing pixels that raises a warning; twice that is an error |
 | `cacheMinutes` | `60` | Keep Figma responses in `.pixelcheck-cache` this long; `0` turns it off. Files older than this (and at least a day old) are removed on the next run |
 | `concurrency` | `1` | How many checks run at the same time, 1 to 16. 2 to 4 speeds up configs with many pages |
+| `retries` | `0` | Extra tries, up to 5, when a page fails to load (timeout, network error, HTTP 5xx); a 404 is not tried again |
 | `extends` | none | Another config file to start from, relative to this one; see below |
 | `defaults` | `{}` | Check options every check starts with; see below |
 | `checks` | `[]` | The pages to check |
@@ -189,7 +190,7 @@ Use these names in `disabledRules`: `color`, `background`, `font-family`, `font-
 
 ## Command line overrides
 
-Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-cache`, `--concurrency`, and `--viewport` and `--header` (applied to every check). `--dry-run` checks the file and lists the checks without running them.
+Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-cache`, `--concurrency`, `--retries`, and `--viewport` and `--header` (applied to every check). `--dry-run` checks the file and lists the checks without running them.
 
 Picking checks: `--only` and `--skip` take a check name and can be given more than once; `*` matches anything, so `--only "blog-*" --skip blog-archive` runs every blog page but one. A name that matches nothing is an error that suggests the closest name.
 
