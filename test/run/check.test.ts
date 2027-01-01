@@ -201,6 +201,14 @@ describe("runCheck", () => {
     expect(report.issues.some((i) => i.message.includes("scrolls sideways"))).toBe(false);
   });
 
+  it("notes that Firefox cannot open a page as a phone", async () => {
+    const report = await runCheck({ ...check, mobile: true, browser: "firefox", viewport: { width: 390, height: 844 } }, mergeConfig({ visual: { enabled: false } }), {
+      design: design(),
+      capture: fakeCapture(390),
+    });
+    expect(report.notes.some((n) => n.startsWith("Firefox has no phone mode"))).toBe(true);
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

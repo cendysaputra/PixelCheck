@@ -188,6 +188,9 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     const list = unknown.slice(0, 5).map((u) => `"${u.hint}" (did you mean "${u.layer}"?)`).join(", ") + (unknown.length > 5 ? ", …" : "");
     notes.push(`data-figma tags or selectors name layers that are not in the frame: ${list}.`);
   }
+  if (check.mobile && check.browser === "firefox") {
+    notes.push("Firefox has no phone mode, so this check used a phone's user agent and touch at the phone's size, but the page was not zoomed or laid out as on a phone. Use chromium or webkit for phone checks.");
+  }
   if (page.failedClicks && page.failedClicks.length > 0) {
     notes.push(`Could not click ${page.failedClicks.join(", ")}, so what it opens is not in the capture. The element may be missing, hidden or covered by another.`);
   }
