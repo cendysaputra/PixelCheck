@@ -1,11 +1,13 @@
+export { applyBaseline, type BaselineSummary, issueKey, readBaseline } from "./baseline.js";
 export { toConsole, type ConsoleOptions } from "./console.js";
 export { csvCell, toCsv } from "./csv.js";
 export { escapeHtml, escapeMarkdownCell, escapeXml, slugify } from "./escape.js";
 export { toGithubAnnotations, type AnnotationOptions } from "./github.js";
-export { pngSize, toHtml } from "./html.js";
+export { type HtmlOptions, pngSize, toHtml } from "./html.js";
 export { JSON_REPORT_VERSION, toJson, type ImageFiles } from "./json.js";
 export { toJunit } from "./junit.js";
 export { toMarkdown, type MarkdownOptions } from "./markdown.js";
+export { mergeReports, readJsonReport } from "./read.js";
 export { buildRunReport, checkFailed, checkReportFailed } from "./totals.js";
 export type { CheckImages, CheckReport, MatchSummary, RunReport } from "./types.js";
 export { REPORT_FORMATS, writeReports, type ReportFormat } from "./write.js";

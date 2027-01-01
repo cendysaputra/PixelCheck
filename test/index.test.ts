@@ -11,7 +11,7 @@ import { join } from "node:path";
 
 describe("public API", () => {
   it("exposes the main building blocks", () => {
-    for (const name of ["compare", "runAll", "runCheck", "compareDesign", "capturePage", "fetchDesign", "parseFigmaUrl", "toHtml", "writeReports", "mergeConfig", "PixelCheckError"]) {
+    for (const name of ["compare", "runAll", "runCheck", "compareDesign", "capturePage", "fetchDesign", "parseFigmaUrl", "toHtml", "writeReports", "mergeConfig", "PixelCheckError", "applyBaseline", "applyAccepted", "textOverlapIssues", "sidewaysScroll", "isIconLayer", "withStyleName", "readJsonReport", "mergeReports"]) {
       expect(api, name).toHaveProperty(name);
     }
   });

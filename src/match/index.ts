@@ -1,4 +1,4 @@
-export { isBoxLayer, matchDesignToPage, type MatchOptions, type MatchResult } from "./matcher.js";
+export { isBoxLayer, isIconLayer, matchDesignToPage, type MatchOptions, type MatchResult } from "./matcher.js";
 export {
   boxScore,
   colorSimilarity,
