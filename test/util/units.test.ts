@@ -80,3 +80,19 @@ describe("formatPx", () => {
     expect(formatPx(null)).toBe("auto");
   });
 });
+
+describe("numbers in exponent form", () => {
+  it("reads lengths the browser writes with an exponent", () => {
+    expect(parsePx("1e-06px")).toBeCloseTo(0.000001, 9);
+    expect(parsePx("1.5E+2px")).toBe(150);
+    expect(parsePx("+4px")).toBe(4);
+    expect(parsePx("2.px")).toBe(2);
+    expect(resolveLineHeight("1.5e0", 16)).toBe(24);
+  });
+
+  it("still refuses text that is not a length", () => {
+    expect(parsePx("e5px")).toBeNull();
+    expect(parsePx("1e")).toBeNull();
+    expect(parsePx("12em")).toBeNull();
+  });
+});

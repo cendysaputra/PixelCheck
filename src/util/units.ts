@@ -3,7 +3,8 @@ export function parsePx(value: string | null | undefined): number | null {
   if (value === null || value === undefined) return null;
   const v = value.trim();
   if (v === "" || v === "normal" || v === "auto") return null;
-  const m = /^(-?\d*\.?\d+)(px)?$/.exec(v);
+  // Browsers write very small or large numbers in exponent form ("1e-06px")
+  const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px)?$/i.exec(v);
   return m ? parseFloat(m[1] ?? "0") : null;
 }
 
@@ -11,7 +12,7 @@ export function parsePx(value: string | null | undefined): number | null {
 export function resolveLineHeight(value: string, fontSize: number): number | null {
   const v = value.trim();
   if (v === "normal") return null;
-  if (/^-?\d*\.?\d+$/.test(v)) return parseFloat(v) * fontSize;
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v)) return parseFloat(v) * fontSize;
   if (v.endsWith("%")) return (parseFloat(v) / 100) * fontSize;
   return parsePx(v);
 }

@@ -55,7 +55,7 @@ function opaqueColor(value: string): RGBA | undefined {
 function cornerRadius(value: string | undefined, box: { width: number; height: number }): number {
   if (!value) return 0;
   const first = value.trim().split(/\s+/)[0] ?? "";
-  const pct = /^(\d*\.?\d+)%$/.exec(first);
+  const pct = /^((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)%$/i.exec(first);
   if (pct) return (Number(pct[1]) / 100) * Math.min(box.width, box.height);
   return parsePx(first) ?? 0;
 }
@@ -82,7 +82,7 @@ export function parseBoxShadow(value: string | undefined): Shadow | undefined {
     const colorText = /[a-z-]+\([^)]*\)|#[0-9a-f]{3,8}\b/i.exec(part)?.[0];
     const color = colorText ? parseColor(colorText) : parseColor("black");
     if (!color || isTransparent(color)) continue;
-    const lengths = (colorText ? part.replace(colorText, " ") : part).match(/-?\d*\.?\d+(?:px)?/g)?.map((n) => parseFloat(n)) ?? [];
+    const lengths = (colorText ? part.replace(colorText, " ") : part).match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:px)?/gi)?.map((n) => parseFloat(n)) ?? [];
     if (lengths.length < 2) continue;
     const [x = 0, y = 0, blur = 0, spread = 0] = lengths;
     return { x, y, blur, spread, color };

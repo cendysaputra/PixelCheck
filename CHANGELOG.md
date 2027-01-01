@@ -46,6 +46,7 @@ Fixes from the review on 1 January 2027:
 - Colours written as `color()` in a98-rgb, prophoto-rgb, rec2020, xyz, xyz-d65 and xyz-d50 are read, not skipped.
 - On right-to-left pages, text-align start and end are read as right and left; `-webkit-center` and `-moz-center` (from `<center>` and `<th>`) are read as centre.
 - A Figma Community link says the file has to be duplicated to your drafts first, instead of failing with "not found".
+- Lengths the browser writes with an exponent ("1e-06px") are read, in sizes, spacing, radii and shadows.
 
 Fixes from the review on 21 December 2026:
 
