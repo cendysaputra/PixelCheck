@@ -35,6 +35,11 @@ describe("parseViewport", () => {
     expect(parseViewport("1440x900")).toEqual({ width: 1440, height: 900 });
     expect(parseViewport("390×844")).toEqual({ width: 390, height: 844 });
     expect(parseViewport("1280")).toEqual({ width: 1280, height: 900 });
+    expect(parseViewport("1440 x 900")).toEqual({ width: 1440, height: 900 });
+    expect(parseViewport("390 × 844")).toEqual({ width: 390, height: 844 });
+    expect(parseViewport("1440X900px")).toEqual({ width: 1440, height: 900 });
+    expect(parseViewport("1440px x 900px")).toEqual({ width: 1440, height: 900 });
+    expect(parseViewport("768*1024")).toEqual({ width: 768, height: 1024 });
     expect(() => parseViewport("wide")).toThrow(/WIDTHxHEIGHT/);
   });
 });

@@ -98,7 +98,8 @@ export function parseFlags<const O extends Options>(args: string[], options: O, 
 
 /** Parse viewport size */
 export function parseViewport(value: string): { width: number; height: number } {
-  const m = /^(\d{2,5})(?:[x×](\d{2,5}))?$/i.exec(value.trim());
+  // "1440x900", "1440 x 900", "1440×900" and "1440x900px" all mean the same size
+  const m = /^(\d{2,5})(?:px)?(?:\s*[x×*,]\s*(\d{2,5})(?:px)?)?$/i.exec(value.trim());
   if (!m) throw new ConfigError(`Viewport "${value}" is not WIDTHxHEIGHT, e.g. 1440x900.`);
   return { width: Number(m[1]), height: m[2] ? Number(m[2]) : 900 };
 }
