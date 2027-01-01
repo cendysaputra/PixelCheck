@@ -29,6 +29,15 @@ describe("parseFigmaUrl", () => {
     expect(parseFigmaUrl("AbC123xyz0:12-34")).toEqual({ fileKey: "AbC123xyz0", nodeId: "12:34" });
   });
 
+  it("accepts a link without https://", () => {
+    expect(parseFigmaUrl("figma.com/design/AbC123/Site?node-id=1-2")).toEqual({ fileKey: "AbC123", nodeId: "1:2" });
+    expect(parseFigmaUrl("www.figma.com/design/AbC123/Site?node-id=1-2")).toEqual({ fileKey: "AbC123", nodeId: "1:2" });
+  });
+
+  it("explains that a Make file has no frames to read", () => {
+    expect(() => parseFigmaUrl("https://www.figma.com/make/AbC123/App")).toThrow("is a Figma Make file");
+  });
+
   it("rejects other hosts and garbage", () => {
     expect(() => parseFigmaUrl("https://example.com/design/abc")).toThrow(/not figma.com/);
     expect(() => parseFigmaUrl("not a url")).toThrow(/not a Figma URL/);

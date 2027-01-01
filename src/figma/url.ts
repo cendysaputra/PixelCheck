@@ -16,7 +16,8 @@ export function parseFigmaUrl(input: string): FigmaTarget {
 
   let url: URL;
   try {
-    url = new URL(value);
+    // A link typed or pasted without its https:// still names the file
+    url = new URL(/^(www\.)?figma\.com\//i.test(value) ? `https://${value}` : value);
   } catch {
     throw new FigmaError(`"${input}" is not a Figma URL.`, undefined, "Copy the link from Figma with right click > Copy link to selection.");
   }
@@ -24,6 +25,13 @@ export function parseFigmaUrl(input: string): FigmaTarget {
     throw new FigmaError(`"${url.hostname}" is not figma.com.`);
   }
   const parts = url.pathname.split("/").filter(Boolean);
+  if (parts[0] === "make") {
+    throw new FigmaError(
+      `${input} is a Figma Make file, which holds code rather than design frames.`,
+      undefined,
+      "Link a frame in a Figma Design file: select it, then right click > Copy link to selection.",
+    );
+  }
   const kindIndex = parts.findIndex((p) => ["file", "design", "proto", "board"].includes(p));
   if (kindIndex === -1 || !parts[kindIndex + 1]) {
     throw new FigmaError(`Cannot find a file key in ${input}.`);
