@@ -103,6 +103,7 @@ Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke
 - **Error "unknown option":** ada nama opsi yang salah ketik di config; pesan error-nya menyebut nama yang benar.
 - **Halaman lambat dan kena timeout:** naikkan `"timeout": 60000` (milidetik) di check itu atau di `defaults`.
 - **Harga, tanggal, nama user selalu "beda":** masukkan nama layer-nya ke `"dynamicText"`; hanya gaya teksnya yang dibandingkan.
+- **Halaman masih dikerjakan, jangan bikin gagal dulu:** tulis `"failOn": "never"` di check itu saja.
 - **Satu halaman perlu toleransi lebih longgar:** isi `tolerances` atau `disabledRules` di check itu saja.
 - **Desain mode gelap atau situs dua bahasa:** pakai `"colorScheme": "dark"` atau `"locale": "id-ID"`.
 - **Banyak situs dengan setelan sama:** simpan setelan bersama di satu file dan tulis `"extends": "../shared/pixelcheck.base.json"` di config tiap situs.

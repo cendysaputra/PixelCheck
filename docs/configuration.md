@@ -91,6 +91,7 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `locale` | Browser language such as `"id-ID"`, for sites that pick their language from the browser |
 | `tolerances` | Tolerances for this page only, laid over the top-level ones field by field |
 | `disabledRules` | Issue kinds to skip on this page only, added to the top-level list |
+| `failOn` | The top-level `failOn` for this check only, e.g. `"never"` for a page that is still being built; `--fail-on` replaces it |
 | `accept` | Differences kept on purpose, e.g. `[{ "layer": "Hero Title", "kind": "letter-spacing", "reason": "optical spacing" }]`; see [Accepted differences](#accepted-differences) |
 | `variants` | The same page in other sizes or states, each a check of its own; see [Desktop and mobile](#desktop-and-mobile) |
 | `dynamicText` | Text layers whose words change (dates, prices, names), by name with `*`; paired by position, words not compared, style still compared |
