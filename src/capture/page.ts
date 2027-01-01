@@ -69,6 +69,10 @@ export interface CaptureResult {
   pageErrors?: string[];
   /** Selectors from the config that matched nothing on the page */
   unusedSelectors?: string[];
+  /** click selectors that could not be clicked */
+  failedClicks?: string[];
+  /** Images still loading when the screenshot was taken */
+  imagesLoading?: number;
   /** Font families whose web font files failed to load */
   fontErrors?: string[];
 }
@@ -169,6 +173,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const fontErrors = await page.evaluate(failedFonts).catch(() => [] as string[]);
     if (fontErrors.length > 0) log.warn(`Web fonts that did not load on ${redact(url)}: ${fontErrors.join(", ")}.`);
+    const failedClicks: string[] = [];
     for (const selector of options.click ?? []) {
       try {
         await page.click(selector, { timeout: 5_000 });
@@ -176,6 +181,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
         await page.waitForTimeout(100);
       } catch {
         log.warn(`Could not click ${selector} on ${redact(url)}; carrying on without it.`);
+        failedClicks.push(selector);
       }
     }
     if (options.waitFor) {
@@ -240,6 +246,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       pageErrors,
       fontErrors,
       unusedSelectors,
+      failedClicks,
+      imagesLoading: stillLoading,
     };
   } finally {
     await context?.close();

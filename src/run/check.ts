@@ -178,6 +178,12 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     const list = page.unusedSelectors.slice(0, 5).join(", ") + (page.unusedSelectors.length > 5 ? ", …" : "");
     notes.push(`Selectors from the config matched nothing on this page: ${list}. Check for a typo, or whether the element is on this page.`);
   }
+  if (page.failedClicks && page.failedClicks.length > 0) {
+    notes.push(`Could not click ${page.failedClicks.join(", ")}, so what it opens is not in the capture. The element may be missing, hidden or covered by another.`);
+  }
+  if (page.imagesLoading) {
+    notes.push(`${page.imagesLoading} image${page.imagesLoading === 1 ? " was" : "s were"} still loading when the screenshot was taken, so the pixel diff may show gaps.`);
+  }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
   const sideways = sidewaysScroll(page.documentWidth, viewport.width, page.elements);
   if (sideways && !check.root) issues.push(sideways);

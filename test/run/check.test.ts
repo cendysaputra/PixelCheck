@@ -151,6 +151,14 @@ describe("runCheck", () => {
     expect(report.notes).toContain("Selectors from the config matched nothing on this page: #cookie-bannr. Check for a typo, or whether the element is on this page.");
   });
 
+  it("notes clicks that failed and images that were still loading", async () => {
+    const base = fakeCapture();
+    const capture = vi.fn(async (url: string, options?: unknown) => ({ ...(await base(url, options)), failedClicks: ["#tab-2"], imagesLoading: 2 }));
+    const report = await runCheck({ ...check, click: ["#tab-2"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(report.notes).toContain("Could not click #tab-2, so what it opens is not in the capture. The element may be missing, hidden or covered by another.");
+    expect(report.notes).toContain("2 images were still loading when the screenshot was taken, so the pixel diff may show gaps.");
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

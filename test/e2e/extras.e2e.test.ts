@@ -74,6 +74,7 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
   it("clicks the given selectors before capture and skips ones that are missing", async () => {
     const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, click: ["#no-such-button", "#open-tab"] });
     expect(result.elements.some((e) => e.text === "Tab content")).toBe(true);
+    expect(result.failedClicks).toEqual(["#no-such-button"]);
     const untouched = await capture();
     expect(untouched.elements.some((e) => e.text === "Tab content")).toBe(false);
   });
