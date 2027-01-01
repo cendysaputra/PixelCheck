@@ -71,6 +71,8 @@ export function toTextStyle(style: FigmaTypeStyle): TextStyle {
 
 function radiusOf(node: FigmaNode): number | undefined {
   if (node.cornerRadius !== undefined) return node.cornerRadius;
+  // An ellipse is drawn round, which a page does with border-radius: 50%
+  if (node.type === "ELLIPSE" && node.absoluteBoundingBox) return Math.min(node.absoluteBoundingBox.width, node.absoluteBoundingBox.height) / 2;
   if (node.rectangleCornerRadii) return Math.max(...node.rectangleCornerRadii);
   return undefined;
 }

@@ -32,6 +32,15 @@ describe("parseTextStyle", () => {
   });
 });
 
+describe("corner radius in percent", () => {
+  it("works out a percentage from the element's smaller side", () => {
+    const round = parseElement(rawElement({ box: { x: 0, y: 0, width: 48, height: 48 }, styles: { borderTopLeftRadius: "50%" } }));
+    expect(round.borderRadius).toBe(24);
+    const pill = parseElement(rawElement({ box: { x: 0, y: 0, width: 160, height: 40 }, styles: { borderTopLeftRadius: "50%" } }));
+    expect(pill.borderRadius).toBe(20);
+  });
+});
+
 describe("parseElement", () => {
   it("adds text style and color only for elements with text", () => {
     const withText = parseElement(rawElement({ text: "Hi", textBox: { x: 1, y: 2, width: 3, height: 4 } }));

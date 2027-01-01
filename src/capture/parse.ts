@@ -35,10 +35,16 @@ function opaqueColor(value: string): RGBA | undefined {
   return c && !isTransparent(c) ? c : undefined;
 }
 
-/** One corner radius; an elliptical corner ("8px 4px") counts by its first value */
-function cornerRadius(value: string | undefined): number {
+/**
+ * One corner radius; an elliptical corner ("8px 4px") counts by its first value. A percentage (50% for a
+ * circle or a pill) is of the box, so it is worked out from the element's smaller side.
+ */
+function cornerRadius(value: string | undefined, box: { width: number; height: number }): number {
   if (!value) return 0;
-  return parsePx(value.trim().split(/\s+/)[0]) ?? 0;
+  const first = value.trim().split(/\s+/)[0] ?? "";
+  const pct = /^(\d*\.?\d+)%$/.exec(first);
+  if (pct) return (Number(pct[1]) / 100) * Math.min(box.width, box.height);
+  return parsePx(first) ?? 0;
 }
 
 /** First outer shadow of a computed box-shadow such as "rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, …" */
@@ -96,7 +102,7 @@ export function parseElement(raw: RawElement): PageElement {
   if (image && image !== "none") el.backgroundImage = /gradient\(/i.test(image) ? "gradient" : "image";
   // Largest corner, as the design side does with per-corner radii
   const corners = [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius];
-  const radius = Math.max(0, ...corners.map(cornerRadius));
+  const radius = Math.max(0, ...corners.map((c) => cornerRadius(c, raw.box)));
   if (radius) el.borderRadius = radius;
   const borderWidth = parsePx(s.borderWidth) ?? 0;
   if (borderWidth > 0 && s.borderStyle !== "none") {

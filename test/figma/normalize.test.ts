@@ -194,3 +194,17 @@ describe("resolveTextOverrides", () => {
     expect(resolveTextOverrides(node([], {})).mixed).toEqual([]);
   });
 });
+
+describe("ellipses", () => {
+  it("gets half its smaller side as corner radius, like a page's 50%", () => {
+    const nodes = normalizeFrame({
+      id: "1:1",
+      name: "Frame",
+      type: "FRAME",
+      absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 300 },
+      children: [{ id: "2:1", name: "Avatar", type: "ELLIPSE", fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 1, a: 1 } }], absoluteBoundingBox: { x: 10, y: 10, width: 48, height: 48 } }],
+    } as never);
+    expect(nodes[1]?.borderRadius).toBe(24);
+  });
+});
+
