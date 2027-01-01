@@ -48,16 +48,17 @@ function viewer(check: CheckReport): string {
   const images = check.images;
   if (!images) return `<div class="viewer muted">No screenshots in this report.</div>`;
   const views = VIEWS.filter((v) => images[v.key]);
-  const tabs = views
-    .map((v, i) => `<button type="button" data-view="${v.key}" aria-pressed="${i === 0}">${v.label}</button>`)
-    .join("");
+  const tabs =
+    views.map((v, i) => `<button type="button" data-view="${v.key}" aria-pressed="${i === 0}">${v.label}</button>`).join("") +
+    // Built in the browser from the two screenshots above, so it adds no image data
+    (images.design ? `<button type="button" data-view="swipe" aria-pressed="false" title="Drag to uncover the design over the page">Swipe</button>` : "");
   const imgs = views
     // Decoding off the main thread keeps a report with many full-page screenshots responsive
     .map((v, i) => `<img data-view="${v.key}" alt="${v.label}" decoding="async"${i === 0 ? "" : ' loading="lazy" hidden'} src="${dataUri(images[v.key]!)}">`)
     .join("");
   const size = pngSize(images.page);
   const zoom = images.design ? `<div class="zoom" hidden><figure><figcaption>Design</figcaption><canvas data-of="design"></canvas></figure><figure><figcaption>Page</figcaption><canvas data-of="page"></canvas></figure></div>` : "";
-  return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div>${zoom}</div>`;
+  return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${images.design ? `<div class="swipe" hidden></div>` : ""}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div>${zoom}</div>`;
 }
 
 /** The issue's area in screenshot pixels, for the close-up the report draws when a row is opened */

@@ -40,6 +40,9 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .box.info { border-color:var(--info); background:transparent; border-style:dashed; }
 .box.active { outline:3px solid var(--accent); outline-offset:2px; z-index:2; }
 .boxes[hidden] { display:none; }
+.swipe { position:relative; } .swipe[hidden] { display:none; }
+.swipe img.top { position:absolute; left:0; top:0; clip-path:inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+.swipe input { position:sticky; bottom:8px; display:block; width:100%; margin:0; }
 .zoom { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
 .zoom[hidden] { display:none; }
 .zoom figure { margin:0; } .zoom figcaption { font-size:12px; color:var(--muted); margin-bottom:4px; }
@@ -74,10 +77,39 @@ document.querySelectorAll("section.check").forEach(function (sec) {
   sec.querySelectorAll(".tabs button").forEach(function (btn) {
     btn.addEventListener("click", function () {
       sec.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-      imgs.forEach(function (img) { img.hidden = img.dataset.view !== btn.dataset.view; });
-      if (boxes) boxes.hidden = btn.dataset.view === "diff";
+      var view = btn.dataset.view;
+      imgs.forEach(function (img) { img.hidden = img.dataset.view !== view; });
+      if (boxes) boxes.hidden = view === "diff" || view === "swipe";
+      var swipe = sec.querySelector(".swipe");
+      if (swipe) {
+        if (view === "swipe" && !swipe.firstChild) buildSwipe(swipe);
+        swipe.hidden = view !== "swipe";
+      }
     });
   });
+  // The page under the design, with a slider that uncovers the design from the left
+  function buildSwipe(swipe) {
+    var page = sec.querySelector('.stage img[data-view="page"]');
+    var design = sec.querySelector('.stage img[data-view="design"]');
+    if (!page || !design) return;
+    var under = document.createElement("img");
+    under.src = page.src;
+    under.alt = "Page";
+    var over = document.createElement("img");
+    over.src = design.src;
+    over.alt = "Design";
+    over.className = "top";
+    var slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = "100";
+    slider.value = "50";
+    slider.setAttribute("aria-label", "Share of the design shown over the page");
+    slider.addEventListener("input", function () { swipe.style.setProperty("--pos", slider.value + "%"); });
+    swipe.appendChild(under);
+    swipe.appendChild(over);
+    swipe.appendChild(slider);
+  }
   var rows = sec.querySelectorAll("tr.issue");
   var zoom = sec.querySelector(".zoom");
   // Close-up of the issue: the same area of the design and of the page, side by side, drawn from the

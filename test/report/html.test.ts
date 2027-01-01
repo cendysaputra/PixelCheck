@@ -127,4 +127,13 @@ describe("pngSize", () => {
     // Without a design render there is nothing to put side by side
     expect(toHtml(buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0"))).not.toContain('class="zoom"');
   });
+
+  it("offers a swipe view built from the screenshots already in the report", () => {
+    const html = toHtml(buildRunReport([sampleCheck({ images: { page, design } })], "error", "0.1.0"));
+    expect(html).toContain('<button type="button" data-view="swipe" aria-pressed="false"');
+    expect(html).toContain('<div class="swipe" hidden></div>');
+    // Each screenshot is in the file once; the swipe view copies the src in the browser
+    expect(html.split("data:image/png;base64,").length - 1).toBe(2);
+    expect(toHtml(buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0"))).not.toContain('data-view="swipe"');
+  });
 });
