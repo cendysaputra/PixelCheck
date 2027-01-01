@@ -19,7 +19,7 @@ describe("positionRule", () => {
   it("describes the direction of the offset", () => {
     const [issue] = positionRule(pair({ box: box(10, 10, 50, 50) }, { box: box(14, 0, 50, 50) }), ctx);
     expect(issue).toMatchObject({ kind: "position", severity: "error", delta: 10, expected: "10, 10", actual: "14, 0" });
-    expect(issue?.message).toBe("Sits 4px right and 10px higher than in the design.");
+    expect(issue?.message).toBe("Sits 4px further right and 10px higher than in the design.");
   });
 
   it("uses the text box for text layers", () => {
@@ -40,7 +40,7 @@ describe("positionRule", () => {
     expect(positionRule(text("center", box(226, 10, 48, 20)), ctx)).toEqual([]);
     expect(positionRule(text("right", box(352, 10, 48, 20)), ctx)).toEqual([]);
     const [off] = positionRule(text("center", box(246, 10, 48, 20)), ctx);
-    expect(off?.message).toBe("Sits 20px right than in the design.");
+    expect(off?.message).toBe("Sits 20px further right than in the design.");
   });
 });
 

@@ -86,7 +86,7 @@ describe("positionRule", () => {
       method: "geometry" as const,
     };
     const tolerances = { ...DEFAULT_TOLERANCES, position: { warn: 0, error: 8 } };
-    expect(positionRule(match, { tolerances })[0]?.message).toBe("Sits 0.3px right than in the design.");
+    expect(positionRule(match, { tolerances })[0]?.message).toBe("Sits 0.3px further right than in the design.");
   });
 });
 

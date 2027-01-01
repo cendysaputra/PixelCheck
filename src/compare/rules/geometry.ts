@@ -4,7 +4,7 @@ import { classify } from "../severity.js";
 import { issueFor, pageBox, type Rule } from "./context.js";
 
 function direction(dx: number, dy: number): string {
-  const x = `${formatPx(Math.abs(dx))} ${dx > 0 ? "right" : "left"}`;
+  const x = `${formatPx(Math.abs(dx))} ${dx > 0 ? "further right" : "further left"}`;
   const y = `${formatPx(Math.abs(dy))} ${dy > 0 ? "lower" : "higher"}`;
   const parts = [Math.round(dx) !== 0 && x, Math.round(dy) !== 0 && y].filter(Boolean);
   // Sub-pixel offset fallback
