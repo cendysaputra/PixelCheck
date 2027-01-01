@@ -76,29 +76,52 @@ async function snapshotAll(values: SnapshotValues, io: CliIO, deps: SnapshotDeps
   let failed = 0;
   let saved = 0;
   let unchanged = 0;
-  for (const check of checks) {
-    try {
-      const snapshot = await (deps.fetch ?? fetchDesign)(check.figma!, {
-        token,
-        withImage: !values["no-image"],
-        cacheDir: cacheDirFor(io),
-        cacheMinutes: 0,
-        logger,
-      });
-      const where = relative(io.cwd, check.design!) || check.design!;
-      if (sameDesign(check.design!, snapshot)) {
-        if (!values.quiet) io.stdout(`${check.name}: "${snapshot.frame.name}" has not changed, ${where} kept as it is\n`);
-        unchanged++;
-        continue;
+  // Checks that share a snapshot file (variants, sections of one frame) refresh it once
+  const byFile = new Map<string, typeof checks>();
+  for (const check of checks) byFile.set(resolve(check.design!), [...(byFile.get(resolve(check.design!)) ?? []), check]);
+  const jobs = [...byFile.values()];
+  // A few frames at a time: quicker than one by one, and gentle with Figma's rate limits
+  const results: Array<{ ok: true; text: string; changed: boolean } | { ok: false; error: unknown }> = new Array(jobs.length);
+  let next = 0;
+  const work = async () => {
+    while (next < jobs.length) {
+      const i = next++;
+      const [first, ...others] = jobs[i]!;
+      const check = first!;
+      try {
+        const snapshot = await (deps.fetch ?? fetchDesign)(check.figma!, {
+          token,
+          withImage: !values["no-image"],
+          cacheDir: cacheDirFor(io),
+          cacheMinutes: 0,
+          logger,
+        });
+        const where = relative(io.cwd, check.design!) || check.design!;
+        const names = [check.name, ...others.map((c) => c.name)].join(", ");
+        if (sameDesign(check.design!, snapshot)) {
+          results[i] = { ok: true, changed: false, text: `${names}: "${snapshot.frame.name}" has not changed, ${where} kept as it is\n` };
+        } else {
+          saveSnapshot(check.design!, snapshot);
+          results[i] = { ok: true, changed: true, text: `${names}: saved "${snapshot.frame.name}" to ${where}\n` };
+        }
+      } catch (error) {
+        results[i] = { ok: false, error };
       }
-      saveSnapshot(check.design!, snapshot);
-      saved++;
-      if (!values.quiet) io.stdout(`${check.name}: saved "${snapshot.frame.name}" to ${where}\n`);
-    } catch (err) {
-      if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
-      failed++;
-      io.stderr(`pixelcheck: ${check.name}: ${err.message}\n`);
     }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, work));
+  // Reported in config order, whatever order the fetches finished in
+  for (const [i, result] of results.entries()) {
+    if (result.ok) {
+      if (result.changed) saved++;
+      else unchanged++;
+      if (!values.quiet) io.stdout(result.text);
+      continue;
+    }
+    const err = result.error;
+    if (!(err instanceof PixelCheckError) || err instanceof ConfigError) throw err;
+    failed++;
+    io.stderr(`pixelcheck: ${jobs[i]![0]!.name}: ${err.message}\n`);
   }
   if (checks.length > 1 && !values.quiet) {
     io.stdout(`\n${saved} updated, ${unchanged} unchanged${failed ? `, ${failed} failed` : ""}.\n`);

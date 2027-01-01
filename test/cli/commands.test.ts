@@ -92,6 +92,33 @@ describe("snapshot", () => {
     rmSync(project, { recursive: true, force: true });
   });
 
+  it("refreshes a snapshot file shared by several checks once, and reports in config order", async () => {
+    const project = mkdtempSync(join(tmpdir(), "pixelcheck-snap-shared-"));
+    writeFileSync(
+      join(project, "pixelcheck.config.json"),
+      JSON.stringify({
+        checks: [
+          { name: "hero", url: "https://x.test/", figma: link, design: "designs/landing.json", root: "#hero" },
+          { name: "pricing", url: "https://x.test/", figma: link, design: "designs/landing.json", root: "#pricing" },
+          { name: "about", url: "https://x.test/about", figma: link, design: "designs/about.json" },
+        ],
+      }),
+    );
+    let calls = 0;
+    // The first fetch is the slowest, so it finishes last
+    const slowFirst = vi.fn(async () => {
+      const n = calls++;
+      await new Promise((r) => setTimeout(r, n === 0 ? 50 : 0));
+      return fetch();
+    });
+    const io = memoryIO(project, { FIGMA_TOKEN: "figd_test" });
+    expect(await main(["snapshot", "--all"], io, { fetch: slowFirst })).toBe(0);
+    expect(slowFirst).toHaveBeenCalledTimes(2);
+    expect(io.out().split("\n").filter(Boolean)[0]).toBe(`hero, pricing: saved "Landing" to ${join("designs", "landing.json")}`);
+    expect(io.out()).toContain("2 updated, 0 unchanged.");
+    rmSync(project, { recursive: true, force: true });
+  });
+
   it("reads the token from a .env file with --env-file", async () => {
     writeFileSync(join(dir, ".env.test"), "FIGMA_TOKEN=figd_from_env_file\n");
     const code = await main(["snapshot", "--figma", link, "--out", "designs/env.json", "--env-file", ".env.test"], memoryIO(dir), { fetch });
