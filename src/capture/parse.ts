@@ -120,6 +120,10 @@ export function parseElement(raw: RawElement): PageElement {
     bottom: parsePx(s.paddingBottom) ?? 0,
     left: parsePx(s.paddingLeft) ?? 0,
   };
+  const sides = s.borderSides?.split(" ").map(Number);
+  if (sides && sides.length === 4 && sides.every((n) => Number.isFinite(n)) && sides.some((n) => n > 0)) {
+    el.borderSides = { top: sides[0]!, right: sides[1]!, bottom: sides[2]!, left: sides[3]! };
+  }
   if (s.display.includes("flex") || s.display.includes("grid")) {
     const vertical = s.flexDirection.startsWith("column");
     const gap = parsePx(vertical ? s.rowGap : s.columnGap);

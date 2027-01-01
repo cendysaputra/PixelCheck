@@ -179,6 +179,27 @@ describe("normalizeFrame visibility", () => {
     expect(nodes[1]?.borderColor).toBeUndefined();
     expect(nodes[2]).toMatchObject({ borderWidth: 2, borderColor: { r: 255, g: 0, b: 0, a: 1 } });
   });
+
+  it("counts the stroke in the padding only when strokes are included in layout", () => {
+    const red = [{ type: "SOLID", color: { r: 1, g: 0, b: 0, a: 1 } }];
+    const box = (id: string, included: boolean) => ({
+      id,
+      name: `Box ${id}`,
+      type: "FRAME",
+      absoluteBoundingBox: { x: 0, y: 0, width: 200, height: 80 },
+      layoutMode: "VERTICAL",
+      paddingTop: 16,
+      paddingRight: 16,
+      paddingBottom: 16,
+      paddingLeft: 16,
+      strokes: red,
+      strokeWeight: 2,
+      strokesIncludedInLayout: included,
+    });
+    const nodes = normalizeFrame(frame([box("7:1", false), box("7:2", true)]));
+    expect(nodes[1]?.padding).toEqual({ top: 16, right: 16, bottom: 16, left: 16 });
+    expect(nodes[2]?.padding).toEqual({ top: 18, right: 18, bottom: 18, left: 18 });
+  });
 });
 
 describe("resolveTextOverrides", () => {

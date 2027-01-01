@@ -80,6 +80,12 @@ describe("parseElement", () => {
     expect(el.padding).toEqual({ top: 14, right: 0, bottom: 0, left: 24 });
   });
 
+  it("reads the border width of each side", () => {
+    expect(parseElement(rawElement({ styles: { borderSides: "0 0 2 0" } })).borderSides).toEqual({ top: 0, right: 0, bottom: 2, left: 0 });
+    expect(parseElement(rawElement({ styles: { borderSides: "0 0 0 0" } })).borderSides).toBeUndefined();
+    expect(parseElement(rawElement()).borderSides).toBeUndefined();
+  });
+
   it("ignores borders with style none", () => {
     expect(parseElement(rawElement({ styles: { borderWidth: "2px" } })).borderWidth).toBeUndefined();
   });

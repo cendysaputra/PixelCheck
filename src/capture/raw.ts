@@ -37,6 +37,8 @@ export interface RawStyles {
   paddingRight: string;
   paddingBottom: string;
   paddingLeft: string;
+  /** Border width of each side, "top right bottom left", 0 where the side has no border; optional for older captures */
+  borderSides?: string;
   rowGap: string;
   columnGap: string;
   display: string;

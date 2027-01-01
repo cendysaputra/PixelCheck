@@ -108,6 +108,8 @@ export interface PageElement {
   borderColor?: RGBA;
   borderWidth?: number;
   padding?: Padding;
+  /** Border width of each side; CSS padding starts inside the border */
+  borderSides?: Padding;
   gap?: number;
   display?: string;
   flexDirection?: string;

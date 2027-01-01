@@ -275,6 +275,12 @@ export function extractElements(options: ExtractOptions): ExtractResult {
           paddingRight: style.paddingRight,
           paddingBottom: style.paddingBottom,
           paddingLeft: style.paddingLeft,
+          borderSides: (["top", "right", "bottom", "left"] as const)
+            .map((side) => {
+              const st = style.getPropertyValue(`border-${side}-style`);
+              return st === "none" || st === "hidden" ? "0" : String(parseFloat(style.getPropertyValue(`border-${side}-width`)) || 0);
+            })
+            .join(" "),
           rowGap: style.rowGap,
           columnGap: style.columnGap,
           display: style.display,

@@ -195,11 +195,14 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
         design.layoutMode = node.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";
         // Skip space-between gap
         if (node.primaryAxisAlignItems !== "SPACE_BETWEEN") design.itemSpacing = node.itemSpacing ?? 0;
+        // Padding here is the space from the frame's edge to its content. Figma draws strokes over the
+        // padding unless "strokes included in layout" is on, when the content starts after the stroke.
+        const sides = node.strokesIncludedInLayout && stroke ? (node.individualStrokeWeights ?? { top: strokeWidth, right: strokeWidth, bottom: strokeWidth, left: strokeWidth }) : undefined;
         design.padding = {
-          top: node.paddingTop ?? 0,
-          right: node.paddingRight ?? 0,
-          bottom: node.paddingBottom ?? 0,
-          left: node.paddingLeft ?? 0,
+          top: (node.paddingTop ?? 0) + (sides?.top ?? 0),
+          right: (node.paddingRight ?? 0) + (sides?.right ?? 0),
+          bottom: (node.paddingBottom ?? 0) + (sides?.bottom ?? 0),
+          left: (node.paddingLeft ?? 0) + (sides?.left ?? 0),
         };
       }
       out.push(design);

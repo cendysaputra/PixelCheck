@@ -61,11 +61,19 @@ export const borderRule: Rule = (match, { tolerances }) => {
 
 const SIDES: Array<keyof Padding> = ["top", "right", "bottom", "left"];
 
-/** Padding rule */
+/**
+ * Padding rule. Both sides are compared as the space from the outer edge to the content: on the page
+ * that is padding plus border (CSS padding starts inside the border), in Figma the padding, since
+ * strokes are drawn over it.
+ */
 export const paddingRule: Rule = (match, { tolerances }) => {
   const want = match.design.padding;
-  const got = match.element.padding;
-  if (!want || !got || match.design.type === "text") return [];
+  const css = match.element.padding;
+  if (!want || !css || match.design.type === "text") return [];
+  const border = match.element.borderSides;
+  const got: Padding = border
+    ? { top: css.top + border.top, right: css.right + border.right, bottom: css.bottom + border.bottom, left: css.left + border.left }
+    : css;
   const issues: Issue[] = [];
   const off = SIDES.filter((side) => classify(got[side] - want[side], tolerances.padding));
   if (off.length === 0) return [];
@@ -73,7 +81,7 @@ export const paddingRule: Rule = (match, { tolerances }) => {
   const severity = classify(worst, tolerances.padding) ?? "warning";
   const fmt = (p: Padding) => SIDES.map((s) => formatPx(p[s])).join(" ");
   issues.push(
-    issueFor(match, "padding", severity, `Padding ${off.join("/")} is off: ${fmt(got)} vs design ${fmt(want)}.`, {
+    issueFor(match, "padding", severity, `Padding ${off.join("/")} is off: ${fmt(got)}${border ? " (with the border)" : ""} vs design ${fmt(want)}.`, {
       expected: fmt(want),
       actual: fmt(got),
       delta: worst,

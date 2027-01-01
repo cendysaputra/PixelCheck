@@ -57,6 +57,15 @@ describe("paddingRule", () => {
     expect(issue?.severity).toBe("error");
   });
 
+  it("counts the border as part of the page's padding", () => {
+    const design = { padding: { top: 16, right: 16, bottom: 16, left: 16 } };
+    const border = { top: 4, right: 4, bottom: 4, left: 4 };
+    // CSS padding 12 inside a 4px border leaves the content 16px from the edge, as in Figma
+    expect(paddingRule(pair(design, { padding: { top: 12, right: 12, bottom: 12, left: 12 }, borderSides: border }), ctx)).toEqual([]);
+    const [issue] = paddingRule(pair(design, { padding: { top: 16, right: 16, bottom: 16, left: 16 }, borderSides: border }), ctx);
+    expect(issue?.message).toBe("Padding top/right/bottom/left is off: 20px 20px 20px 20px (with the border) vs design 16px 16px 16px 16px.");
+  });
+
   it("is silent within tolerance or without auto layout", () => {
     expect(paddingRule(pair({ padding: { top: 14, right: 24, bottom: 14, left: 24 } }, { padding: { top: 13, right: 23, bottom: 15, left: 24 } }), ctx)).toEqual([]);
     expect(paddingRule(pair({}, { padding: { top: 1, right: 1, bottom: 1, left: 1 } }), ctx)).toEqual([]);

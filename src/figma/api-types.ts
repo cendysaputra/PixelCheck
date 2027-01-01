@@ -72,6 +72,8 @@ export interface FigmaNode {
   paddingRight?: number;
   paddingTop?: number;
   paddingBottom?: number;
+  /** Auto layout counts the stroke as part of the padding */
+  strokesIncludedInLayout?: boolean;
   isMask?: boolean;
   /** Frame hides what sticks out of it */
   clipsContent?: boolean;
