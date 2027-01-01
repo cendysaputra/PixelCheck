@@ -99,6 +99,14 @@ describe("loadConfigFile", () => {
     expect(() => loadConfigFile(path, {})).toThrow(/unknown options "tolerance" \(did you mean "tolerances"\?\), "failon" \(did you mean "failOn"\?\), "banana"\./);
   });
 
+  it("resolves design files in check variants against the config file", () => {
+    const dir = tempDir();
+    const file = join(dir, "pixelcheck.config.json");
+    writeFileSync(file, JSON.stringify({ checks: [{ name: "home", url: "https://x.test", variants: [{ name: "mobile", design: "designs/home-mobile.json" }] }] }));
+    const config = loadConfigFile(file, {});
+    expect(config.checks?.[0]?.variants?.[0]?.design).toBe(join(dir, "designs", "home-mobile.json"));
+  });
+
   it("starts from the file named in extends", () => {
     const dir = tempDir();
     mkdirSync(join(dir, "shared"));

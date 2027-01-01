@@ -71,3 +71,33 @@ describe("mergeConfig", () => {
     expect(config.checks[0]?.tolerances).toEqual({ position: { warn: 4, error: 20 }, color: { warn: 3 } });
   });
 });
+
+describe("check variants", () => {
+  const home = {
+    name: "home",
+    url: "https://x.test/",
+    hide: ["#cookie"],
+    variants: [
+      { name: "desktop", figma: "https://www.figma.com/design/K/x?node-id=1-2", viewport: { width: 1440, height: 900 } },
+      { name: "mobile", figma: "https://www.figma.com/design/K/x?node-id=1-3", viewport: { width: 390, height: 844 }, mobile: true, hide: [".chat"] },
+    ],
+  };
+
+  it("turns each variant into a check of its own", () => {
+    const config = mergeConfig({ checks: [home, { name: "about", url: "https://x.test/about", design: "a.json" }] });
+    expect(config.checks.map((c) => c.name)).toEqual(["home-desktop", "home-mobile", "about"]);
+    expect(config.checks[1]).toMatchObject({ url: "https://x.test/", mobile: true, viewport: { width: 390, height: 844 }, hide: ["#cookie", ".chat"] });
+    expect(config.checks[0]).not.toHaveProperty("variants");
+  });
+
+  it("lays variants over the defaults and the check", () => {
+    const config = mergeConfig({ defaults: { hide: ["#wpadminbar"], delay: 500 }, checks: [home] });
+    expect(config.checks[1]).toMatchObject({ delay: 500, hide: ["#wpadminbar", "#cookie", ".chat"] });
+  });
+
+  it("leaves a malformed variants value for validation to explain", () => {
+    const config = mergeConfig({ checks: [{ ...home, variants: [{ viewport: { width: 1, height: 1 } }] as never }] });
+    expect(config.checks).toHaveLength(1);
+    expect(config.checks[0]?.name).toBe("home");
+  });
+});

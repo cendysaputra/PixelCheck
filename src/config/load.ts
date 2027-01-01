@@ -84,7 +84,8 @@ export function loadConfigFile(path: string, env: NodeJS.ProcessEnv = process.en
   const config = expandDeep(own, env);
   const base = dirname(resolve(path));
   if (config.outDir && !isAbsolute(config.outDir)) config.outDir = resolve(base, config.outDir);
-  const withPaths: Array<{ design?: unknown; storageState?: unknown }> = [...(config.checks ?? []), ...(config.defaults ? [config.defaults] : [])];
+  const variants = (config.checks ?? []).flatMap((c) => (Array.isArray(c.variants) ? c.variants.filter((v) => v && typeof v === "object") : []));
+  const withPaths: Array<{ design?: unknown; storageState?: unknown }> = [...(config.checks ?? []), ...variants, ...(config.defaults ? [config.defaults] : [])];
   for (const check of withPaths) {
     // A design that is not text is reported by the config check
     if (typeof check.design === "string" && check.design && !isAbsolute(check.design)) check.design = resolve(base, check.design);

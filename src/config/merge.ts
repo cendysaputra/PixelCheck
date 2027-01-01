@@ -27,7 +27,22 @@ export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelChec
     if (layer.checks !== undefined) result.checks = layer.checks.map((c) => ({ ...c }));
   }
   if (Object.keys(defaults).length > 0) result.checks = result.checks.map((c) => applyDefaults(c, defaults));
+  result.checks = result.checks.flatMap(expandVariants);
   return result;
+}
+
+/**
+ * A check with variants becomes one check per variant, named "<check>-<variant>", each variant's
+ * options laid over the check's like a check over defaults. A malformed variants value is kept as it
+ * is so validation can explain it.
+ */
+export function expandVariants(check: CheckConfig): CheckConfig[] {
+  const { variants, ...base } = check;
+  if (variants === undefined) return [check];
+  if (!Array.isArray(variants) || variants.length === 0 || variants.some((v) => !v || typeof v !== "object" || typeof v.name !== "string" || !v.name.trim())) {
+    return [check];
+  }
+  return variants.map(({ name, ...own }) => ({ ...applyDefaults(own as CheckConfig, base as CheckDefaults), name: `${base.name}-${name.trim()}` }));
 }
 
 const LIST_KEYS = ["hide", "remove", "ignore", "ignoreLayers", "dynamicText", "disabledRules"] as const;

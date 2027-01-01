@@ -78,7 +78,15 @@ export interface CheckConfig {
   disabledRules?: IssueKind[];
   /** Tolerances for this check, on top of the top-level ones */
   tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
+  /**
+   * The same page in other sizes or states, each becoming a check named "<name>-<variant name>"
+   * with the variant's options laid over this check's (usually its own viewport and frame)
+   */
+  variants?: CheckVariant[];
 }
+
+/** One variant of a check: a name and the options that differ */
+export type CheckVariant = Partial<Omit<CheckConfig, "name" | "variants">> & { name: string };
 
 export interface VisualConfig {
   enabled: boolean;
@@ -107,7 +115,7 @@ export interface PixelCheckConfig {
 }
 
 /** Options every check starts with */
-export type CheckDefaults = Partial<Omit<CheckConfig, "name" | "url" | "figma" | "design">>;
+export type CheckDefaults = Partial<Omit<CheckConfig, "name" | "url" | "figma" | "design" | "variants">>;
 
 /** User config shape */
 export type UserConfig = Partial<Omit<PixelCheckConfig, "tolerances" | "visual" | "checks" | "severity">> & {

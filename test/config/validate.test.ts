@@ -214,4 +214,15 @@ describe("assertValidConfig", () => {
       'severity.color must be "error", "warning" or "info".',
     ]);
   });
+
+  it("explains variants that are not a list of named objects", () => {
+    const p = findConfigProblems(mergeConfig({ checks: [{ ...check, variants: [{ viewport: { width: 390, height: 844 } }] as never }] }));
+    expect(p[0]).toMatch(/^Check "home": variants must be a list of objects, each with a name/);
+    expect(p.some((x) => x.includes("unknown option"))).toBe(false);
+  });
+
+  it("names a variant's unknown option after the expanded check", () => {
+    const p = findConfigProblems(mergeConfig({ checks: [{ ...check, variants: [{ name: "mobile", moble: true }] as never }] }));
+    expect(p).toEqual(['Check "home-mobile": unknown option "moble" (did you mean "mobile"?).']);
+  });
 });

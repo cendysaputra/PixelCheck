@@ -64,8 +64,10 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     else if (names.has(check.name)) problems.push(`${label} is defined twice.`);
     names.add(check.name);
 
+    // Variants are expanded into checks of their own; one still here had the wrong shape
+    if ("variants" in check) problems.push(`${label}: variants must be a list of objects, each with a name, e.g. [{ "name": "mobile", "viewport": { "width": 390, "height": 844 } }].`);
     for (const key of Object.keys(check)) {
-      if (CHECK_KEYS.includes(key as keyof CheckConfig)) continue;
+      if (key === "variants" || CHECK_KEYS.includes(key as keyof CheckConfig)) continue;
       const near = closestMatch(key, CHECK_KEYS);
       problems.push(`${label}: unknown option "${key}"${near ? ` (did you mean "${near}"?)` : ""}.`);
     }
