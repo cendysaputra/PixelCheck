@@ -92,6 +92,15 @@ describe("paddingRule", () => {
   });
 });
 
+describe("gapRule across lines", () => {
+  it("compares the gap between the lines of a wrapping stack", () => {
+    const design = { itemSpacing: 24, crossSpacing: 32, layoutMode: "horizontal" as const };
+    expect(gapRule(pair(design, { gap: 24, crossGap: 32, flexDirection: "row" }), ctx)).toEqual([]);
+    const [issue] = gapRule(pair(design, { gap: 24, crossGap: 16, flexDirection: "row" }), ctx);
+    expect(issue?.message).toBe("Gap between lines of items is 16px, design says 32px.");
+  });
+});
+
 describe("gapRule", () => {
   it("compares item spacing with CSS gap", () => {
     expect(gapRule(pair({ itemSpacing: 32 }, { gap: 24 }), ctx)[0]).toMatchObject({ kind: "spacing", severity: "error" });

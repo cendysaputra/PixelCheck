@@ -73,6 +73,9 @@ export interface FigmaNode {
   layoutMode?: "NONE" | "HORIZONTAL" | "VERTICAL" | "GRID";
   primaryAxisAlignItems?: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
   itemSpacing?: number;
+  /** Auto layout that wraps onto more lines, and the space between those lines */
+  layoutWrap?: "NO_WRAP" | "WRAP";
+  counterAxisSpacing?: number;
   paddingLeft?: number;
   paddingRight?: number;
   paddingTop?: number;

@@ -203,6 +203,22 @@ describe("normalizeFrame visibility", () => {
     expect(normalizeFrame(frame([text("12:3", { styles: { fill: "S:1" } })]))[1]?.styleNames).toBeUndefined();
   });
 
+  it("keeps the line spacing of a wrapping auto layout", () => {
+    const stack = (id: string, wrap: "WRAP" | "NO_WRAP") => ({
+      id,
+      name: `Tags ${id}`,
+      type: "FRAME",
+      absoluteBoundingBox: { x: 0, y: 0, width: 300, height: 100 },
+      layoutMode: "HORIZONTAL",
+      itemSpacing: 8,
+      layoutWrap: wrap,
+      counterAxisSpacing: 12,
+    });
+    const nodes = normalizeFrame(frame([stack("13:1", "WRAP"), stack("13:2", "NO_WRAP")]));
+    expect(nodes[1]).toMatchObject({ itemSpacing: 8, crossSpacing: 12 });
+    expect(nodes[2]?.crossSpacing).toBeUndefined();
+  });
+
   it("keeps per-corner radii when the corners differ", () => {
     const nodes = normalizeFrame(
       frame([

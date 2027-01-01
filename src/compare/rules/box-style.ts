@@ -141,16 +141,35 @@ export const gapRule: Rule = (match, { tolerances }) => {
     const pageVertical = direction.startsWith("column");
     if ((match.design.layoutMode === "vertical") !== pageVertical) return [];
   }
+  const issues: Issue[] = [];
   const delta = got - want;
   const severity = classify(delta, tolerances.spacing);
-  if (!severity) return [];
-  return [
-    issueFor(match, "spacing", severity, `Gap between items is ${formatPx(got)}, design says ${formatPx(want)}.`, {
-      expected: want,
-      actual: got,
-      delta,
-    }),
-  ];
+  if (severity) {
+    issues.push(
+      issueFor(match, "spacing", severity, `Gap between items is ${formatPx(got)}, design says ${formatPx(want)}.`, {
+        expected: want,
+        actual: got,
+        delta,
+      }),
+    );
+  }
+  // A wrapping stack also has a gap between its lines (row-gap of a wrapping row)
+  const wantCross = match.design.crossSpacing;
+  const gotCross = match.element.crossGap;
+  if (wantCross !== undefined && gotCross !== undefined) {
+    const d = gotCross - wantCross;
+    const s = classify(d, tolerances.spacing);
+    if (s) {
+      issues.push(
+        issueFor(match, "spacing", s, `Gap between lines of items is ${formatPx(gotCross)}, design says ${formatPx(wantCross)}.`, {
+          expected: wantCross,
+          actual: gotCross,
+          delta: d,
+        }),
+      );
+    }
+  }
+  return issues;
 };
 
 /** Drop shadow rule: one side has a shadow the other lacks, or the shadow sits, spreads or shades differently */

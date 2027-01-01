@@ -74,6 +74,8 @@ export interface DesignNode {
   padding?: Padding;
   /** Auto-layout gap */
   itemSpacing?: number;
+  /** Space between the lines of an auto layout that wraps */
+  crossSpacing?: number;
   layoutMode?: "horizontal" | "vertical" | "none";
   opacity?: number;
   /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
@@ -131,6 +133,8 @@ export interface PageElement {
   /** Border width of each side; CSS padding starts inside the border */
   borderSides?: Padding;
   gap?: number;
+  /** Gap between the lines of a wrapping flex box, or between the rows (columns) of a grid */
+  crossGap?: number;
   display?: string;
   flexDirection?: string;
   opacity?: number;

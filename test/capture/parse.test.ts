@@ -107,6 +107,11 @@ describe("parseElement", () => {
     expect(parseElement(rawElement({ styles: { borderWidth: "2px" } })).borderWidth).toBeUndefined();
   });
 
+  it("reads the gap between lines on the cross axis", () => {
+    expect(parseElement(rawElement({ styles: { display: "flex", flexWrap: "wrap", columnGap: "24px", rowGap: "32px" } as never })).crossGap).toBe(32);
+    expect(parseElement(rawElement({ styles: { display: "flex", columnGap: "24px", rowGap: "normal" } })).crossGap).toBeUndefined();
+  });
+
   it("reads flex gap on the main axis", () => {
     const row = parseElement(rawElement({ styles: { display: "flex", columnGap: "32px", rowGap: "8px" } }));
     expect(row.gap).toBe(32);

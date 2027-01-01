@@ -130,6 +130,8 @@ export function parseElement(raw: RawElement): PageElement {
     const vertical = s.flexDirection.startsWith("column");
     const gap = parsePx(vertical ? s.rowGap : s.columnGap);
     if (gap !== null) el.gap = gap;
+    const cross = parsePx(vertical ? s.columnGap : s.rowGap);
+    if (cross !== null) el.crossGap = cross;
     el.flexDirection = s.flexDirection;
   }
   const opacity = parseFloat(s.opacity);
