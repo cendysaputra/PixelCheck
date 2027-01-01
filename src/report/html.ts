@@ -125,7 +125,11 @@ function toc(run: RunReport, ids: string[]): string {
   if (run.checks.length < 2) return "";
   const items = run.checks.map((c, i) => {
     const mark = c.error ? "⛔" : checkReportFailed(c, run.failOn) ? "✖" : "✔";
-    return `<li><a href="#${ids[i]}">${mark} ${h(c.name)}</a></li>`;
+    // How much each check has, so the worst page is easy to find in a long run
+    const counts = c.error
+      ? "could not run"
+      : [c.summary.errors && plural(c.summary.errors, "error"), c.summary.warnings && plural(c.summary.warnings, "warning")].filter(Boolean).join(", ") || "no issues";
+    return `<li><a href="#${ids[i]}">${mark} ${h(c.name)}</a> <span class="muted">${counts}</span></li>`;
   });
   return `<nav class="toc" aria-label="Checks"><ul>${items.join("")}</ul></nav>`;
 }

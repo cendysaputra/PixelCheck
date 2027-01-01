@@ -54,9 +54,9 @@ describe("pngSize", () => {
 
   it("links to each check from the top when there are several", () => {
     const html = toHtml(buildRunReport([sampleCheck({ name: "Home page" }), sampleCheck({ name: "home page!", issues: [] }), brokenCheck()], "error", "0.1.0"));
-    expect(html).toContain('<li><a href="#check-home-page">✖ Home page</a></li>');
-    expect(html).toContain('<li><a href="#check-home-page-2">✔ home page!</a></li>');
-    expect(html).toContain('<li><a href="#check-pricing">⛔ pricing</a></li>');
+    expect(html).toContain('<li><a href="#check-home-page">✖ Home page</a> <span class="muted">1 error, 1 warning</span></li>');
+    expect(html).toContain('<li><a href="#check-home-page-2">✔ home page!</a> <span class="muted">no issues</span></li>');
+    expect(html).toContain('<li><a href="#check-pricing">⛔ pricing</a> <span class="muted">could not run</span></li>');
     expect(html).toContain('<section class="check" id="check-home-page-2">');
     expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain('class="toc"');
   });
@@ -64,6 +64,13 @@ describe("pngSize", () => {
   it("says when the run was stopped early", () => {
     const html = toHtml({ ...buildRunReport([sampleCheck()], "error", "0.1.0"), stopped: { planned: 3 } });
     expect(html).toContain("Stopped early: 1 of 3 checks ran.");
+  });
+
+  it("lists each check's errors and warnings in the contents", () => {
+    const html = toHtml(buildRunReport([sampleCheck(), sampleCheck({ name: "clean", issues: [] }), brokenCheck()], "error", "0.1.0"));
+    expect(html).toContain('✖ landing</a> <span class="muted">1 error, 1 warning</span>');
+    expect(html).toContain('✔ clean</a> <span class="muted">no issues</span>');
+    expect(html).toContain('⛔ pricing</a> <span class="muted">could not run</span>');
   });
 
   it("names the browser engine when it is not Chromium", () => {
