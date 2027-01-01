@@ -22,6 +22,8 @@ export const DOCTOR_OPTIONS = {
 export interface DoctorDeps {
   /** Path of the Chromium Playwright would start, or an error */
   chromiumPath?: () => Promise<string>;
+  /** Start the browser once and close it; throws what the start threw */
+  startBrowser?: () => Promise<void>;
   /** Account of a Figma token */
   figmaMe?: (token: string) => Promise<{ handle: string }>;
   nodeVersion?: string;
@@ -48,7 +50,24 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
 
   try {
     const path = await (deps.chromiumPath ?? (() => defaultChromiumPath(io.env)))();
-    results.push(existsSync(path) ? ["ok", `Chromium at ${path}`] : ["fail", `Chromium is not installed (looked for ${path}). Run: npx playwright install chromium`]);
+    if (!existsSync(path)) {
+      results.push(["fail", `Chromium is not installed (looked for ${path}). Run: npx playwright install chromium`]);
+    } else {
+      // The file can be there and still not start, most often on Linux without the system libraries it needs
+      try {
+        await (deps.startBrowser ?? defaultStartBrowser)();
+        results.push(["ok", `Chromium at ${path} starts`]);
+      } catch (err) {
+        // Playwright's first line is often only "browserType.launch:"; the cause is on a later one
+        const lines = (err as Error).message.split("\n").map((l) => l.replace(/[║╔╗╚╝═]/g, "").trim()).filter(Boolean);
+        const first = lines.find((l) => /missing|error|cannot|not found|denied/i.test(l)) ?? lines[0] ?? String(err);
+        results.push([
+          "fail",
+          `Chromium at ${path} did not start: ${first.trim()}` +
+            (process.platform === "linux" ? ". Install its system libraries: npx playwright install-deps chromium" : ""),
+        ]);
+      }
+    }
   } catch (err) {
     results.push(["fail", `Playwright is not usable: ${(err as Error).message.split("\n")[0]}. Run: npm install playwright`]);
   }
@@ -89,6 +108,12 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
   const mark: Record<Status, string> = { ok: "✔", warn: "!", fail: "✖" };
   io.stdout(results.map(([status, text]) => `${mark[status]} ${text}`).join("\n") + "\n");
   return results.some(([status]) => status === "fail") ? EXIT.error : EXIT.ok;
+}
+
+async function defaultStartBrowser(): Promise<void> {
+  const { launchBrowser } = await import("../../capture/browser.js");
+  const browser = await launchBrowser();
+  await browser.close();
 }
 
 async function defaultChromiumPath(env: NodeJS.ProcessEnv): Promise<string> {

@@ -16,11 +16,11 @@ describe("doctor", () => {
     const io = memoryIO(dir, { FIGMA_TOKEN: "figd_ok" });
     const code = await main(["doctor"], io, {
       nodeVersion: "22.12.0",
-      chromiumPath: async () => browser,
+      chromiumPath: async () => browser, startBrowser: async () => {},
       figmaMe: async () => ({ handle: "cendi" }),
     });
     expect(io.out()).toMatch(/^✔ pixelcheck \d+\.\d+\.\d+\S* on \w+-\w+\n✔ Node 22\.12\.0/);
-    expect(io.out()).toContain(`✔ Chromium at ${browser}`);
+    expect(io.out()).toContain(`✔ Chromium at ${browser} starts`);
     expect(io.out()).toContain("✔ FIGMA_TOKEN works (Figma account cendi)");
     expect(io.out()).toContain("is valid (1 check)");
     expect(code).toBe(0);
@@ -48,14 +48,14 @@ describe("doctor", () => {
   it("only warns about a missing token or config, and skips the Figma call with --offline", async () => {
     const empty = mkdtempSync(join(tmpdir(), "pixelcheck-doctor-none-"));
     const io = memoryIO(empty);
-    expect(await main(["doctor"], io, { nodeVersion: "22.12.0", chromiumPath: async () => browser })).toBe(0);
+    expect(await main(["doctor"], io, { nodeVersion: "22.12.0", chromiumPath: async () => browser, startBrowser: async () => {} })).toBe(0);
     expect(io.out()).toContain("! FIGMA_TOKEN is not set");
     expect(io.out()).toContain("! No pixelcheck.config.json here");
     const offline = memoryIO(empty, { FIGMA_TOKEN: "figd_x" });
     const figmaMe = async () => {
       throw new Error("must not call Figma");
     };
-    expect(await main(["doctor", "--offline"], offline, { nodeVersion: "22.12.0", chromiumPath: async () => browser, figmaMe })).toBe(0);
+    expect(await main(["doctor", "--offline"], offline, { nodeVersion: "22.12.0", chromiumPath: async () => browser, startBrowser: async () => {}, figmaMe })).toBe(0);
     expect(offline.out()).toContain("not tested with --offline");
     rmSync(empty, { recursive: true, force: true });
   });
@@ -68,7 +68,7 @@ describe("doctor", () => {
     const seen: string[] = [];
     const code = await main(["doctor", "--env-file", ".env.qa", "-c", "qa.json"], io, {
       nodeVersion: "24.1.0",
-      chromiumPath: async () => browser,
+      chromiumPath: async () => browser, startBrowser: async () => {},
       figmaMe: async (token) => {
         seen.push(token);
         return { handle: "cendi" };
@@ -81,8 +81,21 @@ describe("doctor", () => {
 
   it("fails when the config given with -c does not exist", async () => {
     const io = memoryIO(dir, {});
-    const code = await main(["doctor", "--offline", "-c", "nope.json"], io, { nodeVersion: "22.12.0", chromiumPath: async () => browser });
+    const code = await main(["doctor", "--offline", "-c", "nope.json"], io, { nodeVersion: "22.12.0", chromiumPath: async () => browser, startBrowser: async () => {} });
     expect(io.out()).toContain("nope.json does not exist.");
+    expect(code).toBe(3);
+  });
+
+  it("says when Chromium is there but does not start", async () => {
+    const io = memoryIO(dir, {});
+    const code = await main(["doctor", "--offline"], io, {
+      nodeVersion: "22.12.0",
+      chromiumPath: async () => browser,
+      startBrowser: async () => {
+        throw new Error("browserType.launch: \n error while loading shared libraries: libnss3.so: cannot open shared object file");
+      },
+    });
+    expect(io.out()).toContain(`✖ Chromium at ${browser} did not start: error while loading shared libraries: libnss3.so: cannot open shared object file`);
     expect(code).toBe(3);
   });
 });
