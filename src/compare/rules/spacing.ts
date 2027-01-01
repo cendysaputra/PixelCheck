@@ -23,28 +23,25 @@ export function siblingSpacingIssues(matches: Match[], tolerances: Tolerances): 
   for (const group of byParent.values()) {
     if (group.length < 2) continue;
 
-    // Vertical neighbours
-    const vertical = [...group].sort((a, b) => a.design.box.y - b.design.box.y);
-    for (let i = 1; i < vertical.length; i++) {
-      const a = vertical[i - 1]!;
-      const b = vertical[i]!;
-      const da = a.design.box;
+    // Each layer's nearest neighbour above it in the same column, and to its left in the same row.
+    // Looking only at the next layer in y order skipped columns: in a two-column layout the next
+    // layer down is usually in the other column.
+    for (const b of group) {
       const db = b.design.box;
-      if (overlaps1d(da.y, da.y + da.height, db.y, db.y + db.height)) continue;
-      if (!overlaps1d(da.x, da.x + da.width, db.x, db.x + db.width)) continue;
-      pushGap(a, b, "y");
-    }
-
-    // Horizontal neighbours
-    const horizontal = [...group].sort((a, b) => a.design.box.x - b.design.box.x);
-    for (let i = 1; i < horizontal.length; i++) {
-      const a = horizontal[i - 1]!;
-      const b = horizontal[i]!;
-      const da = a.design.box;
-      const db = b.design.box;
-      if (!overlaps1d(da.y, da.y + da.height, db.y, db.y + db.height)) continue;
-      if (overlaps1d(da.x, da.x + da.width, db.x, db.x + db.width)) continue;
-      pushGap(a, b, "x");
+      let above: Match | undefined;
+      let left: Match | undefined;
+      for (const a of group) {
+        if (a === b) continue;
+        const da = a.design.box;
+        if (da.y + da.height <= db.y + 0.5 && overlaps1d(da.x, da.x + da.width, db.x, db.x + db.width)) {
+          if (!above || da.y + da.height > above.design.box.y + above.design.box.height) above = a;
+        }
+        if (da.x + da.width <= db.x + 0.5 && overlaps1d(da.y, da.y + da.height, db.y, db.y + db.height)) {
+          if (!left || da.x + da.width > left.design.box.x + left.design.box.width) left = a;
+        }
+      }
+      if (above) pushGap(above, b, "y");
+      if (left) pushGap(left, b, "x");
     }
   }
   return issues;

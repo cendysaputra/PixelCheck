@@ -47,4 +47,17 @@ describe("siblingSpacingIssues", () => {
     ];
     expect(siblingSpacingIssues(matches, DEFAULT_TOLERANCES)).toEqual([]);
   });
+
+  it("measures each column of a two-column layout on its own", () => {
+    // Left and right columns interleave in y order; the gap inside the left column is what drifted
+    const matches = [
+      m("Left 1", box(0, 0, 300, 40), box(0, 0, 300, 40)),
+      m("Right 1", box(400, 10, 300, 40), box(400, 10, 300, 40)),
+      m("Left 2", box(0, 64, 300, 40), box(0, 52, 300, 40)),
+      m("Right 2", box(400, 74, 300, 40), box(400, 74, 300, 40)),
+    ];
+    const issues = siblingSpacingIssues(matches, DEFAULT_TOLERANCES).filter((i) => i.message.startsWith("Space below"));
+    expect(issues.map((i) => i.message)).toEqual(['Space below "Left 1" is 12px, design says 24px.']);
+  });
 });
+
