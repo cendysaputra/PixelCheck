@@ -1,6 +1,6 @@
 import { backgroundRule, textColorRule } from "./color.js";
 import { borderRule, gapRule, paddingRule, radiusRule, shadowRule } from "./box-style.js";
-import { brokenImageRule, clippedTextRule, stretchedImageRule, textContentRule } from "./content.js";
+import { blurryImageRule, brokenImageRule, clippedTextRule, stretchedImageRule, textContentRule } from "./content.js";
 import type { Rule } from "./context.js";
 import { positionRule, sizeRule } from "./geometry.js";
 import { typographyRule } from "./typography.js";
@@ -28,4 +28,5 @@ export const PAIR_RULES: Rule[] = [
   shadowRule,
   brokenImageRule,
   stretchedImageRule,
+  blurryImageRule,
 ];

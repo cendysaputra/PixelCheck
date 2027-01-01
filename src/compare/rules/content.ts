@@ -89,6 +89,30 @@ export const stretchedImageRule: Rule = (match) => {
   ];
 };
 
+/**
+ * Blurry image rule: an <img> shown much larger than its picture file looks soft. Measured at the
+ * capture's 1× pixel ratio, so a picture made for 2× screens is never reported.
+ */
+export const blurryImageRule: Rule = (match) => {
+  const pic = match.element.picture;
+  const box = match.element.box;
+  if (!pic || box.width < 32 || box.height < 32) return [];
+  const sx = box.width / pic.width;
+  const sy = box.height / pic.height;
+  // How much the picture is enlarged: cover fills the box (the larger scale), contain fits inside it
+  const scale = pic.fit === "contain" || pic.fit === "scale-down" ? Math.min(sx, sy) : pic.fit === "none" ? 1 : Math.max(sx, sy);
+  if (scale < 1.5) return [];
+  return [
+    issueFor(
+      match,
+      "image",
+      "info",
+      `Image looks blurry: its ${pic.width}×${pic.height} picture is shown ${scale.toFixed(1)}× larger (${Math.round(box.width)}×${Math.round(box.height)}). Serve a larger picture, or one per screen size with srcset.`,
+      { expected: `at least ${Math.round(box.width)}×${Math.round(box.height)}`, actual: `${pic.width}×${pic.height}`, delta: Math.round(scale * 10) / 10 },
+    ),
+  ];
+};
+
 /** Image rule: the page element paired with a design image is an <img> that failed to load */
 export const brokenImageRule: Rule = (match) => {
   if (!match.element.brokenImage) return [];

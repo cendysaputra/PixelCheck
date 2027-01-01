@@ -118,6 +118,8 @@ export interface PageElement {
   clipped?: boolean;
   /** Picture size of an <img> that object-fit: fill stretches to its box */
   stretchedFrom?: { width: number; height: number };
+  /** Picture size of a loaded <img>, and its object-fit */
+  picture?: { width: number; height: number; fit: string };
   /** Painted by background-image rather than a colour */
   backgroundImage?: "gradient" | "image";
   borderRadius?: number;

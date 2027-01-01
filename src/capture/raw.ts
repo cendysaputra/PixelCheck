@@ -64,6 +64,8 @@ export interface RawElement {
   clipped?: boolean;
   /** Size of the picture file of an <img> drawn with object-fit: fill, which stretches it to the box */
   stretchedFrom?: { width: number; height: number };
+  /** Size of the picture file of a loaded <img> and how it is fitted to its box */
+  picture?: { width: number; height: number; fit: string };
 }
 
 export interface ExtractOptions {

@@ -302,6 +302,10 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         figmaHint: el.getAttribute("data-figma"),
         brokenImage: tag === "img" && (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth === 0,
         clipped: text ? isClipped(el as HTMLElement, style) : undefined,
+        picture:
+          tag === "img" && (el as HTMLImageElement).naturalWidth > 0
+            ? { width: (el as HTMLImageElement).naturalWidth, height: (el as HTMLImageElement).naturalHeight, fit: style.objectFit }
+            : undefined,
         stretchedFrom:
           tag === "img" && (el as HTMLImageElement).naturalWidth > 0 && style.objectFit === "fill"
             ? { width: (el as HTMLImageElement).naturalWidth, height: (el as HTMLImageElement).naturalHeight }

@@ -138,6 +138,7 @@ export function parseElement(raw: RawElement): PageElement {
   if (raw.brokenImage) el.brokenImage = true;
   if (raw.clipped) el.clipped = true;
   if (raw.stretchedFrom && raw.stretchedFrom.width > 0 && raw.stretchedFrom.height > 0) el.stretchedFrom = raw.stretchedFrom;
+  if (raw.picture && raw.picture.width > 0 && raw.picture.height > 0) el.picture = raw.picture;
   return el;
 }
 

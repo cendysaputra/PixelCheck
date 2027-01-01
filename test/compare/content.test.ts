@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokenImageRule, clippedTextRule, missingIssues, stretchedImageRule, textContentRule } from "../../src/compare/rules/content.js";
+import { blurryImageRule, brokenImageRule, clippedTextRule, missingIssues, stretchedImageRule, textContentRule } from "../../src/compare/rules/content.js";
 import type { Match } from "../../src/types.js";
 import { designNode, element, textStyle } from "../helpers/page.js";
 
@@ -94,5 +94,27 @@ describe("clippedTextRule", () => {
     expect(clippedTextRule(m, ctx)).toEqual([expect.objectContaining({ kind: "text-content", severity: "warning", actual: "cut off" })]);
     expect(clippedTextRule({ ...m, design: { ...m.design, truncated: true } }, ctx)).toEqual([]);
     expect(clippedTextRule({ ...m, element: { ...m.element, clipped: undefined } }, ctx)).toEqual([]);
+  });
+});
+
+describe("blurryImageRule", () => {
+  const img = (width: number, height: number, picture: { width: number; height: number; fit: string }): Match => ({
+    design: designNode({ type: "image", name: "Hero photo" }),
+    element: element({ tag: "img", box: { x: 0, y: 0, width, height }, picture }),
+    score: 1,
+    method: "geometry",
+  });
+
+  it("notes a picture shown much larger than it is", () => {
+    const [issue] = blurryImageRule(img(1200, 600, { width: 600, height: 300, fit: "cover" }), ctx);
+    expect(issue).toMatchObject({ kind: "image", severity: "info", actual: "600×300", delta: 2 });
+    expect(issue?.message).toBe("Image looks blurry: its 600×300 picture is shown 2.0× larger (1200×600). Serve a larger picture, or one per screen size with srcset.");
+  });
+
+  it("is silent for pictures shown at or near their size, or fitted inside with contain", () => {
+    expect(blurryImageRule(img(1200, 600, { width: 1000, height: 500, fit: "cover" }), ctx)).toEqual([]);
+    // contain fits the picture inside the box: a tall picture in a wide box is not enlarged by the width
+    expect(blurryImageRule(img(1200, 300, { width: 300, height: 300, fit: "contain" }), ctx)).toEqual([]);
+    expect(blurryImageRule(img(24, 24, { width: 8, height: 8, fit: "fill" }), ctx)).toEqual([]);
   });
 });

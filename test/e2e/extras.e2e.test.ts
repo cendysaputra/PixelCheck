@@ -164,6 +164,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(stretched).toHaveLength(1);
     expect(stretched[0]?.stretchedFrom).toEqual({ width: 40, height: 40 });
     expect(stretched[0]?.box.width).toBe(160);
+    // Every loaded image knows its picture size and fit
+    expect(imgs.map((e) => e.picture?.fit).sort()).toEqual(["cover", "fill"]);
+    expect(imgs.every((e) => e.picture?.width === 40 && e.picture?.height === 40)).toBe(true);
   });
 
   it("notes text that its box cuts off", async () => {
