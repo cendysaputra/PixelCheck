@@ -196,6 +196,14 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, hide: [".broken", "#no-such-thing"], watchSelectors: [".broken", "#no-such-thing", "div[["] });
     expect(result.unusedSelectors).toEqual(["#no-such-thing", "div[["]);
   });
+
+  it("leaves out carousel slides that the carousel's overflow hides", async () => {
+    const { elements } = await capture();
+    expect(elements.some((e) => e.text === "Slide showing")).toBe(true);
+    expect(elements.some((e) => e.text === "Slide waiting" || e.text === "Slide last")).toBe(false);
+    // An absolutely placed element inside a static clipping box is placed, and shown, outside it
+    expect(elements.some((e) => e.text === "Escapes a static clip")).toBe(true);
+  });
 });
 
 describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {

@@ -212,7 +212,13 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   const ids = new Map<Element, string>();
   let truncated = false;
 
-  const walk = (el: Element, parentId: string | null, depth: number, parentOpacity: number) => {
+  // Area an ancestor with overflow hidden lets show, per axis; null where nothing clips
+  // positioned: whether the innermost clipping box is positioned; an absolutely positioned element inside a
+  // static one is placed against a box further out and escapes its clipping
+  type Clip = { x0: number; x1: number; y0: number; y1: number; positioned: boolean } | null;
+  const hidesOverflow = (v: string) => v === "hidden" || v === "clip" || v === "auto" || v === "scroll";
+
+  const walk = (el: Element, parentId: string | null, depth: number, parentOpacity: number, parentClip: Clip = null) => {
     if (elements.length >= options.maxElements) {
       truncated = true;
       return;
@@ -228,8 +234,13 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     const hidden = style.visibility === "hidden" || style.visibility === "collapse";
     const sized = rect.width > 0 && rect.height > 0;
     const box = toBox(rect);
+    // A fixed element escapes the clipping of the boxes around it
+    const clip: Clip = style.position === "fixed" || (style.position === "absolute" && parentClip && !parentClip.positioned) ? null : parentClip;
+    // Slides of a carousel beside the one showing, hidden by the carousel's overflow: not on screen
+    const insideClip =
+      !clip || (box.x < clip.x1 && box.x + box.width > clip.x0 && box.y < clip.y1 && box.y + box.height > clip.y0);
     // Off-canvas drawers, slides parked to the side: not part of what is on screen
-    const onCanvas = touchesArea(box);
+    const onCanvas = touchesArea(box) && insideClip;
     let myId = parentId;
     if (sized && !hidden && onCanvas) {
       myId = `e${elements.length}`;
@@ -317,9 +328,23 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     // Options of a closed select are not on screen
     if (el.tagName === "SELECT") return;
     const childDepth = sized && !hidden && onCanvas ? depth + 1 : depth;
+    // What this element's own overflow lets its children show
+    let childClip = clip;
+    const clipX = hidesOverflow(style.overflowX);
+    const clipY = hidesOverflow(style.overflowY);
+    if (sized && (clipX || clipY) && el !== doc.documentElement && el !== doc.body) {
+      const base = childClip ?? { x0: -Infinity, x1: Infinity, y0: -Infinity, y1: Infinity, positioned: false };
+      childClip = {
+        x0: clipX ? Math.max(base.x0, box.x) : base.x0,
+        x1: clipX ? Math.min(base.x1, box.x + box.width) : base.x1,
+        y0: clipY ? Math.max(base.y0, box.y) : base.y0,
+        y1: clipY ? Math.min(base.y1, box.y + box.height) : base.y1,
+        positioned: style.position !== "static",
+      };
+    }
     // Web components: what an open shadow root renders, then the light children it slots in
-    if (el.shadowRoot) for (const child of Array.from(el.shadowRoot.children)) walk(child, myId, childDepth, opacity);
-    for (const child of Array.from(el.children)) walk(child, myId, childDepth, opacity);
+    if (el.shadowRoot) for (const child of Array.from(el.shadowRoot.children)) walk(child, myId, childDepth, opacity, childClip);
+    for (const child of Array.from(el.children)) walk(child, myId, childDepth, opacity, childClip);
   };
 
   if (rootFound) walk(root, null, 0, 1);
