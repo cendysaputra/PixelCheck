@@ -10,11 +10,17 @@ export function buildPrepareCss(hide: readonly string[] = [], remove: readonly s
     "}",
   ].join("\n");
   const clean = (list: readonly string[]) => list.map((s) => s.trim()).filter(Boolean);
+  // WordPress pushes the whole page down by the admin bar's height with html { margin-top: 32px
+  // !important } (46px on phones); taking the bar out must give that room back too
+  const adminBar = clean(remove).some((s) => /(^|[\s,>+~])#wpadminbar\b/.test(s))
+    ? ["html, * html body {\n  margin-top: 0 !important;\n}"]
+    : [];
   // One rule each, so one bad selector does not cancel the others
   return [
     freeze,
     ...clean(hide).map((s) => `${s} {\n  visibility: hidden !important;\n}`),
     ...clean(remove).map((s) => `${s} {\n  display: none !important;\n}`),
+    ...adminBar,
   ].join("\n");
 }
 

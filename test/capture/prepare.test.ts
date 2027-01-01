@@ -21,6 +21,14 @@ describe("buildPrepareCss", () => {
     const css = buildPrepareCss(["#chat"], [".notice-bar", " "]);
     expect(css).toContain("#chat {\n  visibility: hidden !important;\n}");
     expect(css).toContain(".notice-bar {\n  display: none !important;\n}");
+    expect(css).not.toContain("margin-top");
+  });
+
+  it("gives back the room WordPress keeps for a removed admin bar", () => {
+    expect(buildPrepareCss([], ["#wpadminbar"])).toContain("html, * html body {\n  margin-top: 0 !important;\n}");
+    expect(buildPrepareCss([], ["body #wpadminbar"])).toContain("margin-top: 0");
+    // Only hidden, the bar keeps its space, and so does the page
+    expect(buildPrepareCss(["#wpadminbar"], [])).not.toContain("margin-top");
   });
 });
 
