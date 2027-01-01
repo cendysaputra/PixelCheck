@@ -69,7 +69,7 @@ describe("pngSize", () => {
   it("lets issue rows be reached and opened with the keyboard", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(html).toContain('<tr class="issue" tabindex="0" data-issue="0"');
-    expect(html).toContain("e.target === row && (e.key === \"Enter\"");
+    expect(html).toContain("e.key === \"ArrowDown\" || e.key === \"j\"");
     expect(html).toContain("tr.issue:focus-visible");
   });
 

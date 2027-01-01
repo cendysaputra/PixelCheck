@@ -192,7 +192,15 @@ document.querySelectorAll("section.check").forEach(function (sec) {
   });
   rows.forEach(function (row) {
     row.addEventListener("keydown", function (e) {
-      if (e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
+      if (e.target !== row) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); return; }
+      // Arrow keys (or j and k) step through the issues that the filters leave visible
+      var step = e.key === "ArrowDown" || e.key === "j" ? 1 : e.key === "ArrowUp" || e.key === "k" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      var visible = Array.prototype.filter.call(rows, function (r) { return !r.hidden; });
+      var next = visible[visible.indexOf(row) + step];
+      if (next) { next.focus(); next.click(); }
     });
     row.addEventListener("click", function () {
       showZoom(row);
