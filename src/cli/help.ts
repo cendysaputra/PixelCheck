@@ -6,6 +6,7 @@ Usage
   pixelcheck init [options]        Write a starter pixelcheck.config.json
   pixelcheck doctor                Check Node, the browser, the Figma token and the config
   pixelcheck report [options]      Write reports again from report.json files, merging them
+  pixelcheck cache [info|clear]    Show or empty the folder of cached Figma responses
 
 Quick start
   export FIGMA_TOKEN=figd_...
@@ -126,5 +127,14 @@ Options
       --format <list>    html, json, markdown, junit, csv (default html)
       --fail-on <level>  error, warning, info or never (default: the first report's)
   -q, --quiet            Print nothing
+`;
+
+export const CACHE_HELP = `pixelcheck cache: show or empty the Figma cache
+
+  pixelcheck cache          How many Figma responses are cached, and their size
+  pixelcheck cache clear    Delete them all, so the next run asks Figma again
+
+The cache is .pixelcheck-cache in this folder, or PIXELCHECK_CACHE_DIR. Only the cache's own
+files are touched. compare --no-cache skips the cache for one run without deleting it.
 `;
 

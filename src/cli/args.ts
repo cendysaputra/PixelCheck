@@ -70,8 +70,12 @@ export const INIT_OPTIONS = {
 type Options = NonNullable<ParseArgsConfig["options"]>;
 type Parsed<O extends Options> = ReturnType<typeof parseArgs<{ args: string[]; options: O; allowPositionals: true; strict: true }>>;
 
-/** Parse CLI flags */
-export function parseFlags<const O extends Options>(args: string[], options: O): Parsed<O> {
+export const CACHE_OPTIONS = {
+  help: { type: "boolean", short: "h" },
+} as const;
+
+/** Parse CLI flags; bare words are refused unless the command takes them (allowPositionals) */
+export function parseFlags<const O extends Options>(args: string[], options: O, settings: { allowPositionals?: boolean } = {}): Parsed<O> {
   let parsed: Parsed<O>;
   try {
     parsed = parseArgs({ args, options, allowPositionals: true, strict: true });
@@ -80,7 +84,7 @@ export function parseFlags<const O extends Options>(args: string[], options: O):
   }
   // No command takes bare words; ignoring them would run something other than what was typed
   const extra = parsed.positionals[0];
-  if (extra !== undefined) {
+  if (extra !== undefined && !settings.allowPositionals) {
     const isUrl = /^(https?:\/\/|localhost\b|\d+\.\d+\.\d+\.\d+)/i.test(extra);
     throw new ConfigError(
       `Unexpected argument "${extra}".`,

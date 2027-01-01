@@ -93,6 +93,43 @@ export class DiskCache {
     return removed;
   }
 
+  /** The cache's own files: entries and stray temp files, never anything else in the folder */
+  private ownFiles(): string[] {
+    try {
+      return readdirSync(this.dir).filter((name) => /^[0-9a-f]{32}\.(json|bin)(\..+\.tmp)?$/.test(name));
+    } catch {
+      return [];
+    }
+  }
+
+  /** How many entries the folder holds and their size in bytes */
+  stats(): { files: number; bytes: number } {
+    let bytes = 0;
+    const files = this.ownFiles();
+    for (const name of files) {
+      try {
+        bytes += statSync(join(this.dir, name)).size;
+      } catch {
+        // Removed meanwhile
+      }
+    }
+    return { files: files.length, bytes };
+  }
+
+  /** Delete every entry, whatever its age; returns how many files went */
+  clear(): number {
+    let removed = 0;
+    for (const name of this.ownFiles()) {
+      try {
+        rmSync(join(this.dir, name), { force: true });
+        removed++;
+      } catch {
+        // Leave what cannot be removed
+      }
+    }
+    return removed;
+  }
+
   /** A .gitignore inside the folder keeps cached Figma responses out of commits, wherever the folder is */
   private ignoreInGit(): void {
     const path = join(this.dir, ".gitignore");
