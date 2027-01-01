@@ -17,7 +17,11 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   const sx = window.scrollX;
   const sy = window.scrollY;
   const rr = root.getBoundingClientRect();
-  const rootBox: RawBox = { x: rr.left + sx, y: rr.top + sy, width: rr.width, height: rr.height };
+  // The whole page is measured from the document's corner, like the full-page screenshot: a margin on
+  // <html> (WordPress adds 32px for the admin bar) would otherwise shift every box against the picture
+  const rootBox: RawBox = options.root
+    ? { x: rr.left + sx, y: rr.top + sy, width: rr.width, height: rr.height }
+    : { x: 0, y: 0, width: rr.left + sx + rr.width, height: rr.top + sy + rr.height };
 
   // Walk stops at ignored elements, so a set lookup is enough
   const ignored = new Set<Element>();
