@@ -97,6 +97,35 @@ describe("runAll", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("reports a check whose browser crashed and carries on with a new browser", async () => {
+    let connected = true;
+    const browsers: Array<{ id: number; close: () => Promise<void>; isConnected: () => boolean }> = [];
+    const launch = vi.fn(async () => {
+      const b = { id: browsers.length, close: vi.fn(async () => {}), isConnected: () => connected || b.id > 0 };
+      browsers.push(b);
+      return b as unknown as Browser;
+    });
+    const used: number[] = [];
+    const crashing = vi.fn(async (url: string, options?: { browser?: { id: number } }) => {
+      used.push(options?.browser?.id ?? -1);
+      if (url.endsWith("/huge")) {
+        connected = false;
+        throw new Error("Target page, context or browser has been closed");
+      }
+      return capture(url);
+    });
+    const three = mergeConfig({
+      visual: { enabled: false },
+      checks: ["home", "huge", "about"].map((name) => ({ name, url: `http://localhost:3000/${name}`, design: designPath })),
+    });
+    const run = await runAll(three, { capture: crashing as never, launch });
+    expect(run.checks.map((c) => Boolean(c.error))).toEqual([false, true, false]);
+    expect(run.checks[1]?.error?.message).toContain("The browser closed while this page was being checked");
+    expect(used).toEqual([0, 0, 1]);
+    expect(launch).toHaveBeenCalledTimes(2);
+    expect(browsers[1]?.close).toHaveBeenCalledOnce();
+  });
+
   it("keeps going when one page cannot be loaded", async () => {
     const { CaptureError } = await import("../../src/errors.js");
     const flaky = vi.fn(async (url: string, options?: unknown) => {

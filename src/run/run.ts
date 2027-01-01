@@ -5,7 +5,7 @@ import { summarize } from "../compare/summary.js";
 import { fetchDesign } from "../figma/fetch-design.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
 import type { CheckConfig } from "../config/types.js";
-import { ConfigError, PixelCheckError } from "../errors.js";
+import { CaptureError, ConfigError, PixelCheckError } from "../errors.js";
 import { globToRegExp } from "../util/glob.js";
 import { closestMatch } from "../util/text.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
@@ -99,7 +99,21 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   if (frames.length > 1) prefetch();
 
   const needsBrowser = !options.capture || options.launch !== undefined;
-  const browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);
+  let browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);
+  // A browser this run launched can crash on a huge page (out of memory); the checks after it get a new one
+  const ours = !options.browser && browser !== undefined;
+  const alive = (b: Browser | undefined) => b?.isConnected?.() !== false;
+  let relaunch: Promise<Browser> | undefined;
+  const liveBrowser = async (): Promise<Browser | undefined> => {
+    if (!ours || alive(browser)) return browser;
+    relaunch ??= (options.launch ?? launchBrowser)().then((b) => {
+      log.warn("The browser closed unexpectedly; carrying on with a new one.");
+      browser = b;
+      relaunch = undefined;
+      return b;
+    });
+    return relaunch;
+  };
   const reports: CheckReport[] = new Array(checks.length);
   const workers = Math.max(1, Math.min(checks.length, Math.floor(options.concurrency ?? config.concurrency ?? 1)));
   let next = 0;
@@ -111,8 +125,15 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
       log.info(`[${i + 1}/${checks.length}] ${check.name}`);
       let report: CheckReport;
       try {
-        report = await runCheck(check, config, { ...options, browser, fetchDesign: sharedFetch });
+        report = await runCheck(check, config, { ...options, browser: await liveBrowser(), fetchDesign: sharedFetch });
       } catch (err) {
+        if (ours && !alive(browser) && !(err instanceof ConfigError)) {
+          const crash = new CaptureError("The browser closed while this page was being checked, often because the page used too much memory.", "The other checks use a new browser. Try root to check one section, or a smaller viewport.");
+          log.error(`${check.name}: ${crash.message}`);
+          reports[i] = notRunReport(check, crash);
+          options.onCheck?.(reports[i]!, i, checks.length);
+          continue;
+        }
         // A broken page or design fails its own check; bad settings still stop the run
         if (!(err instanceof PixelCheckError) || err instanceof ConfigError) {
           failure ??= err;
@@ -128,7 +149,7 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   try {
     await Promise.all(Array.from({ length: workers }, work));
   } finally {
-    if (browser && !options.browser) await browser.close();
+    if (browser && !options.browser) await browser.close().catch(() => undefined);
   }
   if (failure !== undefined) throw failure;
   const done = reports.filter((r): r is CheckReport => r !== undefined);
