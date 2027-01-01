@@ -223,7 +223,7 @@ describe("main", () => {
       runs++;
       return capture(url, options);
     });
-    const done = main(["compare", "--url", "http://localhost:3000", "--design", "landing.json", "--out", "watched", "-q", "--watch", "."], io, { capture: counting, watch });
+    const done = main(["compare", "--url", "http://localhost:3000", "--design", "landing.json", "--out", "watched", "--watch", "."], io, { capture: counting, watch });
     await vi.waitFor(() => expect(watch).toHaveBeenCalled());
     expect(runs).toBe(1);
     // Changes to the report folder and node_modules do not count
@@ -238,6 +238,9 @@ describe("main", () => {
     expect(await done).toBe(1);
     expect(io.out()).toContain("Watching . for changes. Press Ctrl+C to stop.");
     expect(io.out()).toContain("A file changed; checking again.");
+    // The second run is compared with the first
+    expect(io.out().split("A file changed")[1]).toContain("Compared with the last run: 0 new, 0 fixed.");
+    expect(io.out().split("A file changed")[0]).not.toContain("Compared with");
   });
 });
 

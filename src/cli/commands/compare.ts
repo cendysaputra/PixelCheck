@@ -107,6 +107,9 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   return code;
 }
 
+/** Issues of the previous run of a --watch session, per config */
+const lastRun = new WeakMap<PixelCheckConfig, Map<string, Set<string>>>();
+
 async function runOnce(
   config: PixelCheckConfig,
   values: ReturnType<typeof parseFlags<typeof COMPARE_OPTIONS>>["values"],
@@ -138,7 +141,15 @@ async function runOnce(
     cacheDir: cacheDirFor(io),
     logger,
   }).finally(() => removeInterrupt?.());
-  const run = baseline ? applyBaseline(measured, baseline.checks, relative(io.cwd, baseline.path) || baseline.path, baseline.generatedAt) : measured;
+  // While watching without a baseline, each run is compared with the one before, so the terminal
+  // says what the last edit fixed or broke
+  const previous = watching && !baseline ? lastRun.get(config) : undefined;
+  const run = baseline
+    ? applyBaseline(measured, baseline.checks, relative(io.cwd, baseline.path) || baseline.path, baseline.generatedAt)
+    : previous
+      ? applyBaseline(measured, previous, "the last run")
+      : measured;
+  if (watching) lastRun.set(config, readBaseline(measured) ?? new Map());
 
   const written = writeReports(run, config.outDir, config.formats);
   // Workflow commands must go to stdout to be picked up; on by flag, or by default inside GitHub Actions
