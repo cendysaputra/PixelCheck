@@ -83,8 +83,9 @@ For more than one page, run `npx pixelcheck init` and edit `pixelcheck.config.js
       "name": "home",
       "url": "${SITE_URL}/",
       "figma": "https://www.figma.com/design/KEY/Site?node-id=1-2",
-      "hide": ["#cookie-banner", ".chat-widget"],
-      "ignoreLayers": ["Annotations/*"]
+      "hidePresets": ["cookie-banners", "chat-widgets"],
+      "ignoreLayers": ["Annotations/*"],
+      "variants": [{ "name": "mobile", "viewport": { "width": 390, "height": 844 }, "figma": "https://www.figma.com/design/KEY/Site?node-id=1-40" }]
     },
     {
       "name": "pricing",
@@ -181,7 +182,8 @@ When results look wrong, [docs/troubleshooting.md](docs/troubleshooting.md) goes
 - Fonts: if the page falls back to another font (a web font that did not load, or one not installed on a CI machine), PixelCheck reports a font family mismatch. That is on purpose.
 - The pixel diff is the bluntest check. Text renders differently in Figma and in Chromium, so a few percent of difference is normal; `visual.maxDiffPercent` defaults to 5.
 - Layers hidden in Figma, masks and layers matching `ignoreLayers` are skipped. Decorative vectors are not compared as boxes.
-- Animations are frozen and the page is scrolled once before capture, so lazy images load.
+- Animations are frozen and the page is scrolled once before capture, so lazy images and sections load.
+- Analytics, chat and ad scripts can be kept from loading with `block`; a consent cookie in `cookies` keeps a cookie banner away; `timezone` makes dates come out as in the design on any machine.
 - Staging sites behind a header, basic auth or a login form: see [Staging sites behind a login](docs/configuration.md#staging-sites-behind-a-login).
 - Many pages? `"concurrency": 3` (or `-j 3`) checks three at a time in one browser.
 - Inside GitHub Actions the issues also show as annotations on the pull request (`--no-annotations` turns that off).
