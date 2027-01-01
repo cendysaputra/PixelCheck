@@ -54,6 +54,9 @@ function nameMatches(name: string, pattern: string): boolean {
   return pattern.includes("*") ? globToRegExp(pattern).test(name) : name === pattern;
 }
 
+/** Figma frames fetched at the same time ahead of their checks; Figma rate-limits bursts */
+const PREFETCH_LIMIT = 3;
+
 /** Run all checks */
 export async function runAll(config: PixelCheckConfig, options: RunOptions = {}): Promise<RunReport> {
   const log = options.logger ?? silentLogger;
@@ -75,6 +78,25 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
     }
     return pending;
   };
+
+  // Fetch the frames of all checks in the background, a few at a time, while the browser starts and the
+  // first pages load; each check then finds its design ready instead of waiting for Figma in turn
+  const frames = options.token ? [...new Set(checks.filter((c) => c.figma && !c.design).map((c) => c.figma!))] : [];
+  let fetching = 0;
+  const prefetch = () => {
+    while (fetching < PREFETCH_LIMIT && frames.length > 0 && !options.signal?.aborted) {
+      const url = frames.shift()!;
+      fetching++;
+      sharedFetch(url, { token: options.token!, withImage: config.visual.enabled, cacheDir: options.cacheDir, cacheMinutes: config.cacheMinutes, logger: log })
+        // The check that needs it reports the error; here it only frees the slot
+        .catch(() => undefined)
+        .finally(() => {
+          fetching--;
+          prefetch();
+        });
+    }
+  };
+  if (frames.length > 1) prefetch();
 
   const needsBrowser = !options.capture || options.launch !== undefined;
   const browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);

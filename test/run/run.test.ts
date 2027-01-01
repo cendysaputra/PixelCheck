@@ -156,6 +156,28 @@ describe("runAll", () => {
     expect(fetchDesign).toHaveBeenCalledTimes(2);
   });
 
+  it("fetches the frames of later checks while earlier pages are captured", async () => {
+    const snapshot = { version: 1, source: null, frame: { name: "Landing", width: 1280, height: 720 }, nodes: normalizeFrame(landingFrame()) };
+    const started: string[] = [];
+    const fetchDesign = vi.fn(async (url: string) => {
+      started.push(url);
+      await new Promise((r) => setTimeout(r, 5));
+      return structuredClone(snapshot);
+    });
+    const frame = (n: number) => `https://www.figma.com/design/AbC123/Site?node-id=${n}-1`;
+    const seenAtFirstCapture: number[] = [];
+    const slowCapture = vi.fn(async (url: string, o?: unknown) => {
+      if (seenAtFirstCapture.length === 0) seenAtFirstCapture.push(started.length);
+      return capture(url, o);
+    });
+    const four = mergeConfig({ visual: { enabled: false }, checks: [1, 2, 3, 4].map((n) => ({ name: `p${n}`, url: "http://localhost/", figma: frame(n) })) });
+    const run = await runAll(four, { capture: slowCapture, token: "t", fetchDesign });
+    expect(run.totals.notRun).toBe(0);
+    expect(fetchDesign).toHaveBeenCalledTimes(4);
+    // With one check at a time, the first capture already finds up to three frames on their way
+    expect(seenAtFirstCapture[0]).toBeGreaterThanOrEqual(3);
+  });
+
   it("stops starting checks when the signal aborts and reports the finished ones", async () => {
     const controller = new AbortController();
     const run = await runAll(config, {
