@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDesign } from "../../src/compare/engine.js";
+import { compareDesign, withStyleName } from "../../src/compare/engine.js";
 import { mergeConfig } from "../../src/config/merge.js";
 import { normalizeFrame } from "../../src/figma/normalize.js";
 import { landingFrame } from "../helpers/fixtures.js";
@@ -104,5 +104,17 @@ describe("icons", () => {
     const svg = element({ id: "e1", tag: "svg", box: { x: 104, y: 104, width: 16, height: 16 } });
     const { issues } = compareDesign({ design: [frame, icon], elements: [svg], config });
     expect(issues.map((i) => i.kind).sort()).toEqual(["position", "size", "size"]);
+  });
+});
+
+describe("withStyleName", () => {
+  const issue = { kind: "color" as const, severity: "error" as const, message: "Text color is #6B7280, design uses #4B5563 (ΔE 9.1)." };
+
+  it("names the Figma style the expected value comes from", () => {
+    const named = withStyleName(issue, designNode({ styleNames: { fill: "Gray/600", text: "Body/M" } }));
+    expect(named.message).toBe('Text color is #6B7280, design uses #4B5563 (ΔE 9.1). Style in Figma: "Gray/600".');
+    expect(named.designStyle).toBe("Gray/600");
+    expect(withStyleName({ ...issue, kind: "font-size" }, designNode({ styleNames: { text: "Body/M" } })).message).toContain('Text style in Figma: "Body/M".');
+    expect(withStyleName({ ...issue, kind: "position" }, designNode({ styleNames: { fill: "Gray/600" } }))).toEqual({ ...issue, kind: "position" });
   });
 });

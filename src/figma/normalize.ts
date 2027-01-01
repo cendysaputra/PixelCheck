@@ -7,6 +7,8 @@ import type { FigmaBox, FigmaNode, FigmaPaint, FigmaTypeStyle } from "./api-type
 export interface NormalizeOptions {
   /** Ignored layer globs */
   ignoreLayers?: string[];
+  /** Names of the file's shared styles, by style id, to name them in issues */
+  styles?: Record<string, { name?: string }>;
 }
 
 const FRAME_TYPES = new Set(["FRAME", "COMPONENT", "COMPONENT_SET", "SECTION"]);
@@ -136,6 +138,18 @@ function strokeWeightOf(node: FigmaNode): number {
   return node.strokeWeight ?? 0;
 }
 
+/** Names of the shared styles a layer uses; REST names the kinds "fill" or "fills", "stroke" or "strokes" */
+function styleNamesOf(node: FigmaNode, styles: NormalizeOptions["styles"]): DesignNode["styleNames"] {
+  if (!node.styles || !styles) return undefined;
+  const out: NonNullable<DesignNode["styleNames"]> = {};
+  for (const [kind, id] of Object.entries(node.styles)) {
+    const key = kind.replace(/s$/, "") as keyof typeof out;
+    const name = styles[id]?.name?.trim();
+    if (name && (key === "fill" || key === "text" || key === "stroke" || key === "effect")) out[key] = name;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 /** Flatten Figma frame */
 export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {}): DesignNode[] {
   const origin = frame.absoluteBoundingBox ?? { x: 0, y: 0, width: 0, height: 0 };
@@ -161,6 +175,8 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
         visible: true,
       };
       if (opacity < 1) design.opacity = Math.round(opacity * 1000) / 1000;
+      const names = styleNamesOf(node, options.styles);
+      if (names) design.styleNames = names;
       if (type === "text") {
         design.text = node.characters ?? "";
         if (node.textTruncation === "ENDING") design.truncated = true;

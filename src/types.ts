@@ -82,6 +82,8 @@ export interface DesignNode {
   cornerRadii?: [number, number, number, number];
   /** Stroke weight of each side, when the sides differ (a bottom border only) */
   borderSides?: Padding;
+  /** Names of the shared Figma styles the layer uses, e.g. { fill: "Gray/600", text: "Body/M" } */
+  styleNames?: Partial<Record<"fill" | "text" | "stroke" | "effect", string>>;
   /** Filled with a gradient in Figma (background is then unset) */
   gradient?: boolean;
   /** Figma cuts this text with an ellipsis too */
@@ -177,6 +179,8 @@ export interface Issue {
   isNew?: boolean;
   /** Matched an "accept" entry of the check: lowered to info on purpose */
   accepted?: boolean;
+  /** Name of the shared Figma style the expected value comes from */
+  designStyle?: string;
 }
 
 export interface Match {

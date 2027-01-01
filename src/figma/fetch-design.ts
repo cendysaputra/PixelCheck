@@ -63,7 +63,7 @@ export async function fetchDesign(figmaUrl: string, options: FetchDesignOptions)
       fetchedAt: (options.now?.() ?? new Date()).toISOString(),
     },
     frame: { name: frame.name, width: box.width, height: box.height },
-    nodes: normalizeFrame(frame),
+    nodes: normalizeFrame(frame, { styles: response.nodes[nodeId]?.styles }),
   };
 
   if (options.withImage) {

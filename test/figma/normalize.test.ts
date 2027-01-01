@@ -194,6 +194,15 @@ describe("normalizeFrame visibility", () => {
     expect(nodes[3]?.fixedTextHeight).toBe("bottom");
   });
 
+  it("names the shared styles a layer uses", () => {
+    const styles = { "S:1": { name: "Gray/600" }, "S:2": { name: "Body/M" }, "S:3": { name: "Border/Light" } };
+    const nodes = normalizeFrame(frame([text("12:1", { styles: { fill: "S:1", text: "S:2" } }), { ...text("12:2"), styles: { strokes: "S:3", effect: "S:9" } }]), { styles });
+    expect(nodes[1]?.styleNames).toEqual({ fill: "Gray/600", text: "Body/M" });
+    // Unknown style ids are left out
+    expect(nodes[2]?.styleNames).toEqual({ stroke: "Border/Light" });
+    expect(normalizeFrame(frame([text("12:3", { styles: { fill: "S:1" } })]))[1]?.styleNames).toBeUndefined();
+  });
+
   it("keeps per-corner radii when the corners differ", () => {
     const nodes = normalizeFrame(
       frame([

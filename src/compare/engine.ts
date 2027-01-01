@@ -32,7 +32,7 @@ export function compareDesign(input: CompareInput): CompareResult {
     // An icon's strokes and fills draw its picture, not a border or background, so only where it
     // sits and how big it is are compared
     const rules = isIconLayer(m.design) ? ICON_RULES : PAIR_RULES;
-    for (const rule of rules) issues.push(...rule(m, ctx));
+    for (const rule of rules) issues.push(...rule(m, ctx).map((i) => withStyleName(i, m.design)));
   }
   issues = foldInheritedShifts(issues, matches, input.design, input.config.tolerances.position.warn);
   issues.push(...siblingSpacingIssues(matches, input.config.tolerances));
@@ -52,6 +52,34 @@ export function compareDesign(input: CompareInput): CompareResult {
 }
 
 const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 1 };
+
+/** Which shared Figma style an issue of each kind is about */
+const STYLE_OF: Partial<Record<Issue["kind"], "fill" | "text" | "stroke" | "effect">> = {
+  color: "fill",
+  background: "fill",
+  border: "stroke",
+  shadow: "effect",
+  "font-family": "text",
+  "font-size": "text",
+  "font-weight": "text",
+  "line-height": "text",
+  "letter-spacing": "text",
+  "text-transform": "text",
+  "font-style": "text",
+  "text-decoration": "text",
+};
+
+/**
+ * Name the shared Figma style (a colour or text style, often also a design token or CSS class) the
+ * expected value comes from, so the fix is "use Gray/600" rather than a bare hex code.
+ */
+export function withStyleName(issue: Issue, design: DesignNode): Issue {
+  const kind = STYLE_OF[issue.kind];
+  const name = kind && design.styleNames?.[kind];
+  if (!name) return issue;
+  const label = kind === "text" ? "Text style" : kind === "effect" ? "Effect style" : "Style";
+  return { ...issue, message: `${issue.message} ${label} in Figma: "${name}".`, designStyle: name };
+}
 
 /**
  * The colour behind a layer or element: the fills of its ancestors laid over one another on white.

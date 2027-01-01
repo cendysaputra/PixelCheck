@@ -82,13 +82,15 @@ export interface FigmaNode {
   isMask?: boolean;
   /** Frame hides what sticks out of it */
   clipsContent?: boolean;
+  /** Shared styles the layer uses, by kind ("fill", "text", "stroke", "effect"), as style ids */
+  styles?: Record<string, string>;
 }
 
 export interface FigmaNodesResponse {
   name: string;
   lastModified: string;
   version: string;
-  nodes: Record<string, { document: FigmaNode } | null>;
+  nodes: Record<string, { document: FigmaNode; styles?: Record<string, { name?: string }> } | null>;
 }
 
 export interface FigmaImagesResponse {

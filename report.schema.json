@@ -231,6 +231,10 @@
         "accepted": {
           "type": "boolean",
           "description": "Matched an accept entry of the check and was lowered to info"
+        },
+        "designStyle": {
+          "type": "string",
+          "description": "Name of the shared Figma style (colour, text, stroke or effect style) the expected value comes from"
         }
       }
     },
