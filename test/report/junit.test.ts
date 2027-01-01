@@ -56,4 +56,11 @@ describe("toJunit", () => {
     const xml = toJunit(buildRunReport([sampleCheck({ failOn: "never" })], "error", "0.1.0"));
     expect(xml).not.toContain("<failure");
   });
+
+  it("adds the Figma style and the CSS fix to a failure", () => {
+    const issues = [{ kind: "color" as const, severity: "error" as const, message: "Off.", designNodeName: "Title", expected: "#111827", designStyle: "Gray/900", cssFix: "color: #111827;" }];
+    const xml = toJunit(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
+    expect(xml).toContain("figma style: Gray/900\nfix: color: #111827;</failure>");
+  });
 });
+

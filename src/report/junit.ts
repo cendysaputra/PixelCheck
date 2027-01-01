@@ -83,5 +83,7 @@ function failureBody(i: Issue): string {
   if (i.expected !== undefined) lines.push(`design: ${i.expected}`);
   if (i.actual !== undefined) lines.push(`page:   ${i.actual}`);
   if (i.elementSelector) lines.push(`element: ${i.elementSelector}`);
+  if (i.designStyle) lines.push(`figma style: ${i.designStyle}`);
+  if (i.cssFix) lines.push(`fix: ${i.cssFix}`);
   return lines.join("\n");
 }
