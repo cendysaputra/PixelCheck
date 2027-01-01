@@ -218,11 +218,18 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
         const sides = node.individualStrokeWeights;
         if (sides && new Set([sides.top, sides.right, sides.bottom, sides.left]).size > 1) design.borderSides = { ...sides };
       }
-      if (node.layoutMode === "HORIZONTAL" || node.layoutMode === "VERTICAL") {
-        design.layoutMode = node.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";
-        // Skip space-between gap
-        if (node.primaryAxisAlignItems !== "SPACE_BETWEEN") design.itemSpacing = node.itemSpacing ?? 0;
-        if (node.layoutWrap === "WRAP" && node.counterAxisSpacing !== undefined) design.crossSpacing = node.counterAxisSpacing;
+      if (node.layoutMode === "HORIZONTAL" || node.layoutMode === "VERTICAL" || node.layoutMode === "GRID") {
+        if (node.layoutMode === "GRID") {
+          // Laid out like a CSS grid: the gap along a row is the column gap, between rows the row gap
+          design.layoutMode = "horizontal";
+          if (node.gridColumnGap !== undefined) design.itemSpacing = node.gridColumnGap;
+          if (node.gridRowGap !== undefined) design.crossSpacing = node.gridRowGap;
+        } else {
+          design.layoutMode = node.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";
+          // Skip space-between gap
+          if (node.primaryAxisAlignItems !== "SPACE_BETWEEN") design.itemSpacing = node.itemSpacing ?? 0;
+          if (node.layoutWrap === "WRAP" && node.counterAxisSpacing !== undefined) design.crossSpacing = node.counterAxisSpacing;
+        }
         // Padding here is the space from the frame's edge to its content. Figma draws strokes over the
         // padding unless "strokes included in layout" is on, when the content starts after the stroke.
         const sides = node.strokesIncludedInLayout && stroke ? (node.individualStrokeWeights ?? { top: strokeWidth, right: strokeWidth, bottom: strokeWidth, left: strokeWidth }) : undefined;

@@ -219,6 +219,20 @@ describe("normalizeFrame visibility", () => {
     expect(nodes[2]?.crossSpacing).toBeUndefined();
   });
 
+  it("reads the column and row gaps of a grid auto layout", () => {
+    const grid = {
+      id: "14:1",
+      name: "Cards",
+      type: "FRAME",
+      absoluteBoundingBox: { x: 0, y: 0, width: 600, height: 400 },
+      layoutMode: "GRID",
+      gridColumnGap: 24,
+      gridRowGap: 40,
+      paddingTop: 8,
+    };
+    expect(normalizeFrame(frame([grid]))[1]).toMatchObject({ layoutMode: "horizontal", itemSpacing: 24, crossSpacing: 40, padding: { top: 8, right: 0, bottom: 0, left: 0 } });
+  });
+
   it("keeps per-corner radii when the corners differ", () => {
     const nodes = normalizeFrame(
       frame([

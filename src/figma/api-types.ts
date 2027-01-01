@@ -76,6 +76,9 @@ export interface FigmaNode {
   /** Auto layout that wraps onto more lines, and the space between those lines */
   layoutWrap?: "NO_WRAP" | "WRAP";
   counterAxisSpacing?: number;
+  /** Grid auto layout: the gaps between its columns and its rows */
+  gridColumnGap?: number;
+  gridRowGap?: number;
   paddingLeft?: number;
   paddingRight?: number;
   paddingTop?: number;
