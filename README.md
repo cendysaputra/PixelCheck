@@ -175,7 +175,7 @@ writeReports(run, "pixelcheck-report", ["html", "json"]);
 console.log(run.totals);
 ```
 
-See [examples/api.mjs](examples/api.mjs).
+To mark what is new since an earlier run, as `--baseline` does: `applyBaseline(run, readBaseline(earlierJson), "main")`. `readJsonReport` and `mergeReports` read and join `report.json` files, as `pixelcheck report` does. See [examples/api.mjs](examples/api.mjs).
 
 ## Good to know
 

@@ -1,5 +1,6 @@
 // Programmatic API example
-import { compare, toConsole, writeReports } from "pixelcheck";
+import { existsSync, readFileSync } from "node:fs";
+import { applyBaseline, compare, readBaseline, toConsole, writeReports } from "pixelcheck";
 
 // Ctrl+C stops after the running checks; the report holds the finished ones
 const controller = new AbortController();
@@ -26,9 +27,14 @@ const run = await compare(
   },
 );
 
-writeReports(run, "pixelcheck-report", ["html", "json"]);
+// Mark issues that the last run did not have (read it before writeReports replaces it)
+const earlierPath = "pixelcheck-report/report.json";
+const earlier = existsSync(earlierPath) ? readBaseline(JSON.parse(readFileSync(earlierPath, "utf8"))) : null;
+const marked = earlier ? applyBaseline(run, earlier, "the last run") : run;
+
+writeReports(marked, "pixelcheck-report", ["html", "json"]);
 if (run.stopped) console.error(`Stopped after ${run.checks.length} of ${run.stopped.planned} checks.`);
-process.stdout.write(toConsole(run, { color: process.stdout.isTTY }));
+process.stdout.write(toConsole(marked, { color: process.stdout.isTTY }));
 
 // Custom failure rule
 const colourErrors = run.checks.flatMap((c) => c.issues).filter((i) => i.kind === "color" && i.severity === "error");
