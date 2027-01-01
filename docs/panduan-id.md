@@ -73,6 +73,7 @@ Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck ti
 - `npx pixelcheck snapshot --all`: perbarui semua snapshot desain sekaligus.
 - `--env-file .env`: baca `FIGMA_TOKEN` dan `SITE_URL` dari file `.env`.
 - `--open`: buka laporan HTML di browser begitu cek selesai.
+- `--watch src` (atau folder tema WordPress kamu): cek ulang otomatis tiap kali ada file yang berubah, sambil kamu ngoding. Terminal bilang berapa masalah yang baru dan berapa yang sudah beres sejak cek sebelumnya. Ctrl+C untuk berhenti.
 - `npx pixelcheck cache clear`: hapus cache Figma, misalnya setelah desainer mengubah frame tapi hasilnya masih yang lama.
 - `npx pixelcheck report --from a/report.json --from b/report.json`: gabungkan beberapa hasil jadi satu laporan, atau bikin ulang laporan HTML/Markdown dari `report.json` yang sudah ada.
 - `--baseline laporan-lama/report.json --fail-on-new`: bandingkan dengan hasil sebelumnya; hanya masalah baru yang bikin gagal. Cocok untuk situs lama yang selisihnya belum sempat dibenahi semua.
