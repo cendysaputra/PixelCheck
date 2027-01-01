@@ -38,9 +38,26 @@ export const textColorRule: Rule = (match, { tolerances, backdrop }) => {
   ];
 };
 
+/** A Figma gradient fill: the page should paint a gradient too (its colours are for a person to judge) */
+function gradientIssues(match: Parameters<Rule>[0]): Issue[] {
+  const { element } = match;
+  if (element.backgroundImage) return [];
+  const actual = element.background ? describe(element.background) : "transparent";
+  return [
+    issueFor(
+      match,
+      "background",
+      "warning",
+      element.background ? `Background is a flat ${actual}, design fills it with a gradient.` : "Background is transparent, design fills it with a gradient.",
+      { expected: "gradient", actual },
+    ),
+  ];
+}
+
 /** Background fill rule */
 export const backgroundRule: Rule = (match, { tolerances, backdrop }) => {
   const { design, element } = match;
+  if (design.type !== "text" && design.gradient && !design.background) return gradientIssues(match);
   if (design.type === "text" || !design.background) return [];
   const raw = withOpacity(design.background, design.opacity);
   const want = onto(raw, backdrop?.(match, "design", false));

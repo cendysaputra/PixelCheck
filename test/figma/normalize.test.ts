@@ -194,6 +194,18 @@ describe("normalizeFrame visibility", () => {
     expect(nodes[3]?.fixedTextHeight).toBe("bottom");
   });
 
+  it("notes a gradient fill", () => {
+    const nodes = normalizeFrame(
+      frame([
+        { id: "10:1", name: "Hero", type: "FRAME", absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 200 }, fills: [{ type: "GRADIENT_LINEAR" }] },
+        { id: "10:2", name: "Card", type: "FRAME", absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 200 }, fills: [{ type: "GRADIENT_LINEAR", visible: false }, { type: "SOLID", color: { r: 1, g: 1, b: 1, a: 1 } }] },
+      ]),
+    );
+    expect(nodes[1]).toMatchObject({ gradient: true });
+    expect(nodes[1]?.background).toBeUndefined();
+    expect(nodes[2]?.gradient).toBeUndefined();
+  });
+
   it("notes text that Figma cuts with an ellipsis", () => {
     const nodes = normalizeFrame(frame([text("8:1", { textTruncation: "ENDING" }), text("8:2", {})]));
     expect(nodes[1]?.truncated).toBe(true);

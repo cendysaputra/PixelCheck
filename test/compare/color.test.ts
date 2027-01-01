@@ -112,3 +112,18 @@ describe("colours over what is behind them", () => {
     expect(textColorRule({ design: title, element: h1, score: 1, method: "text" }, { ...ctx, backdrop })).toEqual([]);
   });
 });
+
+describe("gradient fills", () => {
+  const pair = (e: Partial<Parameters<typeof element>[0]>): Match => ({
+    design: designNode({ name: "Hero", gradient: true }),
+    element: element(e),
+    score: 1,
+    method: "geometry",
+  });
+
+  it("wants a gradient on the page too", () => {
+    expect(backgroundRule(pair({ backgroundImage: "gradient" }), ctx)).toEqual([]);
+    expect(backgroundRule(pair({ background: rgb(37, 99, 235) }), ctx)[0]).toMatchObject({ severity: "warning", message: "Background is a flat #2563EB, design fills it with a gradient." });
+    expect(backgroundRule(pair({}), ctx)[0]?.message).toBe("Background is transparent, design fills it with a gradient.");
+  });
+});

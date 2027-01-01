@@ -19,7 +19,7 @@ export interface MatchResult {
 /** Comparable box layer */
 export function isBoxLayer(node: DesignNode): boolean {
   if (node.type === "text" || node.type === "vector" || node.type === "group") return false;
-  return Boolean(node.background || node.borderColor || node.borderRadius || node.padding || node.type === "image");
+  return Boolean(node.background || node.gradient || node.borderColor || node.borderRadius || node.padding || node.type === "image");
 }
 
 /** Largest side of a layer that is taken for an icon */

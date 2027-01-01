@@ -177,6 +177,7 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       } else {
         const bg = solidColor(node.fills);
         if (bg) design.background = bg;
+        else if (topPaint(node.fills)?.type.startsWith("GRADIENT_")) design.gradient = true;
       }
       const shadow = node.effects?.find((e) => e.type === "DROP_SHADOW" && e.visible !== false && e.color);
       if (shadow && type !== "text") {

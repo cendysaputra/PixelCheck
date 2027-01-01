@@ -78,6 +78,8 @@ export interface DesignNode {
   opacity?: number;
   /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
   dynamicText?: boolean;
+  /** Filled with a gradient in Figma (background is then unset) */
+  gradient?: boolean;
   /** Figma cuts this text with an ellipsis too */
   truncated?: boolean;
   /** The text box has a fixed height in Figma; where in it the text sits */
