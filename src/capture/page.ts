@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import type { Browser, BrowserContext } from "playwright";
 import type { Viewport } from "../config/types.js";
-import { CaptureError } from "../errors.js";
+import { CaptureError, PixelCheckError } from "../errors.js";
 import type { PageElement, Rect } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
@@ -249,8 +249,14 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       failedClicks,
       imagesLoading: stillLoading,
     };
+  } catch (err) {
+    // Anything else the browser throws (the page crashed, a frame went away, a Playwright timeout) is
+    // a problem with this page: report it as this check's, so the other checks still run
+    if (err instanceof PixelCheckError) throw err;
+    const message = (err as Error)?.message?.split("\n")[0] ?? String(err);
+    throw new CaptureError(redact(`Capturing ${url} failed: ${message}`), /crash/i.test(message) ? "The page crashed the browser tab, often from running out of memory. Try root or a smaller viewport." : undefined);
   } finally {
-    await context?.close();
+    await context?.close().catch(() => undefined);
     if (!options.browser) await browser.close();
   }
 }
