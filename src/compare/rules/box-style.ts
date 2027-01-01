@@ -142,16 +142,19 @@ export const gapRule: Rule = (match, { tolerances }) => {
     if ((match.design.layoutMode === "vertical") !== pageVertical) return [];
   }
   const issues: Issue[] = [];
+  // Along a row the gap is column-gap, down a column row-gap; between the lines it is the other one
+  const rowLike = match.design.layoutMode ? match.design.layoutMode !== "vertical" : !(direction ?? "row").startsWith("column");
   const delta = got - want;
   const severity = classify(delta, tolerances.spacing);
   if (severity) {
-    issues.push(
-      issueFor(match, "spacing", severity, `Gap between items is ${formatPx(got)}, design says ${formatPx(want)}.`, {
+    issues.push({
+      ...issueFor(match, "spacing", severity, `Gap between items is ${formatPx(got)}, design says ${formatPx(want)}.`, {
         expected: want,
         actual: got,
         delta,
       }),
-    );
+      cssFix: `${rowLike ? "column-gap" : "row-gap"}: ${formatPx(want)};`,
+    });
   }
   // A wrapping stack also has a gap between its lines (row-gap of a wrapping row)
   const wantCross = match.design.crossSpacing;
@@ -160,13 +163,14 @@ export const gapRule: Rule = (match, { tolerances }) => {
     const d = gotCross - wantCross;
     const s = classify(d, tolerances.spacing);
     if (s) {
-      issues.push(
-        issueFor(match, "spacing", s, `Gap between lines of items is ${formatPx(gotCross)}, design says ${formatPx(wantCross)}.`, {
+      issues.push({
+        ...issueFor(match, "spacing", s, `Gap between lines of items is ${formatPx(gotCross)}, design says ${formatPx(wantCross)}.`, {
           expected: wantCross,
           actual: gotCross,
           delta: d,
         }),
-      );
+        cssFix: `${rowLike ? "row-gap" : "column-gap"}: ${formatPx(wantCross)};`,
+      });
     }
   }
   return issues;

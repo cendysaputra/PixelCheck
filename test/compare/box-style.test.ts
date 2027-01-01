@@ -98,6 +98,9 @@ describe("gapRule across lines", () => {
     expect(gapRule(pair(design, { gap: 24, crossGap: 32, flexDirection: "row" }), ctx)).toEqual([]);
     const [issue] = gapRule(pair(design, { gap: 24, crossGap: 16, flexDirection: "row" }), ctx);
     expect(issue?.message).toBe("Gap between lines of items is 16px, design says 32px.");
+    expect(issue?.cssFix).toBe("row-gap: 32px;");
+    expect(gapRule(pair(design, { gap: 16, crossGap: 32, flexDirection: "row" }), ctx)[0]?.cssFix).toBe("column-gap: 24px;");
+    expect(gapRule(pair({ itemSpacing: 24, layoutMode: "vertical" }, { gap: 16, flexDirection: "column" }), ctx)[0]?.cssFix).toBe("row-gap: 24px;");
   });
 });
 
