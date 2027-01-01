@@ -55,13 +55,40 @@ const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 1 };
 export function backdrops(design: DesignNode[], elements: PageElement[]): NonNullable<RuleContext["backdrop"]> {
   const nodes = new Map(design.map((n) => [n.id, n]));
   const els = new Map(elements.map((e) => [e.id, e]));
+  // Designers often paint a card with a rectangle placed under its content rather than a frame fill.
+  // In Figma a later layer paints over an earlier one, so earlier siblings that cover a layer count
+  // as behind it. (The page's stacking order is not its DOM order, so there only ancestors count.)
+  const order = new Map(design.map((n, i) => [n.id, i]));
+  const siblings = new Map<string | null, DesignNode[]>();
+  for (const n of design) {
+    const list = siblings.get(n.parentId) ?? [];
+    list.push(n);
+    siblings.set(n.parentId, list);
+  }
+  const covers = (outer: DesignNode["box"], inner: DesignNode["box"]) =>
+    outer.x <= inner.x + 0.5 && outer.y <= inner.y + 0.5 && outer.x + outer.width >= inner.x + inner.width - 0.5 && outer.y + outer.height >= inner.y + inner.height - 0.5;
+  const belowSiblings = (n: DesignNode, behind: RGBA): RGBA => {
+    let value = behind;
+    const mine = order.get(n.id) ?? 0;
+    for (const s of siblings.get(n.parentId) ?? []) {
+      if ((order.get(s.id) ?? 0) >= mine) break;
+      if (s.background && s.type !== "text" && covers(s.box, n.box)) value = flatten(s.background, value);
+    }
+    return value;
+  };
   const memo = new Map<string, RGBA>();
-  const under = <T extends { parentId: string | null; background?: RGBA }>(key: string, item: T | undefined, parentOf: (id: string) => T | undefined, seen = 0): RGBA => {
+  const under = <T extends { id: string; parentId: string | null; background?: RGBA }>(
+    key: string,
+    item: T | undefined,
+    parentOf: (id: string) => T | undefined,
+    seen = 0,
+  ): RGBA => {
     if (!item || seen > 100) return WHITE;
     const hit = memo.get(key);
     if (hit) return hit;
     const parent = item.parentId ? parentOf(item.parentId) : undefined;
-    const behind = parent ? under(`${key.slice(0, 2)}${item.parentId}`, parent, parentOf, seen + 1) : WHITE;
+    let behind = parent ? under(`${key.slice(0, 2)}${item.parentId}`, parent, parentOf, seen + 1) : WHITE;
+    if (key.startsWith("d:")) behind = belowSiblings(item as unknown as DesignNode, behind);
     const value = item.background ? flatten(item.background, behind) : behind;
     memo.set(key, value);
     return value;
@@ -70,7 +97,11 @@ export function backdrops(design: DesignNode[], elements: PageElement[]): NonNul
     if (side === "design") {
       const n = match.design;
       const parent = n.parentId ? nodes.get(n.parentId) : undefined;
-      const behind = parent ? under(`d:${parent.id}`, parent, (id) => nodes.get(id)) : WHITE;
+      let behind = memo.get(`b:${n.id}`);
+      if (!behind) {
+        behind = belowSiblings(n, parent ? under(`d:${parent.id}`, parent, (id) => nodes.get(id)) : WHITE);
+        memo.set(`b:${n.id}`, behind);
+      }
       return own && n.background ? flatten(n.background, behind) : behind;
     }
     const e = match.element;

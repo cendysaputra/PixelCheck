@@ -97,4 +97,18 @@ describe("colours over what is behind them", () => {
     const match: Match = { design: card, element: cardEl, score: 1, method: "geometry" };
     expect(backgroundRule(match, { ...ctx, backdrop })).toEqual([]);
   });
+
+  it("counts a rectangle placed under the text as behind it", () => {
+    const frame = designNode({ id: "1:1", depth: 0, parentId: null, box: { x: 0, y: 0, width: 800, height: 600 } });
+    // The card's dark fill is a rectangle painted before the title, not a fill on a frame around it
+    const card = designNode({ id: "2:1", type: "shape", parentId: "1:1", box: { x: 0, y: 0, width: 400, height: 200 }, background: rgb(0, 0, 0) });
+    const title = designNode({ id: "2:2", type: "text", text: "Hi", parentId: "1:1", box: { x: 20, y: 20, width: 100, height: 30 }, color: rgb(179, 179, 179) });
+    // A rectangle painted after the title is in front of it, not behind
+    const later = designNode({ id: "2:3", type: "shape", parentId: "1:1", box: { x: 0, y: 0, width: 400, height: 200 }, background: rgb(255, 0, 0) });
+    const hero = element({ id: "e1", parentId: null, background: rgb(0, 0, 0) });
+    const h1 = element({ id: "e2", parentId: "e1", text: "Hi", color: rgb(255, 255, 255, 0.7) });
+    const backdrop = backdrops([frame, card, title, later], [hero, h1]);
+    expect(backdrop({ design: title, element: h1, score: 1, method: "text" }, "design", false)).toEqual(rgb(0, 0, 0));
+    expect(textColorRule({ design: title, element: h1, score: 1, method: "text" }, { ...ctx, backdrop })).toEqual([]);
+  });
 });
