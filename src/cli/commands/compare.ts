@@ -72,7 +72,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   const written = writeReports(run, config.outDir, config.formats);
   // Workflow commands must go to stdout to be picked up; on by flag, or by default inside GitHub Actions
   const annotate = !values["no-annotations"] && (values.annotations ?? io.env.GITHUB_ACTIONS === "true");
-  if (annotate) io.stdout(toGithubAnnotations(run));
+  if (annotate) io.stdout(toGithubAnnotations(run, { failOnlyNew: values["fail-on-new"] }));
   if (values.quiet) {
     const t = run.totals;
     io.stdout(`${t.checks} checks, ${t.failed} failed, ${t.notRun ? `${t.notRun} could not run, ` : ""}${t.errors} errors, ${t.warnings} warnings\n`);

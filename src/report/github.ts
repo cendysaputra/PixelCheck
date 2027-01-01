@@ -4,6 +4,8 @@ import type { RunReport } from "./types.js";
 export interface AnnotationOptions {
   /** Most annotations to print; GitHub shows 10 of each kind per step and 50 per job */
   max?: number;
+  /** --fail-on-new: only new issues fail the run, so only they are errors */
+  failOnlyNew?: boolean;
 }
 
 /** Escaping for the message part of a workflow command */
@@ -29,12 +31,21 @@ export function toGithubAnnotations(run: RunReport, options: AnnotationOptions =
   const issues = run.checks.flatMap((check) =>
     check.issues
       .filter((i) => atLeast(i.severity, "warning"))
-      .map((i) => ({ check: check.name, issue: i, fails: run.failOn !== "never" && atLeast(i.severity, run.failOn) })),
+      .map((i) => ({
+        check: check.name,
+        issue: i,
+        fails: run.failOn !== "never" && atLeast(i.severity, run.failOn) && (!options.failOnlyNew || i.isNew === true),
+      })),
   );
-  issues.sort((a, b) => Number(b.fails) - Number(a.fails) || (a.issue.severity === "error" ? -1 : 1) - (b.issue.severity === "error" ? -1 : 1));
+  issues.sort(
+    (a, b) =>
+      Number(b.fails) - Number(a.fails) ||
+      Number(b.issue.isNew === true) - Number(a.issue.isNew === true) ||
+      (a.issue.severity === "error" ? -1 : 1) - (b.issue.severity === "error" ? -1 : 1),
+  );
   for (const { check, issue, fails } of issues) {
     const level = fails ? "error" : "warning";
-    const where = issue.designNodeName ? `: ${issue.designNodeName}` : "";
+    const where = `${issue.isNew ? " (new)" : ""}${issue.designNodeName ? `: ${issue.designNodeName}` : ""}`;
     lines.push(`::${level} title=${property(`PixelCheck ${check}${where}`)}::${data(issue.message)}`);
   }
   // Notes last, as notices: they explain issues (a font fell back, a login page) but fail nothing

@@ -33,4 +33,12 @@ describe("toGithubAnnotations", () => {
     expect(lines).toHaveLength(3);
     expect(lines[2]).toBe("::notice title=PixelCheck landing::The page threw 1 JavaScript error while loading.");
   });
+
+  it("puts new issues first and, with --fail-on-new, makes only them errors", () => {
+    const issues = SAMPLE_ISSUES.slice(0, 2).map((i) => ({ ...i, severity: "error" as const, isNew: i.kind === "radius" }));
+    const run = buildRunReport([sampleCheck({ issues })], "error", "0.1.0");
+    expect(toGithubAnnotations(run).split("\n")[0]).toBe("::error title=PixelCheck landing (new)%3A CTA <primary>::Corner radius is 6px, design has 8px.");
+    const lines = toGithubAnnotations(run, { failOnlyNew: true }).split("\n").filter(Boolean);
+    expect(lines.map((l) => l.slice(0, l.indexOf(" ")))).toEqual(["::error", "::warning"]);
+  });
 });
