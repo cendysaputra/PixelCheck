@@ -44,6 +44,7 @@ Fixes from the review on 1 January 2027:
 - Logs and reports also hide the signature and credentials of signed S3, Google Cloud Storage and Azure URLs, and OAuth tokens in a URL's query or fragment.
 - Every kind of dash (non-breaking hyphen, figure dash, horizontal bar) and the minus sign match a plain hyphen in copy.
 - Colours written as `color()` in a98-rgb, prophoto-rgb, rec2020, xyz, xyz-d65 and xyz-d50 are read, not skipped.
+- On right-to-left pages, text-align start and end are read as right and left; `-webkit-center` and `-moz-center` (from `<center>` and `<th>`) are read as centre.
 
 Fixes from the review on 21 December 2026:
 
