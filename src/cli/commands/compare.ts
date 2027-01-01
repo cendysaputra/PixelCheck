@@ -167,6 +167,9 @@ async function runOnce(
     const html = written.find((p) => p.endsWith("report.html"));
     const shown = html ?? config.outDir;
     io.stdout(`Report: ${relative(io.cwd, shown) || shown}\n`);
+    const css = written.find((p) => p.endsWith("fixes.css"));
+    const fixes = run.checks.reduce((n, c) => n + c.issues.filter((i) => i.cssFix && !i.accepted).length, 0);
+    if (css && fixes > 0) io.stdout(`CSS for ${fixes} issue${fixes === 1 ? "" : "s"}: ${relative(io.cwd, css) || css}\n`);
   }
   // While watching, the report opens once; the browser tab can be reloaded after each run
   if (values.open && first) {

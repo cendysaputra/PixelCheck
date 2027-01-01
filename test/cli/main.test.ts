@@ -56,6 +56,12 @@ describe("main", () => {
     expect(readFileSync(join(dir, "pixelcheck-report", "report.md"), "utf8")).toContain("Hero Copy");
   });
 
+  it("points to fixes.css when it was written", async () => {
+    const io = memoryIO(dir);
+    await main(["compare", "--url", "http://localhost:3000", "--design", "landing.json", "--format", "html,css", "--out", "with-css"], io, { capture });
+    expect(io.out()).toMatch(/CSS for \d+ issues?: with-css[\\/]fixes\.css\n/);
+  });
+
   it("passes with failOn never and treats bare flags as compare", async () => {
     const io = memoryIO(dir);
     const code = await main(["--url", "http://localhost:3000", "--design", "landing.json", "--fail-on", "never", "-o", "out2"], io, { capture });
