@@ -197,3 +197,14 @@ describe("text-align and writing direction", () => {
     expect(el.textStyle?.textAlign).toBe("right");
   });
 });
+
+describe("shadows and radii with exponent numbers", () => {
+  it("reads a shadow whose lengths use an exponent", () => {
+    expect(parseBoxShadow("rgba(0, 0, 0, 0.2) 1e-06px 4px 6px 0px")).toMatchObject({ y: 4, blur: 6, spread: 0 });
+  });
+
+  it("reads a percent radius with an exponent", () => {
+    const el = parseElement(rawElement({ box: { x: 0, y: 0, width: 40, height: 40 }, styles: { borderTopLeftRadius: "5e1%" } }));
+    expect(el.borderRadius).toBe(20);
+  });
+});
