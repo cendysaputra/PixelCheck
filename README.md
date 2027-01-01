@@ -176,6 +176,8 @@ See [examples/api.mjs](examples/api.mjs).
 
 ## Good to know
 
+When results look wrong, [docs/troubleshooting.md](docs/troubleshooting.md) goes from the symptom to the setting that fixes it.
+
 - Fonts: if the page falls back to another font (a web font that did not load, or one not installed on a CI machine), PixelCheck reports a font family mismatch. That is on purpose.
 - The pixel diff is the bluntest check. Text renders differently in Figma and in Chromium, so a few percent of difference is normal; `visual.maxDiffPercent` defaults to 5.
 - Layers hidden in Figma, masks and layers matching `ignoreLayers` are skipped. Decorative vectors are not compared as boxes.
