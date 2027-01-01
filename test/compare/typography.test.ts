@@ -94,4 +94,10 @@ describe("typographyRule", () => {
     expect(kinds(m)).toEqual(["font-size:error", "font-weight:error"]);
     expect(kinds({ ...m, design: { ...m.design, mixedStyle: ["fontWeight"] } })).toEqual(["font-size:error"]);
   });
+
+  it("compares small caps", () => {
+    expect(kinds(pair({ smallCaps: true }, { smallCaps: false }))).toEqual(["text-transform:warning"]);
+    expect(kinds(pair({ smallCaps: true }, { smallCaps: true }))).toEqual([]);
+    expect(kinds(pair({}, {}))).toEqual([]);
+  });
 });

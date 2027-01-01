@@ -37,6 +37,8 @@ export interface TextStyle {
   italic?: boolean;
   /** Underline or strike-through */
   textDecoration?: "none" | "underline" | "line-through";
+  /** Small capitals (Figma's Small caps, CSS font-variant-caps) */
+  smallCaps?: boolean;
 }
 
 export interface Padding {

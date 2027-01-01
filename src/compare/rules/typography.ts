@@ -131,5 +131,16 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
+  // Small caps change how the letters look, like a transform does
+  if (!mixed.has("textTransform") && (want.smallCaps ?? false) !== (got.smallCaps ?? false)) {
+    issues.push(
+      issueFor(match, "text-transform", "warning", want.smallCaps ? "Text is in normal capitals, design uses small caps." : "Text is in small caps, design uses normal capitals.", {
+        expected: want.smallCaps ? "small-caps" : "normal",
+        actual: got.smallCaps ? "small-caps" : "normal",
+        box,
+      }),
+    );
+  }
+
   return issues;
 };

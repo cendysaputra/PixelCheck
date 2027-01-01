@@ -70,6 +70,12 @@ describe("helpers", () => {
 });
 
 describe("toTextStyle decoration", () => {
+  it("reads Figma small caps", () => {
+    expect(toTextStyle({ textCase: "SMALL_CAPS" }).smallCaps).toBe(true);
+    expect(toTextStyle({ textCase: "SMALL_CAPS_FORCED" }).smallCaps).toBe(true);
+    expect(toTextStyle({ textCase: "UPPER" }).smallCaps).toBe(false);
+  });
+
   it("reads Figma underline and strikethrough", () => {
     expect(toTextStyle({ textDecoration: "UNDERLINE" }).textDecoration).toBe("underline");
     expect(toTextStyle({ textDecoration: "STRIKETHROUGH" }).textDecoration).toBe("line-through");

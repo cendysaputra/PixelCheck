@@ -21,6 +21,7 @@ export interface RawStyles {
   textTransform: string;
   /** text-decoration-line; optional for older captures */
   textDecorationLine?: string;
+  fontVariantCaps?: string;
   textAlign: string;
   borderTopLeftRadius: string;
   /** Other corners; optional for older captures */

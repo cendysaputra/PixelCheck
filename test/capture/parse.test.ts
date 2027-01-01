@@ -16,12 +16,19 @@ describe("parseTextStyle", () => {
       textTransform: "none",
       italic: false,
       textDecoration: "none",
+      smallCaps: false,
     });
   });
 
   it("maps alignment, transform and italic", () => {
     const s = parseTextStyle({ ...BASE_STYLES, textAlign: "center", textTransform: "uppercase", fontStyle: "italic" });
     expect(s).toMatchObject({ textAlign: "center", textTransform: "uppercase", italic: true });
+  });
+
+  it("reads small caps from font-variant-caps", () => {
+    expect(parseTextStyle({ ...BASE_STYLES, fontVariantCaps: "small-caps" }).smallCaps).toBe(true);
+    expect(parseTextStyle({ ...BASE_STYLES, fontVariantCaps: "all-small-caps" }).smallCaps).toBe(true);
+    expect(parseTextStyle({ ...BASE_STYLES, fontVariantCaps: "normal" }).smallCaps).toBe(false);
   });
 });
 

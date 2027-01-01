@@ -65,6 +65,7 @@ export function toTextStyle(style: FigmaTypeStyle): TextStyle {
     textTransform: (style.textCase && TEXT_CASE[style.textCase]) || "none",
     italic: style.italic ?? false,
     textDecoration: style.textDecoration === "UNDERLINE" ? "underline" : style.textDecoration === "STRIKETHROUGH" ? "line-through" : "none",
+    smallCaps: style.textCase === "SMALL_CAPS" || style.textCase === "SMALL_CAPS_FORCED",
   };
 }
 
