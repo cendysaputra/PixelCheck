@@ -107,6 +107,7 @@ Then `npx pixelcheck compare` runs every check, or `--only pricing` runs one. `$
 | `pixelcheck snapshot --figma <link> --out designs/home.json` | Saves a frame (layers and render) so checks run without a token |
 | `pixelcheck snapshot --all` | Refreshes the snapshot of every check that has both `figma` and `design` |
 | `pixelcheck init [--url <page> --figma <link>]` | Writes a starter `pixelcheck.config.json`, with the first check filled in |
+| `pixelcheck report --from a/report.json --from b/report.json` | Writes reports again from report.json files, merging several runs into one |
 | `pixelcheck doctor` | Checks Node, the Chromium download, the Figma token and the config file, and says what to fix |
 
 `pixelcheck <command> --help` lists the options. Exit codes: 0 passed, 1 a check failed at `failOn`, 2 bad options or config, 3 Figma or the browser failed, 130 stopped with Ctrl+C (the report still holds the checks that finished).
