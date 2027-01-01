@@ -4,6 +4,30 @@
 
 First version.
 
+Added on 1 January 2027:
+
+- `variants` runs one check at several sizes (desktop and mobile) against their own frames, each as its own check.
+- `--baseline <report.json>` marks issues that are new since an earlier run; `--fail-on-new` fails only on those. The HTML, Markdown and GitHub reports show them first.
+- `accept` in a check turns known, agreed differences into info with a reason, so they stop failing the run.
+- `failOn` per check, `retries` for pages that fail to load now and then, and `timezone`, `block` (analytics and chat scripts) and `cookies` (a consent cookie) per check.
+- `hidePresets` hides WordPress, cookie banner and chat widget elements in one word; the WordPress admin bar leaves no gap when removed.
+- `pixelcheck report` joins the JSON reports of split runs into one set of reports; `pixelcheck cache` shows or clears the Figma cache.
+- `report.schema.json` describes the JSON report.
+- HTML report: a close-up of each issue, a Swipe view, search, how layers were paired, and the areas where the pixels differ most.
+- New checks: text alignment, small caps, letter case in copy (as a warning), and fonts that failed to load.
+- Layers can be paired by Figma node id (`data-figma="12:34"`); Figma frames load in parallel.
+
+Fixes from the review on 1 January 2027:
+
+- Centred and right-aligned text is compared where the words are, not by the left edge of a wide Figma text box.
+- Padding counts the page's border (CSS padding starts inside it) and, with "strokes included in layout", the Figma stroke.
+- See-through colours are judged over what is behind them; a see-through fill over another fill is flattened.
+- Mixed text styles (one bold word) no longer give false font and colour issues.
+- Figma text outlines are not read as borders; per-side stroke weights are read.
+- Percent corner radius, the gap of a stack laid out on the other axis, and the spacing between neighbours are measured correctly.
+- Selectors in the report name one element, and the page's own coordinates start at the top-left of the document.
+- Position messages read "further right" and "further left".
+
 Fixes from the review on 21 December 2026:
 
 - Ctrl+C stops after the running checks and still writes the report (Playwright's own SIGINT handler is off).
