@@ -256,4 +256,12 @@ describe("assertValidConfig", () => {
       'Check "home": timezone "Jakarta" is not a time zone like "Asia/Jakarta" or "UTC".',
     ]);
   });
+
+  it("checks cookies", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, cookies: { consent: "yes" } }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, cookies: { "bad name": "x", ok: "a;b" } }] }))).toEqual([
+      'Check "home": cookie name "bad name" is not valid.',
+      'Check "home": cookie ok must not contain ; or a line break.',
+    ]);
+  });
 });

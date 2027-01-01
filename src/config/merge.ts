@@ -58,7 +58,7 @@ export function applyDefaults<T extends CheckDefaults | CheckConfig>(check: T, d
   }
   // Accepted differences from defaults and from the check both hold
   if (Array.isArray(defaults.accept) && Array.isArray(check.accept)) out.accept = [...defaults.accept, ...check.accept];
-  for (const key of ["headers", "selectors"] as const) {
+  for (const key of ["headers", "selectors", "cookies"] as const) {
     const a = defaults[key];
     const b = check[key];
     if (isPlainObject(a) && isPlainObject(b)) out[key] = { ...a, ...b };

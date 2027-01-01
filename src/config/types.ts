@@ -79,6 +79,8 @@ export interface CheckConfig {
   timezone?: string;
   /** Requests not made, by URL with *: analytics, chat scripts, ads */
   block?: string[];
+  /** Cookies set for the page's site before it loads, e.g. a consent cookie that keeps a banner away */
+  cookies?: Record<string, string>;
   /** Open as a phone: mobile user agent, touch, meta viewport */
   mobile?: boolean;
   /** Issue kinds skipped on this check, added to the top-level list */

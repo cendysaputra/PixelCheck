@@ -827,6 +827,13 @@
             "minLength": 1
           },
           "description": "Requests the browser does not make, by URL with * (e.g. \"*googletagmanager.com*\", \"*.hotjar.com/*\"): analytics, chat and ad scripts that slow the page down or paint over it. The page itself is never blocked."
+        },
+        "cookies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Cookies set for the page's site before it loads, name to value; for example the consent cookie of a cookie plugin, so its banner never shows. For a login, use storageState."
         }
       }
     },
@@ -1596,6 +1603,13 @@
                   "minLength": 1
                 },
                 "description": "Requests the browser does not make, by URL with * (e.g. \"*googletagmanager.com*\", \"*.hotjar.com/*\"): analytics, chat and ad scripts that slow the page down or paint over it. The page itself is never blocked."
+              },
+              "cookies": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Cookies set for the page's site before it loads, name to value; for example the consent cookie of a cookie plugin, so its banner never shows. For a login, use storageState."
               }
             }
           }
@@ -1692,6 +1706,13 @@
             "minLength": 1
           },
           "description": "Requests the browser does not make, by URL with * (e.g. \"*googletagmanager.com*\", \"*.hotjar.com/*\"): analytics, chat and ad scripts that slow the page down or paint over it. The page itself is never blocked."
+        },
+        "cookies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Cookies set for the page's site before it loads, name to value; for example the consent cookie of a cookie plugin, so its banner never shows. For a login, use storageState."
         }
       },
       "anyOf": [

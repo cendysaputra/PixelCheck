@@ -186,6 +186,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "locale",
   "timezone",
   "block",
+  "cookies",
   "mobile",
   "tolerances",
   "disabledRules",
@@ -250,6 +251,15 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
     for (const [name, value] of Object.entries(headers as Record<string, string>)) {
       if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) out.push(`header name "${name}" is not valid.`);
       else if (/[\r\n]/.test(value)) out.push(`header ${name} must be on one line.`);
+    }
+  }
+  const cookies = check.cookies;
+  if (cookies !== undefined && (!cookies || typeof cookies !== "object" || Array.isArray(cookies) || Object.values(cookies).some((x) => typeof x !== "string"))) {
+    out.push("cookies must map cookie names to text values.");
+  } else if (cookies) {
+    for (const [name, value] of Object.entries(cookies as Record<string, string>)) {
+      if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) out.push(`cookie name "${name}" is not valid.`);
+      else if (/[;\r\n]/.test(value)) out.push(`cookie ${name} must not contain ; or a line break.`);
     }
   }
   if (check.mobile !== undefined && typeof check.mobile !== "boolean") out.push("mobile must be true or false.");

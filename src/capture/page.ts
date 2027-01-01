@@ -40,6 +40,8 @@ export interface CaptureOptions {
   timezone?: string;
   /** URL patterns (with *) of requests to refuse */
   block?: string[];
+  /** Cookies for the page's own site, name to value */
+  cookies?: Record<string, string>;
   /** Open as a phone */
   mobile?: boolean;
   /** Reuse open browser */
@@ -134,6 +136,9 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
         return headers ? route.continue({ headers: { ...route.request().headers(), ...headers } }) : route.continue();
       });
     }
+    const cookies = Object.entries(options.cookies ?? {});
+    // Only http(s) pages have a site to set cookies for
+    if (cookies.length > 0 && /^https?:/i.test(url)) await context.addCookies(cookies.map(([name, value]) => ({ name, value, url })));
     const page = await context.newPage();
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => {

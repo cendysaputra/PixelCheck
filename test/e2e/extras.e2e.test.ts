@@ -146,7 +146,8 @@ describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {
       try {
         const body = readFileSync(join(site, name.replace(/\.\./g, "")));
         res.writeHead(200, { "content-type": name.endsWith(".js") ? "text/javascript" : "text/html" });
-        res.end(body);
+        // Shows the cookies the browser sent, for the cookies test
+        res.end(name === "extras.html" ? body.toString().replace("</body>", `<p id="sent">Cookies ${req.headers.cookie ?? "none"}</p></body>`) : body);
       } catch {
         res.writeHead(404).end();
       }
@@ -163,5 +164,9 @@ describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {
     expect(blocked.elements.some((e) => e.text === "Tracker ran")).toBe(false);
     expect(blocked.title).toBe("Capture extras fixture");
   });
-});
 
+  it("sends the cookies set with cookies to the page's site", async () => {
+    const result = await capturePage(`${base}/extras.html`, { viewport: { width: 800, height: 600 }, cookies: { cookieyes_consent: "accepted" } });
+    expect(result.elements.some((e) => e.text === "Cookies cookieyes_consent=accepted")).toBe(true);
+  });
+});

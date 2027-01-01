@@ -97,6 +97,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     locale: check.locale,
     timezone: check.timezone,
     block: check.block,
+    cookies: check.cookies,
     mobile: check.mobile,
     browser: options.browser,
     logger: log,
