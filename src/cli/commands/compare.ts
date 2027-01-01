@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { withEnvFile } from "../../config/env-file.js";
 import { launchBrowser } from "../../capture/browser.js";
 import { ConfigError } from "../../errors.js";
+import { applyBaseline, readBaseline } from "../../report/baseline.js";
 import { toConsole } from "../../report/console.js";
 import { toGithubAnnotations } from "../../report/github.js";
 import { checkReportFailed } from "../../report/totals.js";
@@ -45,13 +47,15 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     return EXIT.ok;
   }
   if (values.token !== undefined && !values.quiet) io.stderr(TOKEN_FLAG_WARNING);
+  // Read before the run: the baseline is often last run's report.json, which this run overwrites
+  const baseline = values.baseline ? loadBaseline(resolve(io.cwd, values.baseline), logger) : undefined;
 
   const controller = new AbortController();
   const removeInterrupt = io.onInterrupt?.(() => {
     io.stderr("Stopping after the checks that are running; press Ctrl+C again to quit now.\n");
     controller.abort();
   });
-  const run = await runAll(config, {
+  const measured = await runAll(config, {
     capture: deps.capture,
     // PIXELCHECK_CHROMIUM may come from --env-file, which only this command's environment has
     launch: deps.launch ?? (io.env.PIXELCHECK_CHROMIUM ? () => launchBrowser({ executablePath: io.env.PIXELCHECK_CHROMIUM }) : undefined),
@@ -62,6 +66,7 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
     cacheDir: cacheDirFor(io),
     logger,
   }).finally(() => removeInterrupt?.());
+  const run = baseline ? applyBaseline(measured, baseline.checks, relative(io.cwd, baseline.path) || baseline.path, baseline.generatedAt) : measured;
 
   const written = writeReports(run, config.outDir, config.formats);
   // Workflow commands must go to stdout to be picked up; on by flag, or by default inside GitHub Actions
@@ -85,6 +90,24 @@ export async function compareCommand(args: string[], io: CliIO, deps: CompareDep
   if (run.stopped) return EXIT.interrupted;
   if (run.totals.notRun > 0) return EXIT.error;
   return run.checks.some((c) => checkReportFailed(c, run.failOn)) ? EXIT.failed : EXIT.ok;
+}
+
+/** An earlier report.json to compare with; a missing file (the first run) only warns */
+function loadBaseline(path: string, logger: ReturnType<typeof createLogger>) {
+  if (!existsSync(path)) {
+    logger.warn(`No baseline report at ${path}; every issue counts as new this time.`);
+    return { path, checks: new Map<string, Set<string>>(), generatedAt: undefined };
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
+  } catch (err) {
+    throw new ConfigError(`--baseline ${path} is not valid JSON: ${(err as Error).message}`);
+  }
+  const checks = readBaseline(json);
+  if (!checks) throw new ConfigError(`--baseline ${path} is not a PixelCheck report.json.`, "Point it at report.json from an earlier run (needs the json format).");
+  const generatedAt = typeof (json as { generatedAt?: unknown }).generatedAt === "string" ? (json as { generatedAt: string }).generatedAt : undefined;
+  return { path, checks, generatedAt };
 }
 
 /** What a run would do, without opening a browser or calling Figma */

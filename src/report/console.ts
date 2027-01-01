@@ -54,7 +54,8 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
     const shown = check.issues.filter((i) => atLeast(i.severity, min));
     for (const i of shown.slice(0, max)) {
       const where = i.designNodeName ? paint("bold", safe(i.designNodeName)) + " " : "";
-      lines.push(`  ${tag[i.severity]} ${where}${safe(i.message)}`);
+      const fresh = i.isNew ? paint("bold", "new ") : "";
+      lines.push(`  ${tag[i.severity]} ${fresh}${where}${safe(i.message)}`);
     }
     if (shown.length > max) lines.push(paint("dim", `  …and ${shown.length - max} more in the report`));
     const quiet = check.issues.length - shown.length;
@@ -62,6 +63,10 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
   }
 
   const t = run.totals;
+  if (run.baseline) {
+    const b = run.baseline;
+    lines.push("", `Compared with ${safe(b.file)}: ${paint(b.newIssues ? "yellow" : "green", `${b.newIssues} new`)}, ${paint(b.fixed ? "green" : "dim", `${b.fixed} fixed`)}` + (b.newChecks.length ? paint("dim", ` (new checks: ${b.newChecks.map(safe).join(", ")})`) : "") + ".");
+  }
   if (run.stopped) lines.push("", paint("yellow", `Stopped after ${t.checks} of ${run.stopped.planned} checks.`));
   lines.push(
     "",

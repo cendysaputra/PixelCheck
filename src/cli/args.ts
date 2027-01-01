@@ -27,6 +27,7 @@ export const COMPARE_OPTIONS = {
   "max-issues": { type: "string" },
   "show-info": { type: "boolean" },
   open: { type: "boolean" },
+  baseline: { type: "string" },
   quiet: { type: "boolean", short: "q" },
   verbose: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },

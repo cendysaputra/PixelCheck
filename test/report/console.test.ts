@@ -48,4 +48,16 @@ describe("toConsole", () => {
     expect(text).toContain("9/10 layers matched · 4.2s");
     expect(text).toContain("1 check, 1 failed, 1 error, 1 warning in 65s");
   });
+
+  it("marks new issues and sums up the comparison with a baseline", () => {
+    const base = sampleCheck();
+    const run = {
+      ...buildRunReport([{ ...base, issues: base.issues.map((i, n) => ({ ...i, isNew: n === 0 })) }], "error", "0.1.0"),
+      baseline: { file: "main/report.json", newIssues: 1, fixed: 2, newChecks: [] },
+    };
+    const text = toConsole(run);
+    expect(text).toContain("error   new Hero Copy Text color");
+    expect(text).toContain("warning CTA <primary>");
+    expect(text).toContain("Compared with main/report.json: 1 new, 2 fixed.");
+  });
 });

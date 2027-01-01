@@ -160,6 +160,24 @@ describe("main", () => {
     expect(noHtml.err()).toContain("--open needs the html report");
   });
 
+  it("compares with an earlier report.json given with --baseline", async () => {
+    const args = ["--url", "http://localhost:3000", "--design", "landing.json", "--out", "base", "--format", "json"];
+    const first = memoryIO(dir);
+    await main([...args, "--baseline", "base/report.json"], first, { capture });
+    expect(first.err()).toContain("No baseline report at");
+    expect(first.out()).toMatch(/Compared with base[\\/]report\.json: [1-9]\d* new, 0 fixed \(new checks: localhost-3000\)\./);
+
+    const second = memoryIO(dir);
+    await main([...args, "--baseline", "base/report.json"], second, { capture });
+    expect(second.out()).toMatch(/Compared with base[\\/]report\.json: 0 new, 0 fixed\./);
+    const report = JSON.parse(readFileSync(join(dir, "base", "report.json"), "utf8"));
+    expect(report.baseline).toMatchObject({ newIssues: 0, fixed: 0 });
+    expect(report.checks[0].issues.every((i: { isNew: boolean }) => i.isNew === false)).toBe(true);
+
+    writeFileSync(join(dir, "not-a-report.json"), '{"hello":1}');
+    expect(await main([...args, "--baseline", "not-a-report.json"], memoryIO(dir), { capture })).toBe(2);
+  });
+
   it("suggests the command that was meant", async () => {
     const io = memoryIO(dir);
     expect(await main(["comapre"], io)).toBe(2);
