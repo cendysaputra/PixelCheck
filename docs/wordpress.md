@@ -7,28 +7,25 @@ Most of what makes a WordPress page hard to compare is not the layout but what l
 ```json
 {
   "defaults": {
-    "hide": ["#wpadminbar", ".elementor-popup-modal", "#cookie-law-info-bar", ".cmplz-cookiebanner", ".chat-widget"],
+    "hidePresets": ["wordpress", "cookie-banners", "chat-widgets"],
+    "hide": [".elementor-popup-modal"],
     "ignoreLayers": ["Annotations*", "Grid"]
   },
   "checks": [
     {
-      "name": "home-desktop",
+      "name": "home",
       "url": "${SITE_URL}/",
-      "figma": "${HOME_DESKTOP_FRAME}",
-      "viewport": { "width": 1440, "height": 900 },
-      "waitFor": ".swiper-initialized"
-    },
-    {
-      "name": "home-mobile",
-      "url": "${SITE_URL}/",
-      "figma": "${HOME_MOBILE_FRAME}",
-      "viewport": { "width": 390, "height": 844 }
+      "waitFor": ".swiper-initialized",
+      "variants": [
+        { "name": "desktop", "figma": "${HOME_DESKTOP_FRAME}", "viewport": { "width": 1440, "height": 900 } },
+        { "name": "mobile", "figma": "${HOME_MOBILE_FRAME}", "viewport": { "width": 390, "height": 844 }, "mobile": true }
+      ]
     }
   ]
 }
 ```
 
-The class names in `hide` are examples from common plugins. Open the page in DevTools and copy the selectors your site actually uses.
+`hidePresets` covers the admin bar, the consent banners of common cookie plugins (CookieYes, Complianz, Cookie Notice, GDPR Cookie Compliance, Borlabs, Cookiebot, OneTrust and others) and chat bubbles and WhatsApp buttons (Join.chat, WP Social Chat, Tidio, Crisp, Tawk.to and others). For anything else, open the page in DevTools and add the selectors your site uses to `hide`. This runs `home-desktop` and `home-mobile` from one check.
 
 ## Things that trip up a comparison
 
@@ -40,7 +37,7 @@ The class names in `hide` are examples from common plugins. Open the page in Dev
 
 **Lazy images.** Native `loading="lazy"` and most lazy-load plugins load during the scroll, and PixelCheck waits a few seconds for them to finish. A placeholder that never swaps shows as an image box with the wrong background, and an image that fails to load is reported as a broken image.
 
-**The admin bar.** Capture runs logged out, so `#wpadminbar` is usually absent. Hiding it costs nothing and protects against a staging site that forces it, or a run with a saved login.
+**The admin bar.** Capture runs logged out, so `#wpadminbar` is usually absent, but a saved login (`storageState`) brings it back. WordPress then moves the whole page down 32px (46px on phones). The `wordpress` preset, or `"remove": ["#wpadminbar"]`, takes the bar out and gives that room back; `hide` would leave the gap.
 
 **Screen-reader text.** Themes print "Skip to content" and similar labels with the `screen-reader-text` class. PixelCheck skips text clipped this way, so it never pairs with a design layer.
 
@@ -56,7 +53,7 @@ For basic auth set in the hosting panel, use `auth` instead. Both are described 
 
 **Prices, dates and stock.** WooCommerce prices and post dates change; list those layers in `dynamicText` so only their style is compared.
 
-**Breakpoints.** Elementor's default breakpoints are 767px and 1024px. A 768px tablet frame sits just inside the tablet range, which is what you want. Make one check per frame, each with its own `viewport`.
+**Breakpoints.** Elementor's default breakpoints are 767px and 1024px. A 768px tablet frame sits just inside the tablet range, which is what you want. Give each frame its own variant with its own `viewport`.
 
 ## Pointing at one section
 

@@ -74,6 +74,7 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `root` | CSS selector of the element that matches the frame, when the frame is one section of the page |
 | `viewport` | `{ "width": 1440, "height": 900 }`; defaults to the frame width and 900px |
 | `hide` | CSS selectors hidden before capture: cookie banners, chat widgets, admin bars |
+| `hidePresets` | Ready-made lists: `wordpress` (removes the admin bar and the gap it leaves), `cookie-banners` (common consent tools and plugins), `chat-widgets` (chat bubbles and WhatsApp buttons) |
 | `remove` | CSS selectors taken out of the layout before capture (`display: none`), for bars that push the page down and are not in the design |
 | `ignore` | CSS selectors whose elements are never compared (they still show in screenshots) |
 | `ignoreLayers` | Figma layer names to skip; `*` matches anything, e.g. `"Annotations/*"` |
@@ -137,7 +138,8 @@ This runs `home-desktop` and `home-mobile`. A variant's options are laid over th
 ```json
 {
   "defaults": {
-    "hide": ["#cookie-banner", "#wpadminbar"],
+    "hidePresets": ["wordpress", "cookie-banners"],
+    "hide": ["#cookie-banner"],
     "auth": { "username": "qa", "password": "${STAGING_PASSWORD}" }
   },
   "checks": [
@@ -147,7 +149,7 @@ This runs `home-desktop` and `home-mobile`. A variant's options are laid over th
 }
 ```
 
-A check's own value wins (a check's `click` list replaces the default one, since the order matters). The lists `hide`, `remove`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
+A check's own value wins (a check's `click` list replaces the default one, since the order matters). The lists `hide`, `remove`, `hidePresets`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
 
 ## Sharing settings between sites
 

@@ -92,8 +92,8 @@ Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke
 - **Banyak "font family" beda:** font di halaman tidak ter-load (fallback ke font lain). Pastikan web font benar-benar dimuat.
 - **Elemen dilaporkan hilang padahal ada:** beri atribut `data-figma="Nama Layer"` di elemen itu, atau petakan di config: `"selectors": { "Nama Layer": ".class-nya" }`. Detailnya di [matching.md](matching.md).
 - **Semua posisi geser ke samping:** lebar browser beda dengan lebar frame. Samakan dengan `--viewport 1440x900`, atau pakai `root`.
-- **Banner cookie atau pop-up ikut terhitung:** masukkan selector-nya ke `hide`.
-- **Admin bar WordPress atau strip pengumuman mendorong halaman ke bawah:** pakai `remove`, bukan `hide`, supaya ruangnya ikut hilang.
+- **Banner cookie atau pop-up ikut terhitung:** pakai `"hidePresets": ["cookie-banners", "chat-widgets"]` (plugin cookie umum, tombol WhatsApp, chat), dan selector lain masukkan ke `hide`.
+- **Admin bar WordPress atau strip pengumuman mendorong halaman ke bawah:** pakai preset `wordpress` atau `remove`, bukan `hide`, supaya ruangnya ikut hilang.
 - **Tab, accordion, atau menu yang di desain terbuka:** isi `"click": ["#tab-harga"]` supaya diklik dulu sebelum dicek.
 - **Frame mobile:** pakai `"mobile": true` dengan `"viewport": { "width": 390, "height": 844 }`.
 - **Satu halaman punya frame desktop dan mobile:** cukup satu check dengan `"variants"`, masing-masing berisi `name`, `figma`, dan `viewport`-nya. Hasilnya jadi dua check, misalnya `home-desktop` dan `home-mobile`.
