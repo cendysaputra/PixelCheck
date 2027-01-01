@@ -23,10 +23,23 @@ function topPaint(paints: FigmaPaint[] | undefined): FigmaPaint | undefined {
   return undefined;
 }
 
+/**
+ * The colour a stack of paints shows. A see-through solid on top (a 10% black tint over white) is mixed
+ * with the solid fills under it, the way Figma draws them; a gradient or image on top gives no colour.
+ */
 export function solidColor(paints: FigmaPaint[] | undefined): RGBA | undefined {
   const p = topPaint(paints);
   if (!p || p.type !== "SOLID" || !p.color) return undefined;
-  return fromFigmaColor(p.color, p.opacity ?? 1);
+  let color = fromFigmaColor(p.color, p.opacity ?? 1);
+  if (color.a >= 1 || !paints) return color;
+  const below = paints.slice(0, paints.lastIndexOf(p));
+  const under = solidColor(below);
+  if (!under) return color;
+  // Source-over: this paint over the colour of the paints below it
+  const a = color.a + under.a * (1 - color.a);
+  const mix = (c: number, u: number) => Math.round((c * color.a + u * under.a * (1 - color.a)) / a);
+  color = { r: mix(color.r, under.r), g: mix(color.g, under.g), b: mix(color.b, under.b), a: Math.round(a * 1000) / 1000 };
+  return color;
 }
 
 function mapType(node: FigmaNode): DesignNodeType {

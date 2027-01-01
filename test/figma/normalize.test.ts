@@ -54,6 +54,15 @@ describe("normalizeFrame", () => {
 });
 
 describe("helpers", () => {
+  it("solidColor mixes a see-through top paint with the fills under it", () => {
+    const white = { type: "SOLID" as const, color: { r: 1, g: 1, b: 1, a: 1 } };
+    const tint = { type: "SOLID" as const, color: { r: 0, g: 0, b: 0, a: 1 }, opacity: 0.1 };
+    expect(solidColor([white, tint])).toEqual({ r: 230, g: 230, b: 230, a: 1 });
+    // Nothing solid underneath: the tint keeps its own transparency
+    expect(solidColor([tint])).toEqual({ r: 0, g: 0, b: 0, a: 0.1 });
+    expect(solidColor([{ type: "IMAGE" }, tint])).toEqual({ r: 0, g: 0, b: 0, a: 0.1 });
+  });
+
   it("solidColor uses the top-most visible paint", () => {
     expect(
       solidColor([
