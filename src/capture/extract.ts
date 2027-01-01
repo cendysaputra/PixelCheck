@@ -184,6 +184,15 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     return best;
   };
 
+  // Text cut off by its own box: overflow hidden or clip, an ellipsis, or a line clamp, with more to show
+  const isClipped = (el: HTMLElement, style: CSSStyleDeclaration): boolean => {
+    if (!el.clientWidth || !el.clientHeight) return false;
+    const hides = (v: string) => v === "hidden" || v === "clip";
+    const clamp = style.getPropertyValue("-webkit-line-clamp");
+    const cuts = hides(style.overflowX) || hides(style.overflowY) || style.textOverflow === "ellipsis" || (clamp !== "" && clamp !== "none");
+    return cuts && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2);
+  };
+
   // Screen-reader-only text (WordPress .screen-reader-text, Tailwind sr-only): clipped to nothing on screen
   const isVisuallyHidden = (style: CSSStyleDeclaration, rect: DOMRect): boolean => {
     if (rect.width > 2 || rect.height > 2) return false;
@@ -289,6 +298,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
         },
         figmaHint: el.getAttribute("data-figma"),
         brokenImage: tag === "img" && (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth === 0,
+        clipped: text ? isClipped(el as HTMLElement, style) : undefined,
         stretchedFrom:
           tag === "img" && (el as HTMLImageElement).naturalWidth > 0 && style.objectFit === "fill"
             ? { width: (el as HTMLImageElement).naturalWidth, height: (el as HTMLImageElement).naturalHeight }

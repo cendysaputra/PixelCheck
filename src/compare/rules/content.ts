@@ -35,6 +35,19 @@ export const textContentRule: Rule = (match) => {
   ];
 };
 
+/** Clipped text rule: the page cuts off text that the design shows whole */
+export const clippedTextRule: Rule = (match) => {
+  const { design, element } = match;
+  if (design.type !== "text" || !element.clipped || design.truncated) return [];
+  return [
+    issueFor(match, "text-content", "warning", `Text is cut off on the page: "${truncate(element.text ?? "", 60)}" does not fit its box, while the design shows it whole.`, {
+      expected: design.text,
+      actual: "cut off",
+      box: pageBox(match),
+    }),
+  ];
+};
+
 /** Missing layer issues */
 export function missingIssues(unmatched: DesignNode[]): Issue[] {
   return unmatched.map((node) => ({

@@ -78,6 +78,8 @@ export interface DesignNode {
   opacity?: number;
   /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
   dynamicText?: boolean;
+  /** Figma cuts this text with an ellipsis too */
+  truncated?: boolean;
   /** Text style properties that change within the layer (one bold word, a coloured link); not compared */
   mixedStyle?: MixedStyleProperty[];
   shadow?: Shadow;
@@ -102,6 +104,8 @@ export interface PageElement {
   shadow?: Shadow;
   /** An <img> that failed to load */
   brokenImage?: boolean;
+  /** Text that its box cuts off on the page */
+  clipped?: boolean;
   /** Picture size of an <img> that object-fit: fill stretches to its box */
   stretchedFrom?: { width: number; height: number };
   /** Painted by background-image rather than a colour */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokenImageRule, missingIssues, stretchedImageRule, textContentRule } from "../../src/compare/rules/content.js";
+import { brokenImageRule, clippedTextRule, missingIssues, stretchedImageRule, textContentRule } from "../../src/compare/rules/content.js";
 import type { Match } from "../../src/types.js";
 import { designNode, element, textStyle } from "../helpers/page.js";
 
@@ -80,5 +80,19 @@ describe("stretchedImageRule", () => {
     expect(stretchedImageRule(img(400, 400, { width: 800, height: 800 }), ctx)).toEqual([]);
     expect(stretchedImageRule(img(401, 400, { width: 800, height: 800 }), ctx)).toEqual([]);
     expect(stretchedImageRule(img(400, 200), ctx)).toEqual([]);
+  });
+});
+
+describe("clippedTextRule", () => {
+  it("reports text the page cuts off, unless Figma cuts it too", () => {
+    const m: Match = {
+      design: designNode({ type: "text", text: "A long product name that wraps" }),
+      element: element({ text: "A long product name that wraps", clipped: true }),
+      score: 1,
+      method: "text",
+    };
+    expect(clippedTextRule(m, ctx)).toEqual([expect.objectContaining({ kind: "text-content", severity: "warning", actual: "cut off" })]);
+    expect(clippedTextRule({ ...m, design: { ...m.design, truncated: true } }, ctx)).toEqual([]);
+    expect(clippedTextRule({ ...m, element: { ...m.element, clipped: undefined } }, ctx)).toEqual([]);
   });
 });

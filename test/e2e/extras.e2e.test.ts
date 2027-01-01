@@ -150,6 +150,12 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(stretched[0]?.stretchedFrom).toEqual({ width: 40, height: 40 });
     expect(stretched[0]?.box.width).toBe(160);
   });
+
+  it("notes text that its box cuts off", async () => {
+    const { elements } = await capture();
+    expect(elements.find((e) => e.text === "A product name far too long for its card")?.clipped).toBe(true);
+    expect(elements.find((e) => e.text === "Short enough to fit")?.clipped).toBeUndefined();
+  });
 });
 
 describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {

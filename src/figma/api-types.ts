@@ -61,6 +61,8 @@ export interface FigmaNode {
   cornerRadius?: number;
   rectangleCornerRadii?: [number, number, number, number];
   characters?: string;
+  /** "ENDING" when Figma itself cuts the text with an ellipsis */
+  textTruncation?: "DISABLED" | "ENDING";
   style?: FigmaTypeStyle;
   /** Per character: 0 for the layer's own style, else a key of styleOverrideTable */
   characterStyleOverrides?: number[];

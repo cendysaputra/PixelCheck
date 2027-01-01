@@ -180,6 +180,12 @@ describe("normalizeFrame visibility", () => {
     expect(nodes[2]).toMatchObject({ borderWidth: 2, borderColor: { r: 255, g: 0, b: 0, a: 1 } });
   });
 
+  it("notes text that Figma cuts with an ellipsis", () => {
+    const nodes = normalizeFrame(frame([text("8:1", { textTruncation: "ENDING" }), text("8:2", {})]));
+    expect(nodes[1]?.truncated).toBe(true);
+    expect(nodes[2]?.truncated).toBeUndefined();
+  });
+
   it("counts the stroke in the padding only when strokes are included in layout", () => {
     const red = [{ type: "SOLID", color: { r: 1, g: 0, b: 0, a: 1 } }];
     const box = (id: string, included: boolean) => ({

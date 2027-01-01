@@ -134,6 +134,7 @@ export function parseElement(raw: RawElement): PageElement {
   if (Number.isFinite(opacity) && opacity < 1) el.opacity = opacity;
   if (raw.figmaHint) el.figmaHint = raw.figmaHint;
   if (raw.brokenImage) el.brokenImage = true;
+  if (raw.clipped) el.clipped = true;
   if (raw.stretchedFrom && raw.stretchedFrom.width > 0 && raw.stretchedFrom.height > 0) el.stretchedFrom = raw.stretchedFrom;
   return el;
 }

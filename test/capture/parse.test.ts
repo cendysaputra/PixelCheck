@@ -80,6 +80,11 @@ describe("parseElement", () => {
     expect(el.padding).toEqual({ top: 14, right: 0, bottom: 0, left: 24 });
   });
 
+  it("keeps whether text is cut off", () => {
+    expect(parseElement({ ...rawElement(), clipped: true }).clipped).toBe(true);
+    expect(parseElement(rawElement()).clipped).toBeUndefined();
+  });
+
   it("keeps the picture size of a stretched image", () => {
     expect(parseElement({ ...rawElement(), stretchedFrom: { width: 40, height: 20 } }).stretchedFrom).toEqual({ width: 40, height: 20 });
     expect(parseElement({ ...rawElement(), stretchedFrom: { width: 0, height: 20 } }).stretchedFrom).toBeUndefined();

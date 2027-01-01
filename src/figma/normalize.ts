@@ -163,6 +163,7 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       if (opacity < 1) design.opacity = Math.round(opacity * 1000) / 1000;
       if (type === "text") {
         design.text = node.characters ?? "";
+        if (node.textTruncation === "ENDING") design.truncated = true;
         const styled = resolveTextOverrides(node);
         if (styled.style) design.textStyle = toTextStyle(styled.style);
         const color = solidColor(styled.fills);
