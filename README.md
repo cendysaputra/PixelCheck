@@ -28,7 +28,8 @@ Want to see a report before setting anything up? Clone the repo and run `npm ins
 | Spacing between neighbours | Vertical and horizontal gaps between sibling layers |
 | Corner radius, border width, drop shadow | Against the layer's radius, stroke and shadow effect |
 | Broken and stretched images | A design image whose `<img>` did not load, or that the page draws out of shape |
-| Text content | Typos and copy that changed after the design |
+| Text content | Typos and copy that changed after the design, and text the page cuts off |
+| Layout bugs | Text that runs into other text, and a page that scrolls sideways |
 | Missing layers | Design layers with nothing on the page |
 | Pixel diff | Figma render against the screenshot, as a share of the frame |
 

@@ -107,6 +107,8 @@ Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke
 - **Harga, tanggal, nama user selalu "beda":** masukkan nama layer-nya ke `"dynamicText"`; hanya gaya teksnya yang dibandingkan.
 - **Halaman masih dikerjakan, jangan bikin gagal dulu:** tulis `"failOn": "never"` di check itu saja.
 - **Satu halaman perlu toleransi lebih longgar:** isi `tolerances` atau `disabledRules` di check itu saja.
+- **Laporan bilang teks "cut off":** teksnya terpotong (ellipsis, line clamp, atau overflow hidden) padahal di desain tampil utuh. Kalau di Figma memang dipotong, set text truncation di layer Figma-nya.
+- **Laporan bilang halaman "scrolls sideways":** ada elemen yang lebih lebar dari layar (sering `100vw` plus margin, atau gambar lebar); selector-nya disebut di laporan.
 - **Tanggal atau jam buka beda antara laptop dan CI:** tulis `"timezone": "Asia/Jakarta"` di check.
 - **Script analytics atau chat bikin halaman lambat:** blokir dengan `"block": ["*googletagmanager.com*", "*.hotjar.com/*"]`.
 - **Desain mode gelap atau situs dua bahasa:** pakai `"colorScheme": "dark"` atau `"locale": "id-ID"`.
