@@ -36,7 +36,8 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
     check.design.link ? `- Design: [${cell(check.design.frame.name)}](${check.design.link})` : `- Design: ${cell(check.design.frame.name)}`,
     `- Viewport: ${check.viewport.width}×${check.viewport.height}`,
     `- ${plural(s.errors, "error")}, ${plural(s.warnings, "warning")}, ${s.matched} of ${s.layers} layers matched` +
-      (check.visual ? `, ${check.visual.diffPercent}% pixels differ` : ""),
+      (check.visual ? `, ${check.visual.diffPercent}% pixels differ` : "") +
+      (check.baseline ? `, ${check.baseline.newIssues} new, ${check.baseline.fixed} fixed` : ""),
   ];
   if (check.notes.length) lines.push("");
   // Notes can quote the page (a JavaScript error it threw), so they get the same escaping as table cells
@@ -54,7 +55,7 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
   lines.push("", "| Severity | Layer | Issue | Expected | Actual |", "| --- | --- | --- | --- | --- |");
   for (const i of issues.slice(0, max)) {
     lines.push(
-      `| ${LABEL[i.severity]} | ${cell(i.designNodeName ?? "")} | ${cell(i.message)} | ${cell(i.expected ?? "")} | ${cell(i.actual ?? "")} |`,
+      `| ${LABEL[i.severity]}${i.isNew ? " 🆕" : ""} | ${cell(i.designNodeName ?? "")} | ${cell(i.message)} | ${cell(i.expected ?? "")} | ${cell(i.actual ?? "")} |`,
     );
   }
   if (issues.length > max) lines.push("", `…and ${issues.length - max} more.`);
@@ -84,6 +85,7 @@ function render(run: RunReport, options: MarkdownOptions): string {
     `**${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")}**`,
   ];
   if (run.stopped) head.push("", `> Stopped early: ${t.checks} of ${run.stopped.planned} checks ran.`);
+  if (run.baseline) head.push("", `Compared with ${cell(run.baseline.file)}: **${run.baseline.newIssues} new**, ${run.baseline.fixed} fixed. New issues are marked 🆕.`);
   const sections = run.checks.map((c) => checkSection(c, run, options));
   return [head.join("\n"), ...sections].join("\n\n") + "\n";
 }

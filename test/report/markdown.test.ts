@@ -85,4 +85,15 @@ describe("toMarkdown", () => {
     expect(md).not.toContain("[click](");
     expect(md).not.toContain("https://evil.test");
   });
+
+  it("marks new issues when compared with a baseline", () => {
+    const base = sampleCheck();
+    const check = { ...base, issues: base.issues.map((i, n) => ({ ...i, isNew: n === 0 })), baseline: { newIssues: 1, fixed: 0 } };
+    const run = { ...buildRunReport([check], "error", "0.1.0"), baseline: { file: "main/report.json", newIssues: 1, fixed: 0, newChecks: [] } };
+    const md = toMarkdown(run);
+    expect(md).toContain("Compared with main/report.json: **1 new**, 0 fixed. New issues are marked 🆕.");
+    expect(md).toContain("| 🔴 error 🆕 | Hero Copy |");
+    expect(md).toContain("| 🟡 warning | CTA &lt;primary> |");
+    expect(md).toContain(", 1 new, 0 fixed");
+  });
 });
