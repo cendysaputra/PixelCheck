@@ -34,6 +34,11 @@ describe("parseFigmaUrl", () => {
     expect(parseFigmaUrl("www.figma.com/design/AbC123/Site?node-id=1-2")).toEqual({ fileKey: "AbC123", nodeId: "1:2" });
   });
 
+  it("explains that a Community file must be duplicated first", () => {
+    expect(() => parseFigmaUrl("https://www.figma.com/community/file/1234567890123456789/landing-kit")).toThrow("is a Figma Community page");
+    expect(() => parseFigmaUrl("figma.com/community/file/1234567890123456789")).toThrow("cannot read Community files directly");
+  });
+
   it("explains that a Make file has no frames to read", () => {
     expect(() => parseFigmaUrl("https://www.figma.com/make/AbC123/App")).toThrow("is a Figma Make file");
   });

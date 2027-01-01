@@ -32,6 +32,13 @@ export function parseFigmaUrl(input: string): FigmaTarget {
       "Link a frame in a Figma Design file: select it, then right click > Copy link to selection.",
     );
   }
+  if (parts[0] === "community" && parts[1] === "file") {
+    throw new FigmaError(
+      `${input} is a Figma Community page, and the Figma API cannot read Community files directly.`,
+      undefined,
+      "Open it in Figma, duplicate it to your drafts, then link a frame in that copy with right click > Copy link to selection.",
+    );
+  }
   const kindIndex = parts.findIndex((p) => ["file", "design", "proto", "board"].includes(p));
   if (kindIndex === -1 || !parts[kindIndex + 1]) {
     throw new FigmaError(`Cannot find a file key in ${input}.`);
