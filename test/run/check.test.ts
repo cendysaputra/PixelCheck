@@ -177,6 +177,20 @@ describe("runCheck", () => {
     expect((await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture })).browser).toBeUndefined();
   });
 
+  it("leaves dynamic text out of the pixel diff", async () => {
+    // The design shows a dark block where the title is; the page is plain white
+    const png = solidPng(1280, 720, [255, 255, 255]);
+    for (let y = 152; y < 216; y++) for (let x = 64; x < 824; x++) png.data.fill(0, (y * 1280 + x) * 4, (y * 1280 + x) * 4 + 3);
+    const withTitle = (dynamic: boolean): DesignSnapshot => ({
+      ...design(writePng(png)),
+      nodes: design().nodes.map((n) => (n.name === "Hero Title" && dynamic ? { ...n, dynamicText: true } : n)),
+    });
+    const plain = await runCheck(check, mergeConfig({}), { design: withTitle(false), capture: fakeCapture() });
+    const dynamic = await runCheck(check, mergeConfig({}), { design: withTitle(true), capture: fakeCapture() });
+    expect(plain.visual?.diffPixels).toBeGreaterThan(40_000);
+    expect(dynamic.visual?.diffPixels).toBe(0);
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

@@ -214,7 +214,13 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
             "usually because of shadows or layers outside the frame; the pixel diff may be shifted.",
         );
       }
-      const diff = visualDiff(designPng, page.screenshot, { threshold: config.visual.threshold, masks: page.ignoredBoxes });
+      // Text listed in dynamicText differs on purpose (a date, a price), so its area is left out of the
+      // pixel diff, on both sides, like ignored elements
+      const dynamic = [
+        ...result.matches.filter((m) => m.design.dynamicText).flatMap((m) => [m.design.box, m.element.textBox ?? m.element.box]),
+        ...result.unmatched.filter((n) => n.dynamicText).map((n) => n.box),
+      ];
+      const diff = visualDiff(designPng, page.screenshot, { threshold: config.visual.threshold, masks: [...(page.ignoredBoxes ?? []), ...dynamic] });
       visual = { diffPercent: diff.diffPercent, diffPixels: diff.diffPixels, width: diff.width, height: diff.height };
       images = { page: diff.page, design: designPng, diff: diff.diff, overlay: diff.overlay };
       const issue = visualIssue(diff, config.visual.maxDiffPercent);
