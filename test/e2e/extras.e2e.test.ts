@@ -134,6 +134,11 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(result.elements.some((e) => e.text === "Zone Asia/Jakarta")).toBe(true);
   });
 
+  it("reads the border width of each side", async () => {
+    const box = (await capture()).elements.find((e) => e.text === "Bordered box");
+    expect(box?.borderSides).toEqual({ top: 0, right: 0, bottom: 3, left: 1 });
+    expect(box?.padding).toEqual({ top: 10, right: 10, bottom: 10, left: 10 });
+  });
 });
 
 describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {
