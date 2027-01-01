@@ -152,6 +152,8 @@ export interface Issue {
   delta?: number;
   /** Highlight area */
   box?: Rect;
+  /** Set when compared with a baseline report: the earlier run did not have this issue */
+  isNew?: boolean;
 }
 
 export interface Match {

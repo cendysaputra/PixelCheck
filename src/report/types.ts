@@ -1,4 +1,5 @@
 import type { Summary } from "../compare/summary.js";
+import type { BaselineCheck, BaselineSummary } from "./baseline.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
 import type { Issue, Rect, Severity } from "../types.js";
 
@@ -45,6 +46,8 @@ export interface CheckReport {
   images?: CheckImages;
   /** Set when the check could not run (page or design failed to load) */
   error?: { message: string; hint?: string };
+  /** Set when compared with a baseline report */
+  baseline?: BaselineCheck;
 }
 
 export interface RunReport {
@@ -58,4 +61,6 @@ export interface RunReport {
   durationMs?: number;
   /** Set when the run was stopped early; checks holds only the ones that finished */
   stopped?: { planned: number };
+  /** Set when compared with a baseline report */
+  baseline?: BaselineSummary;
 }
