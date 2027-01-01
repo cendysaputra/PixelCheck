@@ -19,7 +19,13 @@ describe("pixelcheck.schema.json", () => {
   });
 
   it("lists the same check options as the config check", () => {
-    expect(Object.keys(schema.definitions.check.properties).sort()).toEqual([...CHECK_KEYS].sort());
+    expect(Object.keys(schema.definitions.check.properties).sort()).toEqual([...CHECK_KEYS, "variants"].sort());
+  });
+
+  it("lets a variant set every check option but variants", () => {
+    const variant = schema.definitions.check.properties.variants.items;
+    expect(Object.keys(variant.properties).sort()).toEqual([...CHECK_KEYS].sort());
+    expect(variant.required).toEqual(["name"]);
   });
 
   it("offers every issue kind for disabledRules, at the top and in checks", () => {

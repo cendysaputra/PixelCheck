@@ -1058,6 +1058,343 @@
             "type": "string"
           },
           "description": "CSS selectors clicked in order after the page loads and before capture: accept a cookie banner, open a tab or an accordion. A selector that is not found is logged and skipped."
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The same page in other sizes or states, usually with its own viewport and frame. Each variant becomes a check named \"<check>-<variant>\", with its options laid over the check's.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Page to check (http, https or file)."
+              },
+              "figma": {
+                "type": "string",
+                "description": "Figma frame link from Copy link to selection; must include node-id."
+              },
+              "design": {
+                "type": "string",
+                "description": "Snapshot made with pixelcheck snapshot, used instead of figma."
+              },
+              "root": {
+                "type": "string",
+                "minLength": 1,
+                "description": "CSS selector of the element that matches the frame, when the frame is one section of the page."
+              },
+              "viewport": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "description": "Defaults to the frame width and 900px height."
+              },
+              "hide": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "CSS selectors hidden before capture, such as cookie banners."
+              },
+              "ignore": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "CSS selectors whose elements are never compared."
+              },
+              "ignoreLayers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Figma layer names to skip; * matches anything."
+              },
+              "selectors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Figma layer name to CSS selector, for pairs PixelCheck cannot guess."
+              },
+              "waitFor": {
+                "type": "string",
+                "description": "Wait for this selector before capturing."
+              },
+              "delay": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Extra wait in ms after load."
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Extra HTTP headers sent with every request of the page, e.g. a staging access token. Use ${VAR} for secrets."
+              },
+              "auth": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "description": "HTTP basic auth for a staging site. Use ${VAR} for the password so it stays out of the file."
+              },
+              "storageState": {
+                "type": "string",
+                "description": "Playwright storage state file (cookies and local storage) for pages behind a login form, relative to this file. Make one with: npx playwright codegen --save-storage=auth.json <login page>"
+              },
+              "timeout": {
+                "type": "number",
+                "minimum": 1000,
+                "default": 30000,
+                "description": "How long to wait for the page to load and for waitFor, in ms."
+              },
+              "colorScheme": {
+                "enum": [
+                  "light",
+                  "dark"
+                ],
+                "default": "light",
+                "description": "Colour scheme the page is shown in (prefers-color-scheme), for checking a dark-mode design."
+              },
+              "locale": {
+                "type": "string",
+                "description": "Browser language and region, e.g. \"id-ID\", sent as Accept-Language and used for dates and numbers. For sites that pick their language from the browser."
+              },
+              "tolerances": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Tolerances for this page only, on top of the top-level ones; e.g. looser position for a page with a carousel.",
+                "properties": {
+                  "color": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Colour difference in CIEDE2000 ΔE (about 2 is barely visible)."
+                  },
+                  "position": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Offset of a layer's box, in px."
+                  },
+                  "size": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Width and height difference, in px (height only for text)."
+                  },
+                  "fontSize": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Font size difference, in px."
+                  },
+                  "lineHeight": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Line height difference, in px."
+                  },
+                  "letterSpacing": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Letter spacing difference, in px."
+                  },
+                  "spacing": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Gap between neighbouring layers and auto-layout item spacing, in px."
+                  },
+                  "padding": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Padding difference on any side, in px."
+                  },
+                  "radius": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "warn": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "error": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "description": "Corner radius difference, in px."
+                  }
+                }
+              },
+              "disabledRules": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "color",
+                    "background",
+                    "font-family",
+                    "font-size",
+                    "font-weight",
+                    "line-height",
+                    "letter-spacing",
+                    "text-content",
+                    "text-transform",
+                    "font-style",
+                    "text-decoration",
+                    "position",
+                    "size",
+                    "spacing",
+                    "padding",
+                    "radius",
+                    "border",
+                    "shadow",
+                    "image",
+                    "missing",
+                    "visual"
+                  ]
+                },
+                "uniqueItems": true,
+                "description": "Issue kinds to skip on this page only, added to the top-level disabledRules."
+              },
+              "dynamicText": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Figma text layers whose words change on the page (dates, prices, user names); * matches anything. They are paired by position and their text is not compared, but their style still is."
+              },
+              "mobile": {
+                "type": "boolean",
+                "default": false,
+                "description": "Open the page as a phone (mobile browser name, touch, meta viewport), for sites that serve different markup to phones, such as WordPress themes using wp_is_mobile()."
+              },
+              "remove": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "CSS selectors removed from the layout before capture (display: none), for notice bars and banners that push the page down. hide keeps their space instead."
+              },
+              "click": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "CSS selectors clicked in order after the page loads and before capture: accept a cookie banner, open a tab or an accordion. A selector that is not found is logged and skipped."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "description": "Added to the check's name: a check \"home\" with a variant \"mobile\" becomes \"home-mobile\"."
+              }
+            }
+          }
         }
       },
       "anyOf": [
@@ -1069,6 +1406,11 @@
         {
           "required": [
             "design"
+          ]
+        },
+        {
+          "required": [
+            "variants"
           ]
         }
       ]
