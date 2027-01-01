@@ -135,7 +135,7 @@ More in [docs/matching.md](docs/matching.md), including how to name Figma layers
 
 | Format | File | For |
 | --- | --- | --- |
-| `html` | `report.html` | People: one file with images inlined, works offline |
+| `html` | `report.html` | People: one file with images inlined, works offline. Past 40 MB of screenshots it links the PNG files next to it instead, so keep the folder together |
 | `json` | `report.json` | Scripts and dashboards; images are saved next to it. Its fields are described in [report.schema.json](report.schema.json) |
 | `markdown` | `report.md` | PR comments and CI job summaries |
 | `junit` | `junit.xml` | CI test tabs: one test case per layer with issues, plus one for all matching layers |
