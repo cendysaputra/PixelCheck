@@ -1,6 +1,6 @@
 import type { RunReport } from "./types.js";
 
-const COLUMNS = ["check", "severity", "kind", "layer", "issue", "design", "page", "element", "x", "y", "width", "height", "figma style", "new"];
+const COLUMNS = ["check", "severity", "kind", "layer", "issue", "design", "page", "element", "x", "y", "width", "height", "figma style", "new", "css fix"];
 
 /**
  * One cell: quoted when needed (RFC 4180), and text that a spreadsheet would run as a formula
@@ -17,7 +17,7 @@ export function toCsv(run: RunReport): string {
   const rows = [COLUMNS.join(",")];
   for (const check of run.checks) {
     if (check.error) {
-      rows.push([check.name, "error", "not-run", "", check.error.message, "", "", "", "", "", "", "", "", ""].map(csvCell).join(","));
+      rows.push([check.name, "error", "not-run", "", check.error.message, "", "", "", "", "", "", "", "", "", ""].map(csvCell).join(","));
       continue;
     }
     for (const i of check.issues) {
@@ -39,6 +39,7 @@ export function toCsv(run: RunReport): string {
           i.designStyle,
           // Only with --baseline; a sheet can then be filtered to what this change brought in
           i.isNew === undefined ? "" : i.isNew ? "yes" : "no",
+          i.cssFix,
         ]
           .map(csvCell)
           .join(","),
