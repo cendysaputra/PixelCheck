@@ -12,11 +12,24 @@ function direction(dx: number, dy: number): string {
   return parts.join(" and ");
 }
 
+/**
+ * Horizontal offset of a pair. A Figma text box is often wider than its words; the page measures the
+ * words themselves. So centred text is compared by its centre and right-aligned text by its right edge,
+ * where the words sit in both.
+ */
+function horizontalOffset(match: Parameters<Rule>[0], got: { x: number; width: number }): number {
+  const want = match.design.box;
+  const align = match.design.type === "text" ? match.design.textStyle?.textAlign : undefined;
+  if (align === "center") return got.x + got.width / 2 - (want.x + want.width / 2);
+  if (align === "right") return got.x + got.width - (want.x + want.width);
+  return got.x - want.x;
+}
+
 /** Position rule */
 export const positionRule: Rule = (match, { tolerances }) => {
   const want = match.design.box;
   const got = pageBox(match);
-  const dx = got.x - want.x;
+  const dx = horizontalOffset(match, got);
   const dy = got.y - want.y;
   const delta = Math.max(Math.abs(dx), Math.abs(dy));
   const severity = classify(delta, tolerances.position);

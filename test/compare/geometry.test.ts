@@ -29,6 +29,19 @@ describe("positionRule", () => {
     );
     expect(positionRule(m, ctx)).toEqual([]);
   });
+
+  it("compares centred text by its centre and right-aligned text by its right edge", () => {
+    const text = (textAlign: "center" | "right", textBox: ReturnType<typeof box>) =>
+      pair(
+        { type: "text", text: "Buy", box: box(100, 10, 300, 20), textStyle: { fontFamily: "Inter", fontSize: 16, fontWeight: 400, lineHeight: 20, letterSpacing: 0, textAlign } },
+        { text: "Buy", box: textBox, textBox },
+      );
+    // The words sit in the middle of a 300px wide Figma box
+    expect(positionRule(text("center", box(226, 10, 48, 20)), ctx)).toEqual([]);
+    expect(positionRule(text("right", box(352, 10, 48, 20)), ctx)).toEqual([]);
+    const [off] = positionRule(text("center", box(246, 10, 48, 20)), ctx);
+    expect(off?.message).toBe("Sits 20px right than in the design.");
+  });
 });
 
 describe("sizeRule", () => {
