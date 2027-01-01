@@ -1,5 +1,10 @@
-/** Normalize for matching */
+/** Normalize for matching: also ignores letter case */
 export function normalizeText(input: string): string {
+  return normalizeTextKeepCase(input).toLowerCase();
+}
+
+/** Same as normalizeText, but keeps letter case, for comparing copy that is already paired */
+export function normalizeTextKeepCase(input: string): string {
   return input
     // Soft hyphens, zero-width spaces and joiners, word joiner, BOM: invisible on screen
     .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, "")
@@ -9,8 +14,7 @@ export function normalizeText(input: string): string {
     .replace(/[–—]/g, "-")
     .replace(/ /g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+    .trim();
 }
 
 // Bit-parallel Levenshtein (Myers / Hyyrö), UTF-16 code units

@@ -1,13 +1,29 @@
 import type { DesignNode, Issue } from "../../types.js";
-import { applyTextTransform, normalizeText, textSimilarity, truncate } from "../../util/text.js";
+import { applyTextTransform, normalizeText, normalizeTextKeepCase, textSimilarity, truncate } from "../../util/text.js";
 import { issueFor, pageBox, type Rule } from "./context.js";
 
 /** Text content rule */
 export const textContentRule: Rule = (match) => {
   const { design, element } = match;
   if (design.type !== "text" || design.text === undefined || element.text === undefined || design.dynamicText) return [];
-  const want = applyTextTransform(design.text, design.textStyle?.textTransform);
-  if (normalizeText(want) === normalizeText(element.text)) return [];
+  // Compare the text as it shows on screen, with each side's own text-transform applied
+  const designTransform = design.textStyle?.textTransform ?? "none";
+  const pageTransform = element.textStyle?.textTransform ?? "none";
+  const want = applyTextTransform(design.text, designTransform);
+  const got = applyTextTransform(element.text, pageTransform);
+  if (normalizeTextKeepCase(want) === normalizeTextKeepCase(got)) return [];
+  if (normalizeText(want) === normalizeText(got)) {
+    // Only letter case differs: when the transforms differ, the text-transform rule reports it already
+    if (designTransform !== pageTransform) return [];
+    return [
+      issueFor(match, "text-content", "warning", `Letter case differs from the design: "${truncate(got, 60)}" vs "${truncate(want, 60)}".`, {
+        expected: design.text,
+        actual: element.text,
+        delta: 0,
+        box: pageBox(match),
+      }),
+    ];
+  }
   const similarity = textSimilarity(want, element.text);
   return [
     issueFor(match, "text-content", "warning", `Text differs from the design: "${truncate(element.text, 60)}" vs "${truncate(design.text, 60)}".`, {

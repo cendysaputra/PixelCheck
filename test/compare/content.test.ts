@@ -5,19 +5,28 @@ import { designNode, element, textStyle } from "../helpers/page.js";
 
 const ctx = { tolerances: {} as never };
 
-function pair(designText: string, pageText: string, transform: "none" | "uppercase" = "none"): Match {
+function pair(designText: string, pageText: string, transform: "none" | "uppercase" = "none", pageTransform: "none" | "uppercase" = "none"): Match {
   return {
     design: designNode({ type: "text", text: designText, textStyle: textStyle({ textTransform: transform }) }),
-    element: element({ text: pageText }),
+    element: element({ text: pageText, textStyle: textStyle({ textTransform: pageTransform }) }),
     score: 1,
     method: "text",
   };
 }
 
 describe("textContentRule", () => {
-  it("ignores whitespace, case and transform differences", () => {
-    expect(textContentRule(pair("Get  started", "get started"), ctx)).toEqual([]);
+  it("ignores whitespace, curly quotes and text that only looks different through text-transform", () => {
+    expect(textContentRule(pair("Get  started", "Get started"), ctx)).toEqual([]);
+    expect(textContentRule(pair("Don’t miss it", "Don't miss it"), ctx)).toEqual([]);
     expect(textContentRule(pair("Get started", "GET STARTED", "uppercase"), ctx)).toEqual([]);
+    expect(textContentRule(pair("Get started", "get started", "uppercase", "uppercase"), ctx)).toEqual([]);
+    // Different transforms: the text-transform rule reports that, not this one
+    expect(textContentRule(pair("Get started", "Get started", "none", "uppercase"), ctx)).toEqual([]);
+  });
+
+  it("flags copy whose letter case differs", () => {
+    const [issue] = textContentRule(pair("Sign up", "Sign Up"), ctx);
+    expect(issue).toMatchObject({ kind: "text-content", severity: "warning", message: 'Letter case differs from the design: "Sign Up" vs "Sign up".' });
   });
 
   it("flags changed copy", () => {
