@@ -141,6 +141,7 @@ More in [docs/matching.md](docs/matching.md), including how to name Figma layers
 | `markdown` | `report.md` | PR comments and CI job summaries |
 | `junit` | `junit.xml` | CI test tabs: one test case per layer with issues, plus one for all matching layers |
 | `csv` | `issues.csv` | Spreadsheets: one row per issue, opens in Excel and Google Sheets |
+| `css` | `fixes.css` | Developers: the design's values as CSS rules, one per element, to hold against the site's stylesheet |
 
 Where one CSS property fixes an issue, the issue carries the declaration with the design's value (`font-size: 18px;`, with a Copy CSS button in the HTML report), and when the layer uses a shared Figma colour or text style, the issue names it, so the fix can use the same token. Layer names in the HTML report open the layer in Figma.
 

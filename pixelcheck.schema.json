@@ -22,7 +22,8 @@
           "json",
           "markdown",
           "junit",
-          "csv"
+          "csv",
+          "css"
         ]
       },
       "uniqueItems": true,

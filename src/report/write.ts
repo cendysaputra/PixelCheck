@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import type { ReportFormat } from "../config/types.js";
 import { slugify } from "./escape.js";
 import { toCsv } from "./csv.js";
+import { toCssFixes } from "./css-fixes.js";
 import { toHtml } from "./html.js";
 import { type ImageFiles, toJson } from "./json.js";
 import { toJunit } from "./junit.js";
@@ -11,7 +12,7 @@ import type { RunReport } from "./types.js";
 
 export type { ReportFormat };
 
-export const REPORT_FORMATS: readonly ReportFormat[] = ["html", "json", "markdown", "junit", "csv"];
+export const REPORT_FORMATS: readonly ReportFormat[] = ["html", "json", "markdown", "junit", "csv", "css"];
 
 const FILE_NAMES: Record<ReportFormat, string> = {
   html: "report.html",
@@ -19,6 +20,7 @@ const FILE_NAMES: Record<ReportFormat, string> = {
   markdown: "report.md",
   junit: "junit.xml",
   csv: "issues.csv",
+  css: "fixes.css",
 };
 
 /** How each report file starts, so a file is only removed when PixelCheck wrote it */
@@ -28,6 +30,7 @@ const SIGNATURES: Record<ReportFormat, RegExp> = {
   markdown: /^# PixelCheck report/,
   junit: /<testsuites name="pixelcheck"/,
   csv: /^\uFEFF?check,severity,kind,/,
+  css: /^\/\* PixelCheck: CSS with the design's values/,
 };
 
 function head(path: string): string {
@@ -130,7 +133,9 @@ export function writeReports(run: RunReport, outDir: string, formats: readonly R
             ? toMarkdown(run)
             : format === "csv"
               ? toCsv(run)
-              : toJunit(run);
+              : format === "css"
+                ? toCssFixes(run)
+                : toJunit(run);
     const path = join(outDir, FILE_NAMES[format]);
     writeFileSync(path, body);
     written.push(path);

@@ -36,6 +36,7 @@ const FORMAT_ALIASES: Record<string, ReportFormat> = {
   junit: "junit",
   xml: "junit",
   csv: "csv",
+  css: "css",
 };
 
 /**

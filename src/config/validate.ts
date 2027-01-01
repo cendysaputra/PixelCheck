@@ -6,7 +6,7 @@ import type { IssueKind } from "../types.js";
 import { DEFAULT_TOLERANCES } from "./defaults.js";
 import type { CheckConfig, PixelCheckConfig, ReportFormat } from "./types.js";
 
-const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit", "csv"];
+const FORMATS: ReportFormat[] = ["html", "json", "markdown", "junit", "csv", "css"];
 const FAIL_ON = ["error", "warning", "info", "never"];
 
 /** List config problems */

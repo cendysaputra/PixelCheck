@@ -1,4 +1,5 @@
 import type { Issue } from "../types.js";
+import type { RunReport } from "./types.js";
 
 /**
  * The CSS fixes of a check's issues as one stylesheet, one rule per element, in the order the issues
@@ -24,4 +25,18 @@ export function cssFixSheet(issues: readonly Issue[]): string {
     out.push("}", "");
   }
   return out.join("\n").trimEnd() + (out.length ? "\n" : "");
+}
+
+/** fixes.css: the CSS fixes of every check, one section per check */
+export function toCssFixes(run: RunReport): string {
+  const parts = [
+    "/* PixelCheck: CSS with the design's values, per element. A starting point: check each rule against",
+    "   your stylesheet before you use it. Selectors are the ones PixelCheck found on the page. */",
+  ];
+  for (const check of run.checks) {
+    const sheet = cssFixSheet(check.issues);
+    if (!sheet) continue;
+    parts.push("", `/* ── ${check.name.replace(/\*\//g, "* /")} (${check.url.replace(/\*\//g, "* /")}) ── */`, "", sheet.trimEnd());
+  }
+  return parts.join("\n") + "\n";
 }
