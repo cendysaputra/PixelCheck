@@ -74,6 +74,13 @@ function radiusOf(node: FigmaNode): number | undefined {
   return undefined;
 }
 
+/** Widest stroke side, as the page side reads its widest border */
+function strokeWeightOf(node: FigmaNode): number {
+  const sides = node.individualStrokeWeights;
+  if (sides) return Math.max(sides.top, sides.right, sides.bottom, sides.left);
+  return node.strokeWeight ?? 0;
+}
+
 /** Flatten Figma frame */
 export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {}): DesignNode[] {
   const origin = frame.absoluteBoundingBox ?? { x: 0, y: 0, width: 0, height: 0 };
@@ -120,10 +127,12 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       }
       const radius = radiusOf(node);
       if (radius !== undefined && radius > 0) design.borderRadius = radius;
-      const stroke = solidColor(node.strokes);
-      if (stroke && (node.strokeWeight ?? 0) > 0) {
+      // A stroke on text outlines the letters, which CSS does with -webkit-text-stroke, not a border
+      const stroke = type === "text" ? undefined : solidColor(node.strokes);
+      const strokeWidth = strokeWeightOf(node);
+      if (stroke && strokeWidth > 0) {
         design.borderColor = stroke;
-        design.borderWidth = node.strokeWeight;
+        design.borderWidth = strokeWidth;
       }
       if (node.layoutMode === "HORIZONTAL" || node.layoutMode === "VERTICAL") {
         design.layoutMode = node.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";

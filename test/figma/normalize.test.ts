@@ -144,4 +144,24 @@ describe("normalizeFrame visibility", () => {
     );
     expect(nodes[1]?.shadow).toEqual({ x: 0, y: 4, blur: 12, spread: 0, color: { r: 0, g: 0, b: 0, a: 0.25 } });
   });
+
+  it("does not read a text outline as a border, and reads per-side stroke weights", () => {
+    const red = [{ type: "SOLID", color: { r: 1, g: 0, b: 0, a: 1 } }];
+    const nodes = normalizeFrame(
+      frame([
+        text("6:1", { strokes: red, strokeWeight: 1 }),
+        {
+          id: "6:2",
+          name: "Divider",
+          type: "FRAME",
+          absoluteBoundingBox: { x: 0, y: 50, width: 400, height: 40 },
+          strokes: red,
+          strokeWeight: 1,
+          individualStrokeWeights: { top: 0, right: 0, bottom: 2, left: 0 },
+        },
+      ]),
+    );
+    expect(nodes[1]?.borderColor).toBeUndefined();
+    expect(nodes[2]).toMatchObject({ borderWidth: 2, borderColor: { r: 255, g: 0, b: 0, a: 1 } });
+  });
 });

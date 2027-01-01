@@ -55,6 +55,8 @@ export interface FigmaNode {
   fills?: FigmaPaint[];
   strokes?: FigmaPaint[];
   strokeWeight?: number;
+  /** Set when the sides have their own stroke weights, e.g. a bottom border only */
+  individualStrokeWeights?: { top: number; right: number; bottom: number; left: number };
   effects?: FigmaEffect[];
   cornerRadius?: number;
   rectangleCornerRadii?: [number, number, number, number];
