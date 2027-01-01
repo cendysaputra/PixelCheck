@@ -22,6 +22,8 @@ Added on 1 January 2027:
 - Issues name the Figma colour or text style they expect and carry the CSS that fixes them; the HTML report has Copy CSS, links each layer to Figma, and opens an issue when its box on the screenshot is clicked.
 - Notes for selectors, `data-figma` tags, `ignoreLayers` and `dynamicText` entries that match nothing or look like a typo, for failed clicks and for images still loading.
 - `doctor` starts the browser (and checks Firefox or WebKit when the config uses them); the library exports baselines, merged reports and the new checks; issues.csv has the Figma style and whether an issue is new.
+- CSS fixes everywhere: each issue that one property decides (colours, type, radius, padding, gaps, borders, shadows) carries the declaration with the design's value, shown in every report format; the HTML report gathers them per element, and `--format css` writes them to `fixes.css`.
+- A phone check of a page without a mobile viewport tag is an error with the tag to add; `--dry-run` says how each check runs; `hidePresets` has `woocommerce` and `popups`; the report contents and the Markdown report sum up each check.
 
 Fixes from the review on 1 January 2027:
 
@@ -38,6 +40,7 @@ Fixes from the review on 1 January 2027:
 - Lazy sections that load on the way down are captured; `loading="lazy"` images load at once.
 - Dynamic text is left out of the pixel diff; a large HTML report links its screenshots instead of inlining them.
 - Figma links without `https://` are accepted; a Figma Make link says why it cannot be used.
+- Carousel slides hidden by their container's overflow are not read as on the page; `snapshot --all` fetches a few frames at a time and each shared file once.
 
 Fixes from the review on 21 December 2026:
 
