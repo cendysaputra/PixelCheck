@@ -94,3 +94,15 @@ describe("foldInheritedShifts", () => {
     expect(positions.find((i) => i.designNodeName === "L5")).toMatchObject({ severity: "error" });
   });
 });
+
+describe("icons", () => {
+  it("compares only the size and place of an icon, not its strokes or fills", () => {
+    const config = mergeConfig({});
+    const frame = designNode({ id: "0:1", depth: 0, parentId: null, box: { x: 0, y: 0, width: 800, height: 600 } });
+    // A 24px icon whose lines are a 2px stroke, drawn 16px wide on the page
+    const icon = designNode({ id: "1:1", name: "Icon/Arrow", type: "vector", box: { x: 100, y: 100, width: 24, height: 24 }, borderWidth: 2, borderColor: { r: 0, g: 0, b: 0, a: 1 } });
+    const svg = element({ id: "e1", tag: "svg", box: { x: 104, y: 104, width: 16, height: 16 } });
+    const { issues } = compareDesign({ design: [frame, icon], elements: [svg], config });
+    expect(issues.map((i) => i.kind).sort()).toEqual(["position", "size", "size"]);
+  });
+});

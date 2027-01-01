@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeFrame } from "../../src/figma/normalize.js";
-import { isBoxLayer, matchDesignToPage } from "../../src/match/matcher.js";
+import { isBoxLayer, isIconLayer, matchDesignToPage } from "../../src/match/matcher.js";
 import { landingFrame } from "../helpers/fixtures.js";
 import { designNode, element } from "../helpers/page.js";
 
@@ -125,3 +125,25 @@ describe("data-figma with a node id", () => {
   });
 });
 
+describe("icons", () => {
+  const frame = designNode({ id: "0:1", depth: 0, parentId: null, box: box(0, 0, 800, 600) });
+
+  it("takes small unfilled layers for icons, not boxes, text or big groups", () => {
+    expect(isIconLayer(designNode({ type: "instance", box: box(0, 0, 24, 24) }))).toBe(true);
+    expect(isIconLayer(designNode({ type: "vector", box: box(0, 0, 16, 16) }))).toBe(true);
+    expect(isIconLayer(designNode({ type: "instance", box: box(0, 0, 24, 24), background: { r: 0, g: 0, b: 0, a: 1 } }))).toBe(false);
+    expect(isIconLayer(designNode({ type: "group", box: box(0, 0, 300, 200) }))).toBe(false);
+    expect(isIconLayer(designNode({ type: "text", box: box(0, 0, 24, 24) }))).toBe(false);
+  });
+
+  it("pairs an icon with the svg in its place, the outer icon before the paths inside it", () => {
+    const icon = designNode({ id: "1:1", name: "Icon/Search", type: "instance", box: box(100, 100, 24, 24) });
+    const path = designNode({ id: "1:2", name: "Vector", type: "vector", parentId: "1:1", depth: 2, box: box(103, 103, 17, 17) });
+    const svg = element({ id: "e1", tag: "svg", box: box(101, 100, 20, 20) });
+    const far = element({ id: "e2", tag: "svg", box: box(400, 400, 24, 24) });
+    const { matches, unmatched } = matchDesignToPage([frame, icon, path], [svg, far]);
+    expect(matches.map((m) => [m.design.name, m.element.id])).toEqual([["Icon/Search", "e1"]]);
+    // Icons without a match are not reported missing; a page may draw them in another way
+    expect(unmatched).toEqual([]);
+  });
+});

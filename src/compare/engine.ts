@@ -1,9 +1,9 @@
 import type { PixelCheckConfig } from "../config/types.js";
-import { type MatchOptions, matchDesignToPage } from "../match/matcher.js";
+import { isIconLayer, type MatchOptions, matchDesignToPage } from "../match/matcher.js";
 import type { DesignNode, Issue, Match, PageElement, RGBA } from "../types.js";
 import { flatten } from "../util/color.js";
 import { pageBox, type RuleContext } from "./rules/context.js";
-import { missingIssues, PAIR_RULES, siblingSpacingIssues } from "./rules/index.js";
+import { ICON_RULES, missingIssues, PAIR_RULES, siblingSpacingIssues } from "./rules/index.js";
 import { textOverlapIssues } from "./rules/overlap.js";
 import { severityRank } from "./severity.js";
 import { type Summary, summarize } from "./summary.js";
@@ -29,7 +29,10 @@ export function compareDesign(input: CompareInput): CompareResult {
 
   let issues: Issue[] = [];
   for (const m of matches) {
-    for (const rule of PAIR_RULES) issues.push(...rule(m, ctx));
+    // An icon's strokes and fills draw its picture, not a border or background, so only where it
+    // sits and how big it is are compared
+    const rules = isIconLayer(m.design) ? ICON_RULES : PAIR_RULES;
+    for (const rule of rules) issues.push(...rule(m, ctx));
   }
   issues = foldInheritedShifts(issues, matches, input.design, input.config.tolerances.position.warn);
   issues.push(...siblingSpacingIssues(matches, input.config.tolerances));

@@ -22,6 +22,25 @@ export function isBoxLayer(node: DesignNode): boolean {
   return Boolean(node.background || node.borderColor || node.borderRadius || node.padding || node.type === "image");
 }
 
+/** Largest side of a layer that is taken for an icon */
+const ICON_MAX = 64;
+
+/**
+ * An icon: a small vector, or a small group, frame or component instance with no fill of its own
+ * (the usual shape of an icon component). Icons are paired by position with the page's <svg> and
+ * <img> elements, and only their position and size are compared.
+ */
+export function isIconLayer(node: DesignNode): boolean {
+  if (node.type === "text" || node.type === "image" || isBoxLayer(node)) return false;
+  const { width, height } = node.box;
+  return width >= 6 && height >= 6 && width <= ICON_MAX && height <= ICON_MAX;
+}
+
+function isIconElement(el: PageElement): boolean {
+  const small = el.box.width <= ICON_MAX * 1.5 && el.box.height <= ICON_MAX * 1.5 && el.box.width > 0 && el.box.height > 0;
+  return small && (el.tag === "svg" || el.tag === "img" || (el.backgroundImage === "image" && !el.text));
+}
+
 interface Candidate {
   design: DesignNode;
   element: PageElement;
@@ -104,6 +123,27 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
     }
   }
   matches.push(...assign(boxCandidates, usedDesign, usedForBox));
+
+  // Icon pass: small vectors and icon components with the page's small pictures, by position
+  const iconCandidates: Candidate[] = [];
+  const icons = elements.filter(isIconElement);
+  if (icons.length > 0) {
+    const iconGrid = new SpatialGrid(icons);
+    const byId = new Map(layers.map((n) => [n.id, n]));
+    for (const node of layers) {
+      if (!isIconLayer(node) || usedDesign.has(node.id)) continue;
+      // The paths inside an icon are part of it, not icons of their own
+      const parent = node.parentId ? byId.get(node.parentId) : undefined;
+      if (parent && isIconLayer(parent)) continue;
+      for (const el of iconGrid.near(node.box)) {
+        if (usedForBox.has(el.id)) continue;
+        const overlap = iou(node.box, el.box);
+        const near = proximity(node.box, el.box, 24);
+        if (overlap >= 0.25 && near >= 0.3) iconCandidates.push({ design: node, element: el, score: 0.5 * overlap + 0.5 * near, method: "geometry" });
+      }
+    }
+  }
+  matches.push(...assign(iconCandidates, usedDesign, usedForBox));
 
   // Skip empty text
   const unmatched = layers.filter((n) => !usedDesign.has(n.id) && (n.type === "text" ? Boolean(n.text?.trim()) : isBoxLayer(n)));

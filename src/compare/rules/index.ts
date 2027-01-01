@@ -9,6 +9,9 @@ export { missingIssues } from "./content.js";
 export { siblingSpacingIssues } from "./spacing.js";
 export type { Rule, RuleContext } from "./context.js";
 
+/** Rules for icons: where they sit and how big they are */
+export const ICON_RULES: Rule[] = [positionRule, sizeRule];
+
 /** Pair rules order */
 export const PAIR_RULES: Rule[] = [
   textContentRule,
