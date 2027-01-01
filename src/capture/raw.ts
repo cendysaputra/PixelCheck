@@ -60,6 +60,8 @@ export interface RawElement {
   figmaHint: string | null;
   /** An <img> that finished loading without a picture */
   brokenImage?: boolean;
+  /** Size of the picture file of an <img> drawn with object-fit: fill, which stretches it to the box */
+  stretchedFrom?: { width: number; height: number };
 }
 
 export interface ExtractOptions {

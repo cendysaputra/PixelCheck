@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokenImageRule, missingIssues, textContentRule } from "../../src/compare/rules/content.js";
+import { brokenImageRule, missingIssues, stretchedImageRule, textContentRule } from "../../src/compare/rules/content.js";
 import type { Match } from "../../src/types.js";
 import { designNode, element, textStyle } from "../helpers/page.js";
 
@@ -58,5 +58,27 @@ describe("brokenImageRule", () => {
     const m: Match = { design: designNode({ type: "image", name: "Hero photo" }), element: element({ tag: "img", brokenImage: true }), score: 1, method: "geometry" };
     expect(brokenImageRule(m, ctx)).toEqual([expect.objectContaining({ kind: "image", severity: "error", expected: "Hero photo" })]);
     expect(brokenImageRule({ ...m, element: element({ tag: "img" }) }, ctx)).toEqual([]);
+  });
+});
+
+describe("stretchedImageRule", () => {
+  const img = (width: number, height: number, from?: { width: number; height: number }): Match => ({
+    design: designNode({ type: "image", name: "Product" }),
+    element: element({ tag: "img", box: { x: 0, y: 0, width, height }, stretchedFrom: from }),
+    score: 1,
+    method: "geometry",
+  });
+
+  it("reports a picture drawn out of shape", () => {
+    const [issue] = stretchedImageRule(img(400, 200, { width: 800, height: 800 }), ctx);
+    expect(issue).toMatchObject({ kind: "image", severity: "warning", expected: "800×800", actual: "400×200" });
+    expect(issue?.message).toBe("Image is stretched wide: shown at 400×200 but the picture is 800×800. Use object-fit: cover or contain, or a picture of the right shape.");
+    expect(stretchedImageRule(img(200, 400, { width: 800, height: 800 }), ctx)[0]?.message).toContain("squashed narrow");
+  });
+
+  it("is silent for a picture in its own shape, a small rounding, or one drawn with cover or contain", () => {
+    expect(stretchedImageRule(img(400, 400, { width: 800, height: 800 }), ctx)).toEqual([]);
+    expect(stretchedImageRule(img(401, 400, { width: 800, height: 800 }), ctx)).toEqual([]);
+    expect(stretchedImageRule(img(400, 200), ctx)).toEqual([]);
   });
 });

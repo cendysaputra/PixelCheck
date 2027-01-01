@@ -139,6 +139,17 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(box?.borderSides).toEqual({ top: 0, right: 0, bottom: 3, left: 1 });
     expect(box?.padding).toEqual({ top: 10, right: 10, bottom: 10, left: 10 });
   });
+
+  it("notes the picture size of an image that object-fit: fill stretches", async () => {
+    const { elements } = await capture();
+    const imgs = elements.filter((e) => e.tag === "img" && !e.brokenImage);
+    expect(imgs).toHaveLength(2);
+    // The one with object-fit: cover is drawn to its shape without stretching
+    const stretched = imgs.filter((e) => e.stretchedFrom);
+    expect(stretched).toHaveLength(1);
+    expect(stretched[0]?.stretchedFrom).toEqual({ width: 40, height: 40 });
+    expect(stretched[0]?.box.width).toBe(160);
+  });
 });
 
 describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {

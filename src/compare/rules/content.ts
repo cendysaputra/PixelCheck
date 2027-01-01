@@ -51,6 +51,31 @@ export function missingIssues(unmatched: DesignNode[]): Issue[] {
   }));
 }
 
+/**
+ * Stretched image rule: an <img> whose box has another shape than its picture, drawn with the default
+ * object-fit: fill, is squashed or stretched on the page, whatever the design shows.
+ */
+export const stretchedImageRule: Rule = (match) => {
+  const from = match.element.stretchedFrom;
+  const box = match.element.box;
+  if (!from || box.width < 8 || box.height < 8) return [];
+  const shown = box.width / box.height;
+  const picture = from.width / from.height;
+  const off = Math.abs(shown / picture - 1);
+  // Rounding of a scaled picture moves the ratio a little; 3% and up is visible
+  if (off < 0.03) return [];
+  const way = shown > picture ? "stretched wide" : "squashed narrow";
+  return [
+    issueFor(
+      match,
+      "image",
+      off >= 0.1 ? "warning" : "info",
+      `Image is ${way}: shown at ${Math.round(box.width)}×${Math.round(box.height)} but the picture is ${from.width}×${from.height}. Use object-fit: cover or contain, or a picture of the right shape.`,
+      { expected: `${from.width}×${from.height}`, actual: `${Math.round(box.width)}×${Math.round(box.height)}`, delta: Math.round(off * 100) },
+    ),
+  ];
+};
+
 /** Image rule: the page element paired with a design image is an <img> that failed to load */
 export const brokenImageRule: Rule = (match) => {
   if (!match.element.brokenImage) return [];

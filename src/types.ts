@@ -102,6 +102,8 @@ export interface PageElement {
   shadow?: Shadow;
   /** An <img> that failed to load */
   brokenImage?: boolean;
+  /** Picture size of an <img> that object-fit: fill stretches to its box */
+  stretchedFrom?: { width: number; height: number };
   /** Painted by background-image rather than a colour */
   backgroundImage?: "gradient" | "image";
   borderRadius?: number;
