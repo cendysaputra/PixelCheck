@@ -83,6 +83,8 @@ export interface CheckConfig {
   tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
   /** Differences kept on purpose: matching issues become info */
   accept?: AcceptedIssue[];
+  /** failOn for this check only, e.g. "never" for a page that is still being built */
+  failOn?: Severity | "never";
   /**
    * The same page in other sizes or states, each becoming a check named "<name>-<variant name>"
    * with the variant's options laid over this check's (usually its own viewport and frame)

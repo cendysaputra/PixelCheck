@@ -184,5 +184,6 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     visual,
     notes,
     images,
+    ...(check.failOn ? { failOn: check.failOn } : {}),
   };
 }

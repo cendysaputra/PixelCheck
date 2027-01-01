@@ -44,7 +44,8 @@ export function readJsonReport(path: string): RunReport {
 /** One run from several (shards of a CI job, or runs per site): totals recounted, failOn from the first unless given */
 export function mergeReports(runs: RunReport[], failOn?: Severity | "never"): RunReport {
   if (runs.length === 0) throw new ConfigError("No reports to merge.");
-  const checks = runs.flatMap((r) => r.checks);
+  // --fail-on for the merged run replaces the checks' own levels too
+  const checks = runs.flatMap((r) => r.checks).map((c) => (failOn && c.failOn ? { ...c, failOn: undefined } : c));
   const level = failOn ?? runs[0]!.failOn;
   const merged = buildRunReport(checks, level, runs[0]!.tool.version);
   const durations = runs.map((r) => r.durationMs).filter((d): d is number => typeof d === "number");

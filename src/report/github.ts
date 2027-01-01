@@ -1,4 +1,5 @@
 import { atLeast } from "../compare/severity.js";
+import type { Severity } from "../types.js";
 import type { RunReport } from "./types.js";
 
 export interface AnnotationOptions {
@@ -34,7 +35,7 @@ export function toGithubAnnotations(run: RunReport, options: AnnotationOptions =
       .map((i) => ({
         check: check.name,
         issue: i,
-        fails: run.failOn !== "never" && atLeast(i.severity, run.failOn) && (!options.failOnlyNew || i.isNew === true),
+        fails: (check.failOn ?? run.failOn) !== "never" && atLeast(i.severity, (check.failOn ?? run.failOn) as Severity) && (!options.failOnlyNew || i.isNew === true),
       })),
   );
   issues.sort(

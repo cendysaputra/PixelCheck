@@ -51,4 +51,9 @@ describe("toJunit", () => {
     const xml = toJunit(buildRunReport([sampleCheck({ notes: ["Looks like a login page <form>."] })], "error", "0.1.0"));
     expect(xml).toContain("    <system-out>note: Looks like a login page &lt;form&gt;.</system-out>\n  </testsuite>");
   });
+
+  it("follows a check's own failOn", () => {
+    const xml = toJunit(buildRunReport([sampleCheck({ failOn: "never" })], "error", "0.1.0"));
+    expect(xml).not.toContain("<failure");
+  });
 });

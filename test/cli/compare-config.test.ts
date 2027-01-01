@@ -76,6 +76,17 @@ describe("resolveCompareConfig", () => {
   });
 });
 
+describe("--fail-on and a check's own failOn", () => {
+  it("lets the flag replace every check's own level", () => {
+    const project = mkdtempSync(join(tmpdir(), "pixelcheck-failon-"));
+    writeFileSync(join(project, "pixelcheck.config.json"), JSON.stringify({ checks: [{ name: "wip", url: "https://x.test", design: "d.json", failOn: "never" }] }));
+    expect(resolveCompareConfig({}, project, {}).config.checks[0]?.failOn).toBe("never");
+    const { config } = resolveCompareConfig({ "fail-on": "warning" }, project, {});
+    expect(config.failOn).toBe("warning");
+    expect(config.checks[0]?.failOn).toBeUndefined();
+  });
+});
+
 describe("normalizeUrlFlag", () => {
   const cwd = mkdtempSync(join(tmpdir(), "pixelcheck-url-"));
   writeFileSync(join(cwd, "index.html"), "<h1>Hi</h1>");

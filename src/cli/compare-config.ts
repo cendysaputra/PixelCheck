@@ -123,6 +123,8 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
     config.checks = config.checks.map((c) => ({ ...c, headers: { ...c.headers, ...headers } }));
   }
   if (!isAbsolute(config.outDir)) config.outDir = resolve(cwd, config.outDir);
+  // --fail-on is for the whole run, so it also replaces any check's own failOn
+  if (flags["fail-on"]) config.checks = config.checks.map((c) => ({ ...c, failOn: undefined }));
   if (config.checks.length === 0) {
     throw new ConfigError(
       file ? `${file} has no checks.` : "No pixelcheck.config.json here and no --url given.",

@@ -237,4 +237,11 @@ describe("assertValidConfig", () => {
     ]);
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, accept: [{ layer: "Hero*", kind: "letter-spacing", reason: "optical" }] }] }))).toEqual([]);
   });
+
+  it("checks a check's own failOn", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, failOn: "never" }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, failOn: "sometimes" as never }] }))).toEqual([
+      'Check "home": failOn must be one of: error, warning, info, never.',
+    ]);
+  });
 });

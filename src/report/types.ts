@@ -48,6 +48,8 @@ export interface CheckReport {
   error?: { message: string; hint?: string };
   /** Set when compared with a baseline report */
   baseline?: BaselineCheck;
+  /** The check's own failOn, when it has one; otherwise the run's applies */
+  failOn?: Severity | "never";
 }
 
 export interface RunReport {

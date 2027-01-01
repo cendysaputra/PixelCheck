@@ -8,9 +8,9 @@ export function checkFailed(issues: Issue[], failOn: Severity | "never"): boolea
   return issues.some((i) => atLeast(i.severity, failOn));
 }
 
-/** A check failed: it could not run, or it has an issue at or above failOn */
-export function checkReportFailed(check: Pick<CheckReport, "issues" | "error">, failOn: Severity | "never"): boolean {
-  return Boolean(check.error) || checkFailed(check.issues, failOn);
+/** A check failed: it could not run, or it has an issue at or above its failOn (its own, else the run's) */
+export function checkReportFailed(check: Pick<CheckReport, "issues" | "error" | "failOn">, failOn: Severity | "never"): boolean {
+  return Boolean(check.error) || checkFailed(check.issues, check.failOn ?? failOn);
 }
 
 export function buildRunReport(

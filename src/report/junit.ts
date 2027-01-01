@@ -7,8 +7,6 @@ const PAGE = "(page)";
 
 /** JUnit XML report. `tests` and `failures` count the testcase elements written, so CI views add up. */
 export function toJunit(run: RunReport): string {
-  const { failOn } = run;
-  const fails = (i: Issue) => failOn !== "never" && atLeast(i.severity, failOn);
   const suites: string[] = [];
   let tests = 0;
   let failures = 0;
@@ -28,6 +26,8 @@ export function toJunit(run: RunReport): string {
       errors += 1;
       continue;
     }
+    const level = check.failOn ?? run.failOn;
+    const fails = (i: Issue) => level !== "never" && atLeast(i.severity, level);
     const byLayer = new Map<string, typeof check.issues>();
     for (const issue of check.issues) {
       const key = issue.designNodeName ?? PAGE;
