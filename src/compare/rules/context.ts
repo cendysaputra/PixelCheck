@@ -1,8 +1,10 @@
 import type { Tolerances } from "../../config/types.js";
-import type { Issue, IssueKind, Match, Rect, Severity } from "../../types.js";
+import type { Issue, IssueKind, Match, Rect, RGBA, Severity } from "../../types.js";
 
 export interface RuleContext {
   tolerances: Tolerances;
+  /** What shows behind each side of a pair, so see-through colours are judged as they look */
+  backdrop?: (match: Match, side: "design" | "page", own: boolean) => RGBA;
 }
 
 export type Rule = (match: Match, ctx: RuleContext) => Issue[];

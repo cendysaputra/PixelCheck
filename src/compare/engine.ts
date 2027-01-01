@@ -1,7 +1,8 @@
 import type { PixelCheckConfig } from "../config/types.js";
 import { type MatchOptions, matchDesignToPage } from "../match/matcher.js";
-import type { DesignNode, Issue, Match, PageElement } from "../types.js";
-import { pageBox } from "./rules/context.js";
+import type { DesignNode, Issue, Match, PageElement, RGBA } from "../types.js";
+import { flatten } from "../util/color.js";
+import { pageBox, type RuleContext } from "./rules/context.js";
 import { missingIssues, PAIR_RULES, siblingSpacingIssues } from "./rules/index.js";
 import { severityRank } from "./severity.js";
 import { type Summary, summarize } from "./summary.js";
@@ -23,7 +24,7 @@ export interface CompareResult {
 /** Match and compare */
 export function compareDesign(input: CompareInput): CompareResult {
   const { matches, unmatched } = matchDesignToPage(input.design, input.elements, input.match);
-  const ctx = { tolerances: input.config.tolerances };
+  const ctx = { tolerances: input.config.tolerances, backdrop: backdrops(input.design, input.elements) };
 
   let issues: Issue[] = [];
   for (const m of matches) {
@@ -43,6 +44,40 @@ export function compareDesign(input: CompareInput): CompareResult {
 
   const layers = matches.length + unmatched.length;
   return { issues, matches, unmatched, summary: summarize(issues, layers, matches.length) };
+}
+
+const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 1 };
+
+/**
+ * The colour behind a layer or element: the fills of its ancestors laid over one another on white.
+ * With own, the layer's or element's own fill counts too (text sits on its own button's fill).
+ */
+export function backdrops(design: DesignNode[], elements: PageElement[]): NonNullable<RuleContext["backdrop"]> {
+  const nodes = new Map(design.map((n) => [n.id, n]));
+  const els = new Map(elements.map((e) => [e.id, e]));
+  const memo = new Map<string, RGBA>();
+  const under = <T extends { parentId: string | null; background?: RGBA }>(key: string, item: T | undefined, parentOf: (id: string) => T | undefined, seen = 0): RGBA => {
+    if (!item || seen > 100) return WHITE;
+    const hit = memo.get(key);
+    if (hit) return hit;
+    const parent = item.parentId ? parentOf(item.parentId) : undefined;
+    const behind = parent ? under(`${key.slice(0, 2)}${item.parentId}`, parent, parentOf, seen + 1) : WHITE;
+    const value = item.background ? flatten(item.background, behind) : behind;
+    memo.set(key, value);
+    return value;
+  };
+  return (match, side, own) => {
+    if (side === "design") {
+      const n = match.design;
+      const parent = n.parentId ? nodes.get(n.parentId) : undefined;
+      const behind = parent ? under(`d:${parent.id}`, parent, (id) => nodes.get(id)) : WHITE;
+      return own && n.background ? flatten(n.background, behind) : behind;
+    }
+    const e = match.element;
+    const parent = e.parentId ? els.get(e.parentId) : undefined;
+    const behind = parent ? under(`p:${parent.id}`, parent, (id) => els.get(id)) : WHITE;
+    return own && e.background ? flatten(e.background, behind) : behind;
+  };
 }
 
 /**

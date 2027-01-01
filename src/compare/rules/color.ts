@@ -9,16 +9,22 @@ function withOpacity(color: RGBA, opacity: number | undefined): RGBA {
   return opacity === undefined ? color : { ...color, a: color.a * opacity };
 }
 
+/** A see-through colour as it looks over its backdrop; opaque colours and a missing backdrop are left alone */
+function onto(color: RGBA, backdrop: RGBA | undefined): RGBA {
+  return color.a >= 1 || !backdrop ? color : flatten(color, backdrop);
+}
+
 function describe(color: RGBA): string {
   return toHex(flatten(color)).toUpperCase();
 }
 
 /** Text colour rule */
-export const textColorRule: Rule = (match, { tolerances }) => {
+export const textColorRule: Rule = (match, { tolerances, backdrop }) => {
   const { design, element } = match;
   if (design.type !== "text" || !design.color || !element.color || design.mixedStyle?.includes("color")) return [];
-  const want = withOpacity(design.color, design.opacity);
-  const got = withOpacity(element.color, element.opacity);
+  // See-through text is judged over what is behind it on each side, not over white
+  const want = onto(withOpacity(design.color, design.opacity), backdrop?.(match, "design", true));
+  const got = onto(withOpacity(element.color, element.opacity), backdrop?.(match, "page", true));
   const delta = colorDistance(want, got);
   const severity = classify(delta, tolerances.color);
   if (!severity) return [];
@@ -33,12 +39,15 @@ export const textColorRule: Rule = (match, { tolerances }) => {
 };
 
 /** Background fill rule */
-export const backgroundRule: Rule = (match, { tolerances }) => {
+export const backgroundRule: Rule = (match, { tolerances, backdrop }) => {
   const { design, element } = match;
   if (design.type === "text" || !design.background) return [];
-  const want = withOpacity(design.background, design.opacity);
+  const raw = withOpacity(design.background, design.opacity);
+  const want = onto(raw, backdrop?.(match, "design", false));
   if (!element.background) {
-    if (want.a < 0.05) return [];
+    // A nearly clear fill looks like no fill; and a see-through one may match what the page shows behind
+    if (raw.a < 0.05) return [];
+    if (raw.a < 1 && backdrop && colorDistance(want, backdrop(match, "page", false)) <= tolerances.color.warn) return [];
     if (element.backgroundImage) {
       // A gradient or image may well show the design colour; a person has to look
       return [
@@ -58,7 +67,7 @@ export const backgroundRule: Rule = (match, { tolerances }) => {
       }),
     ];
   }
-  const got = withOpacity(element.background, element.opacity);
+  const got = onto(withOpacity(element.background, element.opacity), backdrop?.(match, "page", false));
   const delta = colorDistance(want, got);
   const severity = classify(delta, tolerances.color);
   const issues: Issue[] = [];

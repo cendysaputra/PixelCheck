@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TOLERANCES } from "../../src/config/defaults.js";
 import { backgroundRule, textColorRule } from "../../src/compare/rules/color.js";
+import { backdrops } from "../../src/compare/engine.js";
 import type { Match, RGBA } from "../../src/types.js";
 import { designNode, element } from "../helpers/page.js";
 
@@ -69,5 +70,31 @@ describe("backgroundRule", () => {
   it("is silent when the design has no fill or colors match", () => {
     expect(backgroundRule(boxPair(undefined, rgb(1, 2, 3)), ctx)).toEqual([]);
     expect(backgroundRule(boxPair(rgb(1, 2, 3), rgb(1, 2, 3)), ctx)).toEqual([]);
+  });
+});
+
+describe("colours over what is behind them", () => {
+  it("judges see-through text over the dark section it sits on, not over white", () => {
+    const frame = designNode({ id: "1:1", depth: 0, parentId: null });
+    const section = designNode({ id: "2:1", parentId: "1:1", background: rgb(0, 0, 0) });
+    const title = designNode({ id: "3:1", type: "text", text: "Hi", parentId: "2:1", color: rgb(179, 179, 179) });
+    const hero = element({ id: "e1", parentId: null, background: rgb(0, 0, 0) });
+    const h1 = element({ id: "e2", parentId: "e1", text: "Hi", color: rgb(255, 255, 255, 0.7) });
+    const backdrop = backdrops([frame, section, title], [hero, h1]);
+    const match: Match = { design: title, element: h1, score: 1, method: "text" };
+    // White at 70% over black looks like #B3B3B3: the same as the design
+    expect(textColorRule(match, { ...ctx, backdrop })).toEqual([]);
+    // Over white it would have looked far lighter
+    expect(textColorRule(match, ctx)).toHaveLength(1);
+  });
+
+  it("lets a see-through design fill match a page that shows the same colour from behind", () => {
+    const frame = designNode({ id: "1:1", depth: 0, parentId: null, background: rgb(37, 99, 235) });
+    const card = designNode({ id: "2:1", parentId: "1:1", background: rgb(37, 99, 235, 0.5) });
+    const page = element({ id: "e1", parentId: null, background: rgb(37, 99, 235) });
+    const cardEl = element({ id: "e2", parentId: "e1" });
+    const backdrop = backdrops([frame, card], [page, cardEl]);
+    const match: Match = { design: card, element: cardEl, score: 1, method: "geometry" };
+    expect(backgroundRule(match, { ...ctx, backdrop })).toEqual([]);
   });
 });
