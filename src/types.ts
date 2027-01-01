@@ -187,6 +187,8 @@ export interface Issue {
   accepted?: boolean;
   /** Name of the shared Figma style the expected value comes from */
   designStyle?: string;
+  /** CSS declaration that gives the design's value, e.g. "font-size: 18px;" */
+  cssFix?: string;
 }
 
 export interface Match {

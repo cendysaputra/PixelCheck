@@ -101,7 +101,7 @@ function issueTable(check: CheckReport): string {
       (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}${boxAttr(i, check)}>
 <td><span class="pill ${i.severity}">${i.severity}</span>${i.isNew ? ' <span class="pill new" title="Not in the baseline report">new</span>' : ""}</td>
 <td>${layerCell(i, check)}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
-<td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
+<td>${h(i.message)}</td><td>${value(i.expected)}${i.cssFix ? ` <button type="button" class="copy" data-copy="${h(i.cssFix)}" title="Copy ${h(i.cssFix)}" aria-label="Copy CSS">Copy CSS</button>` : ""}</td><td>${value(i.actual)}</td></tr>`,
     )
     .join("\n");
   const search = check.issues.length > 8 ? `<input type="search" class="search" placeholder="Find layer, selector or text" aria-label="Find issues">` : "";

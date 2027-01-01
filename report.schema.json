@@ -235,6 +235,10 @@
         "designStyle": {
           "type": "string",
           "description": "Name of the shared Figma style (colour, text, stroke or effect style) the expected value comes from"
+        },
+        "cssFix": {
+          "type": "string",
+          "description": "CSS declaration that gives the design's value, such as \"font-size: 18px;\""
         }
       }
     },

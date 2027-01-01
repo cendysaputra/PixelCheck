@@ -2,6 +2,7 @@ import type { PixelCheckConfig } from "../config/types.js";
 import { isIconLayer, type MatchOptions, matchDesignToPage } from "../match/matcher.js";
 import type { DesignNode, Issue, Match, PageElement, RGBA } from "../types.js";
 import { flatten } from "../util/color.js";
+import { cssFix } from "./css-fix.js";
 import { pageBox, type RuleContext } from "./rules/context.js";
 import { ICON_RULES, missingIssues, PAIR_RULES, siblingSpacingIssues } from "./rules/index.js";
 import { textOverlapIssues } from "./rules/overlap.js";
@@ -32,7 +33,7 @@ export function compareDesign(input: CompareInput): CompareResult {
     // An icon's strokes and fills draw its picture, not a border or background, so only where it
     // sits and how big it is are compared
     const rules = isIconLayer(m.design) ? ICON_RULES : PAIR_RULES;
-    for (const rule of rules) issues.push(...rule(m, ctx).map((i) => withStyleName(i, m.design)));
+    for (const rule of rules) issues.push(...rule(m, ctx).map((i) => withFix(withStyleName(i, m.design))));
   }
   issues = foldInheritedShifts(issues, matches, input.design, input.config.tolerances.position.warn);
   issues.push(...siblingSpacingIssues(matches, input.config.tolerances));
@@ -52,6 +53,11 @@ export function compareDesign(input: CompareInput): CompareResult {
 }
 
 const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 1 };
+
+function withFix(issue: Issue): Issue {
+  const fix = cssFix(issue);
+  return fix ? { ...issue, cssFix: fix } : issue;
+}
 
 /** Which shared Figma style an issue of each kind is about */
 const STYLE_OF: Partial<Record<Issue["kind"], "fill" | "text" | "stroke" | "effect">> = {

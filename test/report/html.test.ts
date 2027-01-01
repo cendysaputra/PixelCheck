@@ -66,6 +66,12 @@ describe("pngSize", () => {
     expect(html).toContain("Stopped early: 1 of 3 checks ran.");
   });
 
+  it("offers the CSS fix of an issue to copy", () => {
+    const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Font size is 16px, design says 18px.", expected: 18, actual: 16, cssFix: "font-size: 18px;" }];
+    const html = toHtml(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
+    expect(html).toContain('data-copy="font-size: 18px;" title="Copy font-size: 18px;" aria-label="Copy CSS">Copy CSS</button>');
+  });
+
   it("links each layer to its place in Figma", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(html).toContain('<a href="https://www.figma.com/design/AbC123/?node-id=1-7" target="_blank" rel="noopener" title="Open this layer in Figma">Hero Copy</a>');

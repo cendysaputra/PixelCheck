@@ -161,8 +161,9 @@ document.querySelectorAll("section.check").forEach(function (sec) {
     });
   });
   function copied(btn, ok) {
+    var label = btn.dataset.label || (btn.dataset.label = btn.textContent);
     btn.textContent = ok ? "Copied" : "Press Ctrl+C";
-    setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+    setTimeout(function () { btn.textContent = label; }, 1200);
   }
   // Older browsers, and some that open the report from disk, have no clipboard API: copy through a
   // selected text field instead, and as a last resort leave the text selected for Ctrl+C
