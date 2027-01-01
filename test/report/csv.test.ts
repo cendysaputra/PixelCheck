@@ -6,11 +6,17 @@ import { brokenCheck, sampleCheck } from "../helpers/report.js";
 describe("toCsv", () => {
   it("writes one row per issue with a header, readable by Excel", () => {
     const csv = toCsv(buildRunReport([sampleCheck(), brokenCheck()], "error", "0.1.0"));
-    expect(csv.startsWith("\uFEFFcheck,severity,kind,layer,issue,design,page,element,x,y,width,height\r\n")).toBe(true);
+    expect(csv.startsWith("\uFEFFcheck,severity,kind,layer,issue,design,page,element,x,y,width,height,figma style,new\r\n")).toBe(true);
     const rows = csv.trim().split("\r\n");
     expect(rows).toHaveLength(5);
-    expect(rows[1]).toBe('landing,error,color,Hero Copy,"Text color is #6b7280, design has #4b5563 (ΔE 9.1).",#4b5563,#6b7280,p.copy,120,260,560,56');
-    expect(rows[4]).toBe("pricing,error,not-run,,https://x.test/pricing answered with HTTP 502.,,,,,,,");
+    expect(rows[1]).toBe('landing,error,color,Hero Copy,"Text color is #6b7280, design has #4b5563 (ΔE 9.1).",#4b5563,#6b7280,p.copy,120,260,560,56,,');
+    expect(rows[4]).toBe("pricing,error,not-run,,https://x.test/pricing answered with HTTP 502.,,,,,,,,,");
+  });
+
+  it("has the Figma style and, with a baseline, whether the issue is new", () => {
+    const check = sampleCheck({ issues: [{ kind: "color", severity: "error", message: "Off.", designStyle: "Gray/600", isNew: true }] });
+    const row = toCsv(buildRunReport([check], "error", "0.1.0")).trim().split("\r\n")[1];
+    expect(row?.endsWith(",Gray/600,yes")).toBe(true);
   });
 
   it("quotes cells and defuses text a spreadsheet would run as a formula", () => {
