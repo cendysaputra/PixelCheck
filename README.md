@@ -153,6 +153,8 @@ npx pixelcheck snapshot --figma "<frame link>" --out designs/home.json
 { "name": "home", "url": "http://localhost:3000/", "design": "designs/home.json" }
 ```
 
+On a site that already has differences, `--baseline main-report.json --fail-on-new` fails only on new ones.
+
 A ready GitHub Actions workflow is in [examples/github-actions.yml](examples/github-actions.yml) and explained in [docs/ci.md](docs/ci.md).
 
 ## As a library

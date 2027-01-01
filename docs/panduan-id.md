@@ -73,6 +73,7 @@ Simpan password dan token di environment variable lewat `${NAMA}`. PixelCheck ti
 - `npx pixelcheck snapshot --all`: perbarui semua snapshot desain sekaligus.
 - `--env-file .env`: baca `FIGMA_TOKEN` dan `SITE_URL` dari file `.env`.
 - `--open`: buka laporan HTML di browser begitu cek selesai.
+- `--baseline laporan-lama/report.json --fail-on-new`: bandingkan dengan hasil sebelumnya; hanya masalah baru yang bikin gagal. Cocok untuk situs lama yang selisihnya belum sempat dibenahi semua.
 - `--url localhost:3000` atau `--url staging.contoh.com` sudah cukup; `http://`/`https://` ditambahkan sendiri.
 - Tekan Ctrl+C sekali: check yang sedang jalan diselesaikan, laporan tetap ditulis (exit code 130).
 

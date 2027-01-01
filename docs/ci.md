@@ -62,6 +62,16 @@ With exit code 3 the reports are still written: the checks that could run have t
 
 Start with `"failOn": "never"` while the team gets used to the reports, then move to `error`. `warning` is strict; most sites have a few 1px differences nobody will fix.
 
+## Only block new differences
+
+An existing site usually has differences nobody will fix this week, so `"failOn": "error"` fails every run from day one. Keep the report from `main` and compare pull requests with it:
+
+```sh
+npx pixelcheck compare --baseline baseline/report.json --fail-on-new
+```
+
+Issues are matched by kind and layer, so a radius that went from 12px to 11px off is the same issue, not a new one. The terminal, the reports and the annotations mark new issues and count the fixed ones, and with `--fail-on-new` only new issues at `failOn` fail the run. Produce `baseline/report.json` in a job on `main` (the `json` format must be on) and download it as an artifact in the pull request job. When the file is missing, the run warns and counts every issue as new.
+
 ## Fonts on CI machines
 
 A CI runner has few fonts installed. If your site loads its fonts from the web (Google Fonts, self-hosted files), nothing changes. If it relies on a font installed on designers' machines, the page falls back to another font in CI and PixelCheck reports a font family mismatch on every text layer, which is correct but noisy. Load the font on the page, or install it in the workflow before the compare step.

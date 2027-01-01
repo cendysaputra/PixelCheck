@@ -175,6 +175,8 @@ Flags win over the file: `--out`, `--format`, `--fail-on`, `--no-visual`, `--no-
 
 Picking checks: `--only` and `--skip` take a check name and can be given more than once; `*` matches anything, so `--only "blog-*" --skip blog-archive` runs every blog page but one. A name that matches nothing is an error that suggests the closest name.
 
+`--baseline <report.json>` compares the run with an earlier one: new issues are marked and fixed ones counted, and `--fail-on-new` fails only on new issues; see [ci.md](ci.md#only-block-new-differences).
+
 `--open` opens the HTML report in your browser when the run ends (not on CI). `--url` also takes `localhost:3000`, a bare domain such as `staging.example.com` (https is added) or the path of an HTML file.
 
 The terminal lists the first 20 issues of each check; `--max-issues 50` lists more (the reports always have all of them). Info notes are left out of the terminal unless you add `--show-info`.
