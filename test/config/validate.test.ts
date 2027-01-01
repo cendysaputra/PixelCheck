@@ -232,8 +232,8 @@ describe("assertValidConfig", () => {
     );
     expect(p).toEqual([
       'Check "home": accept[0]: unknown issue kind "colour" (did you mean "color"?).',
-      'Check "home": accept[1] needs a layer, a kind or both; an empty entry would accept every issue.',
-      'Check "home": accept[2]: unknown option "note"; use layer, kind and reason.',
+      'Check "home": accept[1] needs a layer, a selector or a kind; an empty entry would accept every issue.',
+      'Check "home": accept[2]: unknown option "note"; use layer, selector, kind and reason.',
     ]);
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, accept: [{ layer: "Hero*", kind: "letter-spacing", reason: "optical" }] }] }))).toEqual([]);
   });

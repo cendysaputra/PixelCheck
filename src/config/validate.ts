@@ -301,11 +301,12 @@ export function acceptProblems(accept: unknown): string[] {
   const out: string[] = [];
   accept.forEach((entry, i) => {
     const where = `accept[${i}]`;
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return void out.push(`${where} must be an object with a layer and/or kind.`);
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return void out.push(`${where} must be an object with a layer, selector and/or kind.`);
     const e = entry as Record<string, unknown>;
-    const unknown = Object.keys(e).filter((k) => !["layer", "kind", "reason"].includes(k));
-    if (unknown.length) out.push(`${where}: unknown option${unknown.length === 1 ? "" : "s"} ${unknown.map((k) => `"${k}"`).join(", ")}; use layer, kind and reason.`);
-    if (e.layer === undefined && e.kind === undefined) out.push(`${where} needs a layer, a kind or both; an empty entry would accept every issue.`);
+    const unknown = Object.keys(e).filter((k) => !["layer", "selector", "kind", "reason"].includes(k));
+    if (unknown.length) out.push(`${where}: unknown option${unknown.length === 1 ? "" : "s"} ${unknown.map((k) => `"${k}"`).join(", ")}; use layer, selector, kind and reason.`);
+    if (e.layer === undefined && e.kind === undefined && e.selector === undefined) out.push(`${where} needs a layer, a selector or a kind; an empty entry would accept every issue.`);
+    if (e.selector !== undefined && (typeof e.selector !== "string" || !e.selector.trim())) out.push(`${where}: selector must be the element's selector as the report shows it (* matches anything).`);
     if (e.layer !== undefined && (typeof e.layer !== "string" || !e.layer.trim())) out.push(`${where}: layer must be a layer name (* matches anything).`);
     if (e.reason !== undefined && typeof e.reason !== "string") out.push(`${where}: reason must be text.`);
     if (e.kind !== undefined && !(ISSUE_KINDS as readonly unknown[]).includes(e.kind)) {

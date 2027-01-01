@@ -15,4 +15,12 @@ describe("applyAccepted", () => {
     // A layer rule never matches an issue that belongs to no layer (the pixel diff)
     expect(applyAccepted([{ kind: "visual", severity: "warning", message: "x" }], [{ layer: "*" }])[0]?.accepted).toBeUndefined();
   });
+
+  it("accepts by element selector, reaching issues of the whole page", () => {
+    const sideways = { kind: "size" as const, severity: "warning" as const, message: "The page scrolls sideways.", elementSelector: "body > div.promo-strip" };
+    const [kept] = applyAccepted([sideways], [{ selector: "*promo-strip", reason: "marquee on purpose" }]);
+    expect(kept).toMatchObject({ severity: "info", accepted: true, message: "The page scrolls sideways. (accepted: marquee on purpose)" });
+    expect(applyAccepted([sideways], [{ selector: "*hero*" }])[0]).toEqual(sideways);
+  });
 });
+

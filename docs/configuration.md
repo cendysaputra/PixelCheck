@@ -113,11 +113,12 @@ Some differences are decisions, not bugs. List them in a check's `accept` so the
 "accept": [
   { "layer": "Hero Title", "kind": "letter-spacing", "reason": "optical spacing on large text" },
   { "layer": "Footer/*", "kind": "color", "reason": "waits for the brand refresh" },
-  { "kind": "shadow" }
+  { "kind": "shadow" },
+  { "selector": "*.promo-marquee", "kind": "size", "reason": "the marquee scrolls past the edge on purpose" }
 ]
 ```
 
-`layer` is a Figma layer name (`*` matches anything) and `kind` an [issue kind](#issue-kinds); give one or both. A matching issue stays in the reports as info with the reason after it, so it is still visible, but it no longer fails the run or lowers the score. `accept` in `defaults` and in a check are joined. To drop a kind everywhere without a trace, use `disabledRules` instead.
+`layer` is a Figma layer name, `selector` an element's selector as the report shows it (both with `*` for anything), and `kind` an [issue kind](#issue-kinds); give any of them. `selector` also reaches issues about the whole page, such as a page that scrolls sideways because of that element. A matching issue stays in the reports as info with the reason after it, so it is still visible, but it no longer fails the run or lowers the score. `accept` in `defaults` and in a check are joined. To drop a kind everywhere without a trace, use `disabledRules` instead.
 
 ## In Safari and Firefox too
 
