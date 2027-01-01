@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { capturePage } from "../../src/capture/page.js";
+import { compareDesign } from "../../src/compare/engine.js";
+import { mergeConfig } from "../../src/config/merge.js";
 import { sidewaysScroll } from "../../src/run/check.js";
 import { hasChromium } from "../helpers/browser.js";
 import { FIXTURES } from "../helpers/fixtures.js";
@@ -27,6 +29,17 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(icons).toHaveLength(1);
     expect(icons[0]?.box).toMatchObject({ width: 48, height: 48 });
     expect(elements.some((e) => e.tag === "rect" || e.tag === "circle" || e.tag === "path")).toBe(false);
+  });
+
+  it("pairs a Figma icon with the inline SVG and compares its size", async () => {
+    const { elements } = await capture();
+    const svg = elements.find((e) => e.tag === "svg")!;
+    const frame = { id: "0:1", name: "Extras", type: "frame" as const, box: { x: 0, y: 0, width: 800, height: 600 }, parentId: null, depth: 0, visible: true };
+    // The design's icon is 56px where the page draws 48px
+    const icon = { id: "1:1", name: "Icon/Logo", type: "instance" as const, box: { ...svg.box, width: 56, height: 56 }, parentId: "0:1", depth: 1, visible: true };
+    const { matches, issues } = compareDesign({ design: [frame, icon], elements, config: mergeConfig({}) });
+    expect(matches.find((m) => m.design.id === "1:1")?.element.tag).toBe("svg");
+    expect(issues.filter((i) => i.designNodeId === "1:1").map((i) => i.kind)).toEqual(["size", "size"]);
   });
 
   it("leaves out an off-canvas drawer parked beside the page", async () => {
