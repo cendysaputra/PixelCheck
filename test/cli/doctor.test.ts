@@ -98,4 +98,21 @@ describe("doctor", () => {
     expect(io.out()).toContain(`✖ Chromium at ${browser} did not start: error while loading shared libraries: libnss3.so: cannot open shared object file`);
     expect(code).toBe(3);
   });
+
+  it("checks that the engines the config uses are installed", async () => {
+    const sub = mkdtempSync(join(tmpdir(), "pixelcheck-doctor-engines-"));
+    writeFileSync(
+      join(sub, "pixelcheck.config.json"),
+      JSON.stringify({ checks: [{ name: "home", url: "https://x.test", design: "d.json", variants: [{ name: "safari", browser: "webkit" }] }] }),
+    );
+    const io = memoryIO(sub, {});
+    const code = await main(["doctor", "--offline"], io, {
+      nodeVersion: "22.12.0",
+      chromiumPath: async () => browser,
+      startBrowser: async () => {},
+      enginePath: async () => join(sub, "missing-webkit"),
+    });
+    expect(io.out()).toContain("✖ WebKit is not installed, and home-safari use it. Run: npx playwright install webkit");
+    expect(code).toBe(3);
+  });
 });

@@ -24,6 +24,8 @@ export interface DoctorDeps {
   chromiumPath?: () => Promise<string>;
   /** Start the browser once and close it; throws what the start threw */
   startBrowser?: () => Promise<void>;
+  /** Path of Playwright's Firefox or WebKit build */
+  enginePath?: (name: "firefox" | "webkit") => Promise<string>;
   /** Account of a Figma token */
   figmaMe?: (token: string) => Promise<{ handle: string }>;
   nodeVersion?: string;
@@ -100,6 +102,18 @@ export async function doctorCommand(args: string[], io: CliIO, deps: DoctorDeps 
           ? ["ok", `${file} is valid (${config.checks.length} check${config.checks.length === 1 ? "" : "s"})`]
           : ["fail", `${file} has problems:\n      ${problems.join("\n      ")}`],
       );
+      // Checks in Firefox or WebKit need that engine downloaded too
+      for (const engine of ["firefox", "webkit"] as const) {
+        const users = config.checks.filter((c) => c.browser === engine).map((c) => c.name);
+        if (users.length === 0) continue;
+        const label = engine === "webkit" ? "WebKit" : "Firefox";
+        try {
+          const path = await (deps.enginePath ?? defaultEnginePath)(engine);
+          results.push(existsSync(path) ? ["ok", `${label} at ${path} (for ${users.join(", ")})`] : ["fail", `${label} is not installed, and ${users.join(", ")} use it. Run: npx playwright install ${engine}`]);
+        } catch (err) {
+          results.push(["fail", `${label} is not usable: ${(err as Error).message.split("\n")[0]}`]);
+        }
+      }
     } catch (err) {
       results.push(["fail", err instanceof PixelCheckError ? err.message : String(err)]);
     }
@@ -114,6 +128,11 @@ async function defaultStartBrowser(): Promise<void> {
   const { launchBrowser } = await import("../../capture/browser.js");
   const browser = await launchBrowser();
   await browser.close();
+}
+
+async function defaultEnginePath(name: "firefox" | "webkit"): Promise<string> {
+  const playwright = await import("playwright");
+  return playwright[name].executablePath();
 }
 
 async function defaultChromiumPath(env: NodeJS.ProcessEnv): Promise<string> {
