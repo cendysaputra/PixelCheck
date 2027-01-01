@@ -57,7 +57,14 @@ export function toConsole(run: RunReport, options: ConsoleOptions = {}): string 
       const fresh = i.isNew ? paint("bold", "new ") : "";
       lines.push(`  ${tag[i.severity]} ${fresh}${where}${safe(i.message)}`);
     }
-    if (shown.length > max) lines.push(paint("dim", `  …and ${shown.length - max} more in the report`));
+    if (shown.length > max) {
+      // Say what the rest is about, so a reader knows whether it is worth opening the report
+      const kinds = new Map<string, number>();
+      for (const i of shown.slice(max)) kinds.set(i.kind, (kinds.get(i.kind) ?? 0) + 1);
+      const top = [...kinds].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
+      const rest = kinds.size > top.length ? ", …" : "";
+      lines.push(paint("dim", `  …and ${shown.length - max} more in the report (${top.map(([k, n]) => `${n} ${k}`).join(", ")}${rest})`));
+    }
     const quiet = check.issues.length - shown.length;
     if (quiet > 0 && min === "warning") lines.push(paint("dim", `  ${plural(quiet, "info note")} not listed (--show-info lists them)`));
   }

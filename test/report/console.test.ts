@@ -33,7 +33,7 @@ describe("toConsole", () => {
   it("can colour output, show info and cut the list", () => {
     const text = toConsole(run, { color: true, minSeverity: "info", maxIssues: 2 });
     expect(text).toContain("\u001b[31m");
-    expect(text).toContain("…and 1 more in the report");
+    expect(text).toContain("…and 1 more in the report (1 missing)");
   });
 
   it("shows why a check could not run", () => {
