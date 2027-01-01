@@ -16,6 +16,12 @@ Added on 1 January 2027:
 - HTML report: a close-up of each issue, a Swipe view, search, how layers were paired, and the areas where the pixels differ most.
 - New checks: text alignment, small caps, letter case in copy (as a warning), and fonts that failed to load.
 - Layers can be paired by Figma node id (`data-figma="12:34"`); Figma frames load in parallel.
+- `browser` per check (or `--browser`): check pages in Firefox and WebKit (Safari's engine) as well as Chromium; a variant can repeat a check in Safari.
+- `pixelcheck compare --watch <folder>` checks again after each change and says what the change fixed or broke.
+- New checks: text the page cuts off, text that runs into other text, a page that scrolls sideways, stretched and blurry images, icons (size and place), gradient fills, the gap between lines of a wrapping or grid layout, per-corner radius, per-side borders, shadow spread and strength.
+- Issues name the Figma colour or text style they expect and carry the CSS that fixes them; the HTML report has Copy CSS, links each layer to Figma, and opens an issue when its box on the screenshot is clicked.
+- Notes for selectors, `data-figma` tags, `ignoreLayers` and `dynamicText` entries that match nothing or look like a typo, for failed clicks and for images still loading.
+- `doctor` starts the browser (and checks Firefox or WebKit when the config uses them); the library exports baselines, merged reports and the new checks; issues.csv has the Figma style and whether an issue is new.
 
 Fixes from the review on 1 January 2027:
 
@@ -27,6 +33,11 @@ Fixes from the review on 1 January 2027:
 - Percent corner radius, the gap of a stack laid out on the other axis, and the spacing between neighbours are measured correctly.
 - Selectors in the report name one element, and the page's own coordinates start at the top-left of the document.
 - Position messages read "further right" and "further left".
+- Fixed-height Figma text boxes are compared where the text sits; horizontal spacing next to a wide text box is measured from the text.
+- A browser crash, a crashed tab or a page that never settles fails that check only; the rest of the run goes on in a new browser.
+- Lazy sections that load on the way down are captured; `loading="lazy"` images load at once.
+- Dynamic text is left out of the pixel diff; a large HTML report links its screenshots instead of inlining them.
+- Figma links without `https://` are accepted; a Figma Make link says why it cannot be used.
 
 Fixes from the review on 21 December 2026:
 
