@@ -47,7 +47,8 @@ export function toGithubAnnotations(run: RunReport, options: AnnotationOptions =
   for (const { check, issue, fails } of issues) {
     const level = fails ? "error" : "warning";
     const where = `${issue.isNew ? " (new)" : ""}${issue.designNodeName ? `: ${issue.designNodeName}` : ""}`;
-    lines.push(`::${level} title=${property(`PixelCheck ${check}${where}`)}::${data(issue.message)}`);
+    // A second line with the fix; data() keeps the line break inside the annotation
+    lines.push(`::${level} title=${property(`PixelCheck ${check}${where}`)}::${data(issue.cssFix ? `${issue.message}\nFix: ${issue.cssFix}` : issue.message)}`);
   }
   // Notes last, as notices: they explain issues (a font fell back, a login page) but fail nothing
   for (const check of run.checks) {

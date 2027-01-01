@@ -41,4 +41,11 @@ describe("toGithubAnnotations", () => {
     const lines = toGithubAnnotations(run, { failOnlyNew: true }).split("\n").filter(Boolean);
     expect(lines.map((l) => l.slice(0, l.indexOf(" ")))).toEqual(["::error", "::warning"]);
   });
+
+  it("adds the CSS fix on a second line", () => {
+    const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Font size is 16px, design says 18px.", designNodeName: "Title", cssFix: "font-size: 18px;" }];
+    const out = toGithubAnnotations(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
+    expect(out).toContain("::Font size is 16px, design says 18px.%0AFix: font-size: 18px;");
+  });
 });
+
