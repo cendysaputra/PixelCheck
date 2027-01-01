@@ -18,7 +18,8 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .score { font-weight:700; font-size:22px; min-width:56px; text-align:center; padding:4px 10px; border-radius:8px; color:#fff; }
 .score.good { background:var(--ok); } .score.mid { background:var(--warning); } .score.bad { background:var(--error); }
 .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; color:#fff; }
-.pill.error { background:var(--error); } .pill.warning { background:var(--warning); } .pill.info { background:var(--info); }
+.pill.error { background:var(--error); } .pill.warning { background:var(--warning); } .pill.info { background:var(--info); } .pill.new { background:var(--accent); }
+.baseline { margin:0; }
 .run-error { padding:12px 20px; background:rgba(220,38,38,.06); } .run-error p { margin:4px 0; }
 .kinds { padding:8px 20px; border-bottom:1px solid var(--line); font-size:13px; }
 .kinds button { border:0; background:transparent; color:inherit; font:inherit; padding:0; cursor:pointer; text-decoration:underline dotted; }
@@ -78,7 +79,8 @@ document.querySelectorAll("section.check").forEach(function (sec) {
   function applyFilters() {
     var shown = {};
     rows.forEach(function (r) {
-      r.hidden = (severity !== "all" && r.dataset.severity !== severity) || (kind !== "" && r.dataset.kind !== kind);
+      var bySeverity = severity === "all" || (severity === "new" ? r.dataset.new === "true" : r.dataset.severity === severity);
+      r.hidden = !bySeverity || (kind !== "" && r.dataset.kind !== kind);
       if (!r.hidden) shown[r.dataset.issue] = true;
     });
     sec.querySelectorAll(".box").forEach(function (b) { b.hidden = !shown[b.dataset.issue]; });

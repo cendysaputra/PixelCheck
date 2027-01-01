@@ -63,13 +63,15 @@ function issueTable(check: CheckReport): string {
   if (check.issues.length === 0) return `<div class="issues"><p>No differences found. 🎉</p></div>`;
   const counts = { error: 0, warning: 0, info: 0 };
   for (const i of check.issues) counts[i.severity]++;
+  const fresh = check.issues.filter((i) => i.isNew).length;
   const filters = [`<button type="button" data-filter="all" aria-pressed="true">All ${check.issues.length}</button>`]
     .concat((["error", "warning", "info"] as const).filter((s) => counts[s] > 0).map((s) => `<button type="button" data-filter="${s}" aria-pressed="false">${s} ${counts[s]}</button>`))
+    .concat(check.baseline && fresh > 0 ? [`<button type="button" data-filter="new" aria-pressed="false">new ${fresh}</button>`] : [])
     .join("");
   const rows = check.issues
     .map(
-      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}">
-<td><span class="pill ${i.severity}">${i.severity}</span></td>
+      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}>
+<td><span class="pill ${i.severity}">${i.severity}</span>${i.isNew ? ' <span class="pill new" title="Not in the baseline report">new</span>' : ""}</td>
 <td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
     )
@@ -134,7 +136,7 @@ function checkSection(check: CheckReport, run: RunReport, id: string): string {
 <div class="score ${scoreClass(s.score)}" title="Share of layers without errors or warnings">${s.score}</div>
 <div><h2>${failed ? "✖" : "✔"} ${h(check.name)}</h2>
 <div class="muted"><a href="${h(check.finalUrl)}" target="_blank" rel="noopener">${h(check.finalUrl)}</a> · design ${design} · ${check.viewport.width}×${check.viewport.height}</div></div>
-<div class="muted">${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}</div>
+<div class="muted">${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}${check.baseline ? ` · ${check.baseline.newIssues} new, ${check.baseline.fixed} fixed` : ""}</div>
 </div>
 ${notes}
 ${kindSummary(check)}
@@ -160,6 +162,7 @@ export function toHtml(run: RunReport): string {
 <div class="muted">${plural(t.checks, "check")} · ${t.failed} failed${t.notRun ? ` · ${t.notRun} could not run` : ""} · ${plural(t.errors, "error")} · ${plural(t.warnings, "warning")} · ${h(new Date(run.generatedAt).toUTCString())}</div></header>
 <main>
 ${run.stopped ? `<p class="notes">Stopped early: ${t.checks} of ${run.stopped.planned} checks ran.</p>` : ""}
+${run.baseline ? `<p class="baseline muted">Compared with ${h(run.baseline.file)}${run.baseline.generatedAt ? ` from ${h(new Date(run.baseline.generatedAt).toUTCString())}` : ""}: ${run.baseline.newIssues} new, ${run.baseline.fixed} fixed.</p>` : ""}
 ${toc(run, ids)}
 ${run.checks.map((c, i) => checkSection(c, run, ids[i]!)).join("\n")}
 </main>

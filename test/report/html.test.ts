@@ -106,4 +106,16 @@ describe("pngSize", () => {
     expect(html).toContain('sec.querySelectorAll(".kinds button")');
     expect(html).toContain("r.dataset.kind !== kind");
   });
+
+  it("marks new issues and offers a filter for them when compared with a baseline", () => {
+    const base = sampleCheck();
+    const check = { ...base, issues: base.issues.map((i, n) => ({ ...i, isNew: n === 1 })), baseline: { newIssues: 1, fixed: 3 } };
+    const run = { ...buildRunReport([check], "error", "0.1.0"), baseline: { file: "main/report.json", newIssues: 1, fixed: 3, newChecks: [] } };
+    const html = toHtml(run);
+    expect(html).toContain('data-issue="1" data-severity="warning" data-kind="radius" data-new="true">');
+    expect(html).toContain('<span class="pill new" title="Not in the baseline report">new</span>');
+    expect(html).toContain('<button type="button" data-filter="new" aria-pressed="false">new 1</button>');
+    expect(html).toContain("Compared with main/report.json: 1 new, 3 fixed.");
+    expect(html).toContain(" · 1 new, 3 fixed</div>");
+  });
 });
