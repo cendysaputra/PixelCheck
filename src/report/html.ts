@@ -138,6 +138,12 @@ function checkSection(check: CheckReport, run: RunReport, id: string): string {
     ? `<a href="${h(check.design.link)}" target="_blank" rel="noopener">${h(check.design.frame.name)}</a>`
     : h(check.design.frame.name);
   const notes = check.notes.length ? `<ul class="notes">${check.notes.map((n) => `<li>${h(n)}</li>`).join("")}</ul>` : "";
+  const METHOD: Record<string, string> = { hint: "tagged", selector: "tagged", text: "by text", geometry: "by position" };
+  const paired = check.matches.length
+    ? `<details><summary>How ${plural(check.matches.length, "layer")} ${check.matches.length === 1 ? "was" : "were"} paired with the page</summary><table><thead><tr><th>Layer</th><th>Element</th><th>How</th></tr></thead><tbody>${check.matches
+        .map((m) => `<tr><td>${h(m.designName)}</td><td><code>${h(m.selector)}</code></td><td>${METHOD[m.method] ?? h(m.method)}${m.method === "text" || m.method === "geometry" ? ` <span class="muted">${Math.round(m.score * 100)}%</span>` : ""}</td></tr>`)
+        .join("")}</tbody></table></details>`
+    : "";
   const unmatched = check.unmatched.length
     ? `<details><summary>${check.unmatched.length} design layers not found on the page</summary><ul>${check.unmatched.map((u) => `<li>${h(u.name)} <span class="muted">(${h(u.type)})</span></li>`).join("")}</ul></details>`
     : "";
@@ -152,6 +158,7 @@ ${notes}
 ${kindSummary(check)}
 <div class="body">${viewer(check)}${issueTable(check)}</div>
 ${unmatched}
+${paired}
 </section>`;
 }
 

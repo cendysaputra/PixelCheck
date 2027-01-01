@@ -142,4 +142,10 @@ describe("pngSize", () => {
     expect(toHtml(buildRunReport([sampleCheck({ issues: many })], "error", "0.1.0"))).toContain('<input type="search" class="search"');
     expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain('class="search"');
   });
+
+  it("lists how each layer was paired, for when a pair looks wrong", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(html).toContain("<summary>How 1 layer was paired with the page</summary>");
+    expect(html).toContain('<tr><td>Hero Copy</td><td><code>p.copy</code></td><td>by text <span class="muted">97%</span></td></tr>');
+  });
 });
