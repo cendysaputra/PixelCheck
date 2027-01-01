@@ -59,5 +59,20 @@ describe("siblingSpacingIssues", () => {
     const issues = siblingSpacingIssues(matches, DEFAULT_TOLERANCES).filter((i) => i.message.startsWith("Space below"));
     expect(issues.map((i) => i.message)).toEqual(['Space below "Left 1" is 12px, design says 24px.']);
   });
-});
 
+  it("measures from where the words are when a Figma text box is wider than its text", () => {
+    const style = { fontFamily: "Inter", fontSize: 16, fontWeight: 400, lineHeight: 24, letterSpacing: 0, textAlign: "left" as const };
+    const label: Match = {
+      // A 200px fixed-width text box holding a 60px word
+      design: designNode({ name: "Label", type: "text", text: "Email", box: box(0, 0, 200, 24), parentId: "p", textStyle: style }),
+      element: element({ text: "Email", box: box(0, 0, 60, 24), textBox: box(0, 0, 60, 24) }),
+      score: 1,
+      method: "text",
+    };
+    const icon = (x: number) => m("Icon", box(220, 0, 24, 24), box(x, 0, 24, 24));
+    // The icon starts 220px after the label's start on both sides: no issue, though the box gap looks like 20 vs 160
+    expect(siblingSpacingIssues([label, icon(220)], DEFAULT_TOLERANCES)).toEqual([]);
+    const [issue] = siblingSpacingIssues([label, icon(212)], DEFAULT_TOLERANCES);
+    expect(issue?.message).toBe('Sits 8px closer to "Label" than in the design (measured where the text is, not the text box).');
+  });
+});

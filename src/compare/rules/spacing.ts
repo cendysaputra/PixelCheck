@@ -46,10 +46,38 @@ export function siblingSpacingIssues(matches: Match[], tolerances: Tolerances): 
   }
   return issues;
 
+  /**
+   * Where the words of a text layer end (side "end") or start ("start") horizontally. A fixed-width Figma
+   * text box can be far wider than its words, while the page measures the words, so the box edge on the
+   * side the text does not hug is no fair mark: left-aligned text is measured from its left edge, right-
+   * aligned text from its right edge, centred text from its centre.
+   */
+  function anchor(m: Match, side: "start" | "end", which: "design" | "page"): number | undefined {
+    const box = which === "design" ? m.design.box : pageBox(m);
+    const align = m.design.type === "text" ? (m.design.textStyle?.textAlign ?? "left") : undefined;
+    if (!align) return undefined;
+    const hugs = side === "end" ? align === "right" : align === "left" || align === "justify";
+    if (hugs) return undefined;
+    if (align === "center") return box.x + box.width / 2;
+    return side === "end" ? box.x : box.x + box.width;
+  }
+
+  function wideTextBox(m: Match): boolean {
+    return m.design.type === "text" && m.design.box.width - pageBox(m).width > tolerances.spacing.warn;
+  }
+
   function pushGap(a: Match, b: Match, axis: "x" | "y") {
     if (a.element.id === b.element.id) return;
-    const want = gapBetween(a.design.box, b.design.box, axis);
-    const got = gapBetween(pageBox(a), pageBox(b), axis);
+    let want = gapBetween(a.design.box, b.design.box, axis);
+    let got = gapBetween(pageBox(a), pageBox(b), axis);
+    const byText = axis === "x" && (wideTextBox(a) || wideTextBox(b));
+    if (byText) {
+      // Compare the distance between where the words are on each side instead of the box edges
+      const from = (which: "design" | "page") => anchor(a, "end", which) ?? (which === "design" ? a.design.box.x + a.design.box.width : pageBox(a).x + pageBox(a).width);
+      const to = (which: "design" | "page") => anchor(b, "start", which) ?? (which === "design" ? b.design.box.x : pageBox(b).x);
+      want = to("design") - from("design");
+      got = to("page") - from("page");
+    }
     const delta = got - want;
     const severity = classify(delta, tolerances.spacing);
     if (!severity) return;
@@ -59,7 +87,9 @@ export function siblingSpacingIssues(matches: Match[], tolerances: Tolerances): 
         b,
         "spacing",
         severity,
-        `Space ${where} "${a.design.name}" is ${formatPx(got)}, design says ${formatPx(want)}.`,
+        byText
+          ? `Sits ${formatPx(Math.abs(delta))} ${delta > 0 ? "further from" : "closer to"} "${a.design.name}" than in the design (measured where the text is, not the text box).`
+          : `Space ${where} "${a.design.name}" is ${formatPx(got)}, design says ${formatPx(want)}.`,
         { expected: want, actual: got, delta, box: pageBox(b) },
       ),
     );
