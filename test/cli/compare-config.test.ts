@@ -35,6 +35,12 @@ describe("resolveCompareConfig", () => {
     expect(config.outDir).toBe(join(dir, "out"));
   });
 
+  it("runs every check in the browser --browser names, with safari meaning webkit", () => {
+    const { config } = resolveCompareConfig({ url: "http://localhost:3000", figma, browser: "Safari" }, dir, {});
+    expect(config.checks[0]?.browser).toBe("webkit");
+    expect(() => resolveCompareConfig({ url: "http://localhost:3000", figma, browser: "edge" }, dir, {})).toThrow('--browser "edge" is not chromium, firefox or webkit.');
+  });
+
   it("reads the config file and lets flags override it", () => {
     const sub = join(dir, "project");
     rmSync(sub, { recursive: true, force: true });

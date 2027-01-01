@@ -20,6 +20,7 @@ export interface CompareFlags {
   header?: string[];
   concurrency?: string;
   retries?: string;
+  browser?: string;
   out?: string;
   format?: string[];
   "fail-on"?: string;
@@ -128,6 +129,13 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
     config.checks = config.checks.map((c) => ({ ...c, headers: { ...c.headers, ...headers } }));
   }
   if (!isAbsolute(config.outDir)) config.outDir = resolve(cwd, config.outDir);
+  if (flags.browser !== undefined) {
+    const engine = flags.browser.trim().toLowerCase() === "safari" ? "webkit" : flags.browser.trim().toLowerCase();
+    if (!["chromium", "firefox", "webkit"].includes(engine)) {
+      throw new ConfigError(`--browser "${flags.browser}" is not chromium, firefox or webkit.`, 'Safari is "webkit"; Chrome and Edge are "chromium".');
+    }
+    config.checks = config.checks.map((c) => ({ ...c, browser: engine as NonNullable<typeof c.browser> }));
+  }
   // --fail-on is for the whole run, so it also replaces any check's own failOn
   if (flags["fail-on"]) config.checks = config.checks.map((c) => ({ ...c, failOn: undefined }));
   if (config.checks.length === 0) {

@@ -43,6 +43,7 @@ Options
       --skip <name>        Leave this check out (repeatable; * works here too)
   -j, --concurrency <n>    Check this many pages at the same time (default 1)
       --retries <n>        Try a page again this many times when it fails to load (default 0)
+      --browser <name>     chromium (default), firefox or webkit (Safari) for every check
   -o, --out <dir>          Report folder (default pixelcheck-report)
       --format <list>      html, json, markdown, junit, csv (repeatable or comma separated)
       --fail-on <level>    error, warning, info or never (default error)
