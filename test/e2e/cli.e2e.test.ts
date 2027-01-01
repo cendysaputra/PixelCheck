@@ -76,3 +76,11 @@ describe.skipIf(!hasChromium())("pixelcheck compare (Chromium)", () => {
     rmSync(project, { recursive: true, force: true });
   });
 });
+
+describe.skipIf(!hasChromium())("pixelcheck doctor (Chromium)", () => {
+  it("starts the browser", async () => {
+    const io = memoryIO(dir, {});
+    await main(["doctor", "--offline"], io);
+    expect(io.out()).toMatch(/✔ Chromium at .+ starts/);
+  });
+});
