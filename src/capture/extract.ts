@@ -190,7 +190,10 @@ export function extractElements(options: ExtractOptions): ExtractResult {
     const hides = (v: string) => v === "hidden" || v === "clip";
     const clamp = style.getPropertyValue("-webkit-line-clamp");
     const cuts = hides(style.overflowX) || hides(style.overflowY) || style.textOverflow === "ellipsis" || (clamp !== "" && clamp !== "none");
-    return cuts && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2);
+    // Letters with descenders often stick out a few pixels below a tight line height; a hidden line is
+    // at least half a font size
+    const slack = Math.max(2, (parseFloat(style.fontSize) || 16) / 2);
+    return cuts && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + slack);
   };
 
   // Screen-reader-only text (WordPress .screen-reader-text, Tailwind sr-only): clipped to nothing on screen

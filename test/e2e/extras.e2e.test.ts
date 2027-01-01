@@ -170,6 +170,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const { elements } = await capture();
     expect(elements.find((e) => e.text === "A product name far too long for its card")?.clipped).toBe(true);
     expect(elements.find((e) => e.text === "Short enough to fit")?.clipped).toBeUndefined();
+    // Descenders poking out of a tight line height are not text cut off; a hidden line is
+    expect(elements.find((e) => e.text === "Tight line, gjpqy")?.clipped).toBeUndefined();
+    expect(elements.find((e) => e.text?.startsWith("A paragraph clamped to two lines"))?.clipped).toBe(true);
   });
 
   it("measures a page that is wider than the window and finds what sticks out", async () => {
