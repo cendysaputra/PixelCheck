@@ -75,7 +75,7 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `root` | CSS selector of the element that matches the frame, when the frame is one section of the page |
 | `viewport` | `{ "width": 1440, "height": 900 }`; defaults to the frame width and 900px |
 | `hide` | CSS selectors hidden before capture: cookie banners, chat widgets, admin bars |
-| `hidePresets` | Ready-made lists: `wordpress` (removes the admin bar and the gap it leaves), `cookie-banners` (common consent tools and plugins), `chat-widgets` (chat bubbles and WhatsApp buttons) |
+| `hidePresets` | Ready-made lists: `wordpress` (removes the admin bar and the gap it leaves), `cookie-banners` (common consent tools and plugins), `chat-widgets` (chat bubbles and WhatsApp buttons), `woocommerce` (the store notice bar), `popups` (Elementor Pro and Popup Maker pop-ups that open on load) |
 | `remove` | CSS selectors taken out of the layout before capture (`display: none`), for bars that push the page down and are not in the design |
 | `ignore` | CSS selectors whose elements are never compared (they still show in screenshots) |
 | `ignoreLayers` | Figma layer names to skip; `*` matches anything, e.g. `"Annotations/*"` |

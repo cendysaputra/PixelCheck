@@ -7,7 +7,7 @@ Most of what makes a WordPress page hard to compare is not the layout but what l
 ```json
 {
   "defaults": {
-    "hidePresets": ["wordpress", "cookie-banners", "chat-widgets"],
+    "hidePresets": ["wordpress", "cookie-banners", "chat-widgets", "woocommerce", "popups"],
     "hide": [".elementor-popup-modal"],
     "ignoreLayers": ["Annotations*", "Grid"]
   },

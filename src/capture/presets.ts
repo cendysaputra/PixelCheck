@@ -40,6 +40,10 @@ export const HIDE_PRESETS = {
     ],
     remove: [],
   },
+  /** WooCommerce's store notice, a bar fixed to the top or bottom of every page */
+  woocommerce: { hide: [".woocommerce-store-notice"], remove: [] },
+  /** Pop-ups of Elementor Pro and Popup Maker that open on page load */
+  popups: { hide: [".elementor-popup-modal", ".pum-overlay"], remove: [] },
 } as const satisfies Record<string, { hide: readonly string[]; remove: readonly string[] }>;
 
 export type HidePreset = keyof typeof HIDE_PRESETS;

@@ -22,7 +22,7 @@ describe("hide presets", () => {
   it("is checked in the config and the schema knows every preset", async () => {
     const check = { name: "home", url: "https://x.test", design: "d.json" };
     expect(findConfigProblems(mergeConfig({ checks: [{ ...check, hidePresets: ["cookie-banner"] }] }))).toEqual([
-      'Check "home": unknown hide preset "cookie-banner" (did you mean "cookie-banners"?). Presets: wordpress, cookie-banners, chat-widgets.',
+      'Check "home": unknown hide preset "cookie-banner" (did you mean "cookie-banners"?). Presets: wordpress, cookie-banners, chat-widgets, woocommerce, popups.',
     ]);
     const { readFileSync } = await import("node:fs");
     const schema = JSON.parse(readFileSync(new URL("../../pixelcheck.schema.json", import.meta.url), "utf8"));
