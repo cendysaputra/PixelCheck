@@ -42,6 +42,7 @@ Fixes from the review on 1 January 2027:
 - Figma links without `https://` are accepted; a Figma Make link says why it cannot be used.
 - Carousel slides hidden by their container's overflow are not read as on the page; `snapshot --all` fetches a few frames at a time and each shared file once.
 - Logs and reports also hide the signature and credentials of signed S3, Google Cloud Storage and Azure URLs, and OAuth tokens in a URL's query or fragment.
+- Every kind of dash (non-breaking hyphen, figure dash, horizontal bar) and the minus sign match a plain hyphen in copy.
 
 Fixes from the review on 21 December 2026:
 

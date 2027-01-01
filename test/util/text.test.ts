@@ -57,3 +57,11 @@ describe("normalizeText invisible characters", () => {
     expect(normalizeText("\uFEFFHello\u2060 world")).toBe("hello world");
   });
 });
+
+describe("normalizeText dashes", () => {
+  it("reads every kind of dash and the minus sign as a hyphen", () => {
+    expect(normalizeText("Save \u221220% on e\u2011bikes")).toBe(normalizeText("Save -20% on e-bikes"));
+    expect(normalizeText("09:00\u201217:00 \u2015 Mon\u2010Fri")).toBe("09:00-17:00 - mon-fri");
+    expect(textSimilarity("Open 9\u201317", "Open 9\u201417")).toBe(1);
+  });
+});

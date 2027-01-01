@@ -11,7 +11,8 @@ export function normalizeTextKeepCase(input: string): string {
     .normalize("NFKC")
     .replace(/[‘’‚‛]/g, "'")
     .replace(/[“”„‟]/g, '"')
-    .replace(/[–—]/g, "-")
+    // Hyphen, non-breaking hyphen, figure dash, en and em dash, horizontal bar, minus sign
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
     .replace(/ /g, " ")
     .replace(/\s+/g, " ")
     .trim();
