@@ -216,7 +216,9 @@ export function extractElements(options: ExtractOptions): ExtractResult {
   // positioned: whether the innermost clipping box is positioned; an absolutely positioned element inside a
   // static one is placed against a box further out and escapes its clipping
   type Clip = { x0: number; x1: number; y0: number; y1: number; positioned: boolean } | null;
-  const hidesOverflow = (v: string) => v === "hidden" || v === "clip" || v === "auto" || v === "scroll";
+  // Only hidden and clip: content in a scrolling box (an app shell's main area) is still compared,
+  // since scrolling shows it
+  const hidesOverflow = (v: string) => v === "hidden" || v === "clip";
 
   const walk = (el: Element, parentId: string | null, depth: number, parentOpacity: number, parentClip: Clip = null) => {
     if (elements.length >= options.maxElements) {

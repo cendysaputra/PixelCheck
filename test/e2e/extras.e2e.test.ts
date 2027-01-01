@@ -203,6 +203,8 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(elements.some((e) => e.text === "Slide waiting" || e.text === "Slide last")).toBe(false);
     // An absolutely placed element inside a static clipping box is placed, and shown, outside it
     expect(elements.some((e) => e.text === "Escapes a static clip")).toBe(true);
+    // What a scrolling box holds further down is still compared: scrolling shows it
+    expect(elements.some((e) => e.text === "Scroll box below")).toBe(true);
   });
 });
 
