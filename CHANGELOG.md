@@ -41,6 +41,7 @@ Fixes from the review on 1 January 2027:
 - Dynamic text is left out of the pixel diff; a large HTML report links its screenshots instead of inlining them.
 - Figma links without `https://` are accepted; a Figma Make link says why it cannot be used.
 - Carousel slides hidden by their container's overflow are not read as on the page; `snapshot --all` fetches a few frames at a time and each shared file once.
+- Logs and reports also hide the signature and credentials of signed S3, Google Cloud Storage and Azure URLs, and OAuth tokens in a URL's query or fragment.
 
 Fixes from the review on 21 December 2026:
 
