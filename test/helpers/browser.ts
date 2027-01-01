@@ -21,3 +21,21 @@ export function hasChromium(): boolean {
   }
   return found;
 }
+
+/**
+ * True when Playwright's build of this engine is installed. With PIXELCHECK_REQUIRE_ENGINES=1 (set in
+ * CI) a missing one is an error, not a skip.
+ */
+export async function hasEngine(name: "firefox" | "webkit"): Promise<boolean> {
+  const playwright = await import("playwright");
+  let found = false;
+  try {
+    found = existsSync(playwright[name].executablePath());
+  } catch {
+    found = false;
+  }
+  if (!found && process.env.PIXELCHECK_REQUIRE_ENGINES === "1") {
+    throw new Error(`PIXELCHECK_REQUIRE_ENGINES is set but ${name} is not installed.`);
+  }
+  return found;
+}
