@@ -104,5 +104,14 @@ describe("toMarkdown", () => {
     const sneaky = [{ ...issues[0]!, cssFix: "font-family: A|B`;" }];
     expect(toMarkdown(buildRunReport([sampleCheck({ issues: sneaky })], "error", "0.1.0"))).toContain("<br>`font-family: AB;`");
   });
+
+  it("sums up each check in a table when there are more than two", () => {
+    const md = toMarkdown(buildRunReport([sampleCheck(), sampleCheck({ name: "about", issues: [] }), brokenCheck()], "error", "0.1.0"));
+    expect(md).toContain("| Check | Result | Errors | Warnings | Score |");
+    expect(md).toContain("| landing | ❌ failed | 1 | 1 |");
+    expect(md).toContain("| about | ✅ passed | 0 | 0 | 100 |");
+    expect(md).toContain("| pricing | ⛔ could not run |  |  |  |");
+    expect(toMarkdown(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain("| Check | Result |");
+  });
 });
 

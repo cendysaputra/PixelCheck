@@ -92,6 +92,14 @@ function render(run: RunReport, options: MarkdownOptions): string {
   ];
   if (run.stopped) head.push("", `> Stopped early: ${t.checks} of ${run.stopped.planned} checks ran.`);
   if (run.baseline) head.push("", `Compared with ${cell(run.baseline.file)}: **${run.baseline.newIssues} new**, ${run.baseline.fixed} fixed. New issues are marked 🆕.`);
+  // With several pages, one table up top says which to look at first
+  if (run.checks.length > 2) {
+    head.push("", "| Check | Result | Errors | Warnings | Score |", "| --- | --- | --- | --- | --- |");
+    for (const c of run.checks) {
+      const result = c.error ? "⛔ could not run" : checkReportFailed(c, run.failOn) ? "❌ failed" : "✅ passed";
+      head.push(`| ${cell(c.name)} | ${result} | ${c.error ? "" : c.summary.errors} | ${c.error ? "" : c.summary.warnings} | ${c.error ? "" : c.summary.score} |`);
+    }
+  }
   const sections = run.checks.map((c) => checkSection(c, run, options));
   return [head.join("\n"), ...sections].join("\n\n") + "\n";
 }
