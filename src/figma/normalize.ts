@@ -1,4 +1,4 @@
-import type { DesignNode, DesignNodeType, RGBA, TextStyle } from "../types.js";
+import type { DesignNode, DesignNodeType, MixedStyleProperty, RGBA, TextStyle } from "../types.js";
 import { fromFigmaColor } from "../util/color.js";
 import { intersection } from "../util/geometry.js";
 import { matchesAny } from "../util/glob.js";
@@ -74,6 +74,45 @@ function radiusOf(node: FigmaNode): number | undefined {
   return undefined;
 }
 
+const OVERRIDE_PROPERTIES: Array<[keyof FigmaTypeStyle | "fills", MixedStyleProperty]> = [
+  ["fontFamily", "fontFamily"],
+  ["fontSize", "fontSize"],
+  ["fontWeight", "fontWeight"],
+  ["italic", "italic"],
+  ["letterSpacing", "letterSpacing"],
+  ["lineHeightPx", "lineHeight"],
+  ["textDecoration", "textDecoration"],
+  ["textCase", "textTransform"],
+  ["fills", "color"],
+];
+
+/**
+ * The style a text layer shows. One override over every character is simply its style; overrides
+ * over part of the text (a bold word, a coloured link) make those properties mixed, since the page
+ * side compares one style per element.
+ */
+export function resolveTextOverrides(node: FigmaNode): { style?: FigmaTypeStyle; fills?: FigmaPaint[]; mixed: MixedStyleProperty[] } {
+  const table = node.styleOverrideTable ?? {};
+  const perChar = node.characterStyleOverrides ?? [];
+  const length = (node.characters ?? "").length;
+  // Characters past the end of the list use the layer's own style
+  const used = new Set<number>();
+  for (let i = 0; i < length; i++) used.add(perChar[i] ?? 0);
+  const overrides = [...used].filter((id) => id !== 0 && table[String(id)]);
+  if (overrides.length === 0) return { style: node.style, fills: node.fills, mixed: [] };
+  if (used.size === 1) {
+    const only = table[String(overrides[0])]!;
+    const { fills, ...typeStyle } = only;
+    return { style: { ...node.style, ...typeStyle }, fills: fills ?? node.fills, mixed: [] };
+  }
+  const mixed = new Set<MixedStyleProperty>();
+  for (const id of overrides) {
+    const o = table[String(id)] as Record<string, unknown>;
+    for (const [key, property] of OVERRIDE_PROPERTIES) if (o[key] !== undefined) mixed.add(property);
+  }
+  return { style: node.style, fills: node.fills, mixed: [...mixed] };
+}
+
 /** Widest stroke side, as the page side reads its widest border */
 function strokeWeightOf(node: FigmaNode): number {
   const sides = node.individualStrokeWeights;
@@ -108,9 +147,11 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       if (opacity < 1) design.opacity = Math.round(opacity * 1000) / 1000;
       if (type === "text") {
         design.text = node.characters ?? "";
-        if (node.style) design.textStyle = toTextStyle(node.style);
-        const color = solidColor(node.fills);
+        const styled = resolveTextOverrides(node);
+        if (styled.style) design.textStyle = toTextStyle(styled.style);
+        const color = solidColor(styled.fills);
         if (color) design.color = color;
+        if (styled.mixed.length > 0) design.mixedStyle = styled.mixed;
       } else {
         const bg = solidColor(node.fills);
         if (bg) design.background = bg;

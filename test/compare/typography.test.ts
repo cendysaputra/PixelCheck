@@ -88,4 +88,10 @@ describe("typographyRule", () => {
     expect(kinds(pair({ textDecoration: "underline" }, { textDecoration: "none" }))).toEqual(["text-decoration:info"]);
     expect(kinds(pair({ textDecoration: "line-through" }, { textDecoration: "line-through" }))).toEqual([]);
   });
+
+  it("skips properties that change inside the Figma text", () => {
+    const m = pair({ fontWeight: 400, fontSize: 16 }, { fontWeight: 700, fontSize: 20 });
+    expect(kinds(m)).toEqual(["font-size:error", "font-weight:error"]);
+    expect(kinds({ ...m, design: { ...m.design, mixedStyle: ["fontWeight"] } })).toEqual(["font-size:error"]);
+  });
 });

@@ -62,6 +62,9 @@ export interface FigmaNode {
   rectangleCornerRadii?: [number, number, number, number];
   characters?: string;
   style?: FigmaTypeStyle;
+  /** Per character: 0 for the layer's own style, else a key of styleOverrideTable */
+  characterStyleOverrides?: number[];
+  styleOverrideTable?: Record<string, FigmaTypeStyle & { fills?: FigmaPaint[] }>;
   layoutMode?: "NONE" | "HORIZONTAL" | "VERTICAL" | "GRID";
   primaryAxisAlignItems?: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
   itemSpacing?: number;

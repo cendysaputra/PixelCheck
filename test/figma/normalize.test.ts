@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeFrame, solidColor, toTextStyle } from "../../src/figma/normalize.js";
+import { normalizeFrame, resolveTextOverrides, solidColor, toTextStyle } from "../../src/figma/normalize.js";
 import { landingFrame } from "../helpers/fixtures.js";
 
 describe("normalizeFrame", () => {
@@ -163,5 +163,28 @@ describe("normalizeFrame visibility", () => {
     );
     expect(nodes[1]?.borderColor).toBeUndefined();
     expect(nodes[2]).toMatchObject({ borderWidth: 2, borderColor: { r: 255, g: 0, b: 0, a: 1 } });
+  });
+});
+
+describe("resolveTextOverrides", () => {
+  const base = { fontFamily: "Inter", fontSize: 16, fontWeight: 400 };
+  const node = (perChar: number[], table: Record<string, object>) =>
+    ({ id: "1:1", name: "T", type: "TEXT", characters: "Hello world", style: base, characterStyleOverrides: perChar, styleOverrideTable: table }) as never;
+
+  it("marks properties that change inside the text as mixed", () => {
+    const r = resolveTextOverrides(node([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1], { "1": { fontWeight: 700, fills: [{ type: "SOLID", color: { r: 1, g: 0, b: 0, a: 1 } }] } }));
+    expect(r.style).toEqual(base);
+    expect(r.mixed.sort()).toEqual(["color", "fontWeight"]);
+  });
+
+  it("uses an override that covers every character as the style", () => {
+    const r = resolveTextOverrides(node(Array(11).fill(2), { "2": { fontWeight: 600 } }));
+    expect(r.style).toEqual({ ...base, fontWeight: 600 });
+    expect(r.mixed).toEqual([]);
+  });
+
+  it("treats characters past the end of the list as the layer's own style", () => {
+    expect(resolveTextOverrides(node([1, 1], { "1": { fontSize: 20 } })).mixed).toEqual(["fontSize"]);
+    expect(resolveTextOverrides(node([], {})).mixed).toEqual([]);
   });
 });

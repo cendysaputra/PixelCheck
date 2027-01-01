@@ -11,8 +11,10 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   if (match.design.type !== "text" || !want || !got) return [];
   const issues: Issue[] = [];
   const box = pageBox(match);
+  // Properties that change inside the Figma layer (one bold word) have no single value to compare
+  const mixed = new Set(match.design.mixedStyle ?? []);
 
-  if (want.fontFamily && !sameFontFamily(want.fontFamily, got.fontFamily)) {
+  if (!mixed.has("fontFamily") && want.fontFamily && !sameFontFamily(want.fontFamily, got.fontFamily)) {
     const gotName = canonicalFontFamily(got.fontFamily);
     issues.push(
       issueFor(match, "font-family", "error", `Font is ${gotName}, design uses ${want.fontFamily}.`, {
@@ -24,7 +26,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   }
 
   const sizeDelta = got.fontSize - want.fontSize;
-  const sizeSeverity = classify(sizeDelta, tolerances.fontSize);
+  const sizeSeverity = mixed.has("fontSize") ? null : classify(sizeDelta, tolerances.fontSize);
   if (sizeSeverity) {
     issues.push(
       issueFor(match, "font-size", sizeSeverity, `Font size is ${formatPx(got.fontSize)}, design says ${formatPx(want.fontSize)}.`, {
@@ -37,7 +39,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   }
 
   const weightDelta = got.fontWeight - want.fontWeight;
-  if (weightDelta !== 0) {
+  if (weightDelta !== 0 && !mixed.has("fontWeight")) {
     issues.push(
       issueFor(
         match,
@@ -50,7 +52,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   }
 
   // "normal" depends on the font, so it cannot be graded; it is only noted when the design sets a height
-  if (want.lineHeight !== null && got.lineHeight === null) {
+  if (!mixed.has("lineHeight") && want.lineHeight !== null && got.lineHeight === null) {
     issues.push(
       issueFor(match, "line-height", "info", `Line height is the browser's "normal", design says ${formatPx(want.lineHeight)}.`, {
         expected: want.lineHeight,
@@ -59,7 +61,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
       }),
     );
   }
-  if (want.lineHeight !== null && got.lineHeight !== null) {
+  if (!mixed.has("lineHeight") && want.lineHeight !== null && got.lineHeight !== null) {
     const lhDelta = got.lineHeight - want.lineHeight;
     const lhSeverity = classify(lhDelta, tolerances.lineHeight);
     if (lhSeverity) {
@@ -75,7 +77,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   }
 
   const lsDelta = got.letterSpacing - want.letterSpacing;
-  const lsSeverity = classify(lsDelta, tolerances.letterSpacing);
+  const lsSeverity = mixed.has("letterSpacing") ? null : classify(lsDelta, tolerances.letterSpacing);
   if (lsSeverity) {
     issues.push(
       issueFor(
@@ -88,7 +90,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
     );
   }
 
-  if ((want.italic ?? false) !== (got.italic ?? false)) {
+  if (!mixed.has("italic") && (want.italic ?? false) !== (got.italic ?? false)) {
     issues.push(
       issueFor(match, "font-style", "warning", got.italic ? "Text is italic, design is upright." : "Text is upright, design is italic.", {
         expected: want.italic ? "italic" : "normal",
@@ -101,7 +103,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   // A parent's underline is not in the child's computed style, so a missing one is only noted
   const wantDeco = want.textDecoration ?? "none";
   const gotDeco = got.textDecoration ?? "none";
-  if (wantDeco !== gotDeco) {
+  if (!mixed.has("textDecoration") && wantDeco !== gotDeco) {
     const extra = wantDeco === "none";
     issues.push(
       issueFor(
@@ -119,7 +121,7 @@ export const typographyRule: Rule = (match, { tolerances }) => {
   // Compare rendered case
   const renderedSame =
     applyTextTransform(match.element.text ?? "", gotTransform) === applyTextTransform(match.design.text ?? "", wantTransform);
-  if (wantTransform !== gotTransform && !renderedSame) {
+  if (!mixed.has("textTransform") && wantTransform !== gotTransform && !renderedSame) {
     issues.push(
       issueFor(match, "text-transform", "warning", `Text transform is ${gotTransform}, design says ${wantTransform}.`, {
         expected: wantTransform,

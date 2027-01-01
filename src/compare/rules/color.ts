@@ -16,7 +16,7 @@ function describe(color: RGBA): string {
 /** Text colour rule */
 export const textColorRule: Rule = (match, { tolerances }) => {
   const { design, element } = match;
-  if (design.type !== "text" || !design.color || !element.color) return [];
+  if (design.type !== "text" || !design.color || !element.color || design.mixedStyle?.includes("color")) return [];
   const want = withOpacity(design.color, design.opacity);
   const got = withOpacity(element.color, element.opacity);
   const delta = colorDistance(want, got);

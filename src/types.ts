@@ -49,6 +49,8 @@ export interface Padding {
 export type DesignNodeType = "text" | "frame" | "shape" | "image" | "vector" | "instance" | "group";
 
 /** Normalized Figma layer */
+export type MixedStyleProperty = "fontFamily" | "fontSize" | "fontWeight" | "italic" | "letterSpacing" | "lineHeight" | "textDecoration" | "textTransform" | "color";
+
 export interface DesignNode {
   id: string;
   name: string;
@@ -74,6 +76,8 @@ export interface DesignNode {
   opacity?: number;
   /** Text that differs on the page by design (a date, a price): paired by position, words not compared */
   dynamicText?: boolean;
+  /** Text style properties that change within the layer (one bold word, a coloured link); not compared */
+  mixedStyle?: MixedStyleProperty[];
   shadow?: Shadow;
 }
 
