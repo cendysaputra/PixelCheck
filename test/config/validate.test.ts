@@ -244,4 +244,9 @@ describe("assertValidConfig", () => {
       'Check "home": failOn must be one of: error, warning, info, never.',
     ]);
   });
+
+  it("checks retries", () => {
+    expect(findConfigProblems(mergeConfig({ retries: 2, checks: [check] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ retries: 9, checks: [check] }))).toEqual(["retries must be a whole number from 0 to 5."]);
+  });
 });

@@ -7,7 +7,7 @@ import { combineUserConfigs } from "./merge.js";
 import type { UserConfig } from "./types.js";
 
 /** Options a config file may set */
-export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "severity", "visual", "cacheMinutes", "concurrency", "extends", "defaults", "checks"];
+export const TOP_LEVEL_KEYS = ["$schema", "outDir", "formats", "failOn", "tolerances", "disabledRules", "severity", "visual", "cacheMinutes", "concurrency", "retries", "extends", "defaults", "checks"];
 
 /** Find config file */
 export function findConfigFile(dir: string): string | null {

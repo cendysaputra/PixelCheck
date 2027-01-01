@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { CaptureError } from "../../src/errors.js";
 import type { CaptureResult } from "../../src/capture/page.js";
 import { solidPng, writePng } from "../../src/compare/image.js";
 import { mergeConfig } from "../../src/config/merge.js";
@@ -67,6 +68,25 @@ describe("runCheck", () => {
     expect(report.notes).toContain(
       "Web fonts that did not load: Brand Display. Text in them shows in a fallback font, so font family and size differences there may come from that.",
     );
+  });
+
+  it("tries a page again after a load failure when retries allow it", async () => {
+    const good = fakeCapture();
+    let calls = 0;
+    const flaky = vi.fn(async (url: string, o?: unknown) => {
+      calls++;
+      if (calls === 1) throw new CaptureError("https://x.test/ answered with HTTP 502.");
+      return good(url, o);
+    });
+    const report = await runCheck(check, mergeConfig({ visual: { enabled: false }, retries: 1 }), { design: design(), capture: flaky });
+    expect(calls).toBe(2);
+    expect(report.issues.length).toBeGreaterThan(0);
+
+    const missing = vi.fn(async () => {
+      throw new CaptureError("https://x.test/ answered with HTTP 404.");
+    });
+    await expect(runCheck(check, mergeConfig({ visual: { enabled: false }, retries: 3 }), { design: design(), capture: missing })).rejects.toThrow(/404/);
+    expect(missing).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a password in the page URL out of the report and the log", async () => {

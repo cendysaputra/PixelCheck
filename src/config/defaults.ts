@@ -27,6 +27,7 @@ export function defaultConfig(): PixelCheckConfig {
     visual: { enabled: true, threshold: 0.1, maxDiffPercent: 5 },
     cacheMinutes: 60,
     concurrency: 1,
+    retries: 0,
     checks: [],
   };
 }

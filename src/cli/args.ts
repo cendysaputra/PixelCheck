@@ -14,6 +14,7 @@ export const COMPARE_OPTIONS = {
   only: { type: "string", multiple: true },
   skip: { type: "string", multiple: true },
   concurrency: { type: "string", short: "j" },
+  retries: { type: "string" },
   out: { type: "string", short: "o" },
   format: { type: "string", multiple: true },
   "fail-on": { type: "string" },

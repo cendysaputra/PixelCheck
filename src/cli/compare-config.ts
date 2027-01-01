@@ -19,6 +19,7 @@ export interface CompareFlags {
   viewport?: string;
   header?: string[];
   concurrency?: string;
+  retries?: string;
   out?: string;
   format?: string[];
   "fail-on"?: string;
@@ -97,6 +98,10 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
   if (flags["fail-on"]) fromFlags.failOn = flags["fail-on"] as Severity | "never";
   if (flags["no-visual"]) fromFlags.visual = { enabled: false };
   if (flags["no-cache"]) fromFlags.cacheMinutes = 0;
+  if (flags.retries !== undefined) {
+    if (!/^\d+$/.test(flags.retries.trim())) throw new ConfigError(`--retries "${flags.retries}" is not a whole number.`);
+    fromFlags.retries = Number(flags.retries);
+  }
   if (flags.concurrency !== undefined) {
     if (!/^\d+$/.test(flags.concurrency.trim())) throw new ConfigError(`--concurrency "${flags.concurrency}" is not a whole number.`);
     fromFlags.concurrency = Number(flags.concurrency);

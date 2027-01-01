@@ -118,6 +118,8 @@ export interface PixelCheckConfig {
   cacheMinutes: number;
   /** Checks run at the same time */
   concurrency: number;
+  /** Extra tries when a page fails to load (timeout, network error, HTTP 5xx) */
+  retries: number;
   checks: CheckConfig[];
 }
 

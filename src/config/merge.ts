@@ -14,6 +14,7 @@ export function mergeConfig(...layers: Array<UserConfig | undefined>): PixelChec
     if (layer.severity) result.severity = { ...result.severity, ...layer.severity };
     if (layer.cacheMinutes !== undefined) result.cacheMinutes = layer.cacheMinutes;
     if (layer.concurrency !== undefined) result.concurrency = layer.concurrency;
+    if (layer.retries !== undefined) result.retries = layer.retries;
     if (layer.visual) result.visual = { ...result.visual, ...stripUndefined(layer.visual) };
     if (layer.tolerances) {
       for (const [key, value] of Object.entries(layer.tolerances)) {

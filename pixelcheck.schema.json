@@ -405,6 +405,13 @@
       "default": 1,
       "description": "How many checks run at the same time. 2 to 4 speeds up configs with many pages."
     },
+    "retries": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "default": 0,
+      "description": "Extra tries when a page fails to load (a timeout, a network error or an HTTP 5xx answer), for staging servers that stumble now and then. A 404 or a missing root is not tried again."
+    },
     "extends": {
       "type": "string",
       "description": "Another config file to start from, relative to this one. This file's options win; tolerances and defaults are merged, and its checks replace the base file's checks when it has any."

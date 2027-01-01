@@ -57,6 +57,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
   if (!Number.isInteger(config.concurrency) || config.concurrency < 1 || config.concurrency > 16) {
     problems.push("concurrency must be a whole number from 1 to 16.");
   }
+  if (!Number.isInteger(config.retries) || config.retries < 0 || config.retries > 5) problems.push("retries must be a whole number from 0 to 5.");
 
   const names = new Set<string>();
   config.checks.forEach((check, i) => {
@@ -136,7 +137,7 @@ function topLevelTypeProblems(config: PixelCheckConfig): string[] {
   for (const key of ["threshold", "maxDiffPercent"]) {
     if (typeof visual[key] !== "number") out.push(`visual.${key} must be a number.`);
   }
-  for (const key of ["cacheMinutes", "concurrency"]) {
+  for (const key of ["cacheMinutes", "concurrency", "retries"]) {
     if (typeof c[key] !== "number") out.push(`${key} must be a number.`);
   }
   for (const [name, t] of Object.entries((c.tolerances ?? {}) as Record<string, Record<string, unknown>>)) {

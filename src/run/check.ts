@@ -15,6 +15,7 @@ import { applyAccepted } from "../compare/accept.js";
 import type { Issue } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
+import { CaptureError } from "../errors.js";
 import { loadDesign } from "./design.js";
 
 export interface RunCheckOptions {
@@ -31,7 +32,13 @@ export interface RunCheckOptions {
   now?: () => Date;
 }
 
-type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes"> & Partial<Pick<PixelCheckConfig, "severity">>;
+type RunConfig = Pick<PixelCheckConfig, "tolerances" | "disabledRules" | "visual" | "cacheMinutes"> & Partial<Pick<PixelCheckConfig, "severity" | "retries">>;
+
+/** Load failures worth another try: timeouts, network errors and server errors, not a 404 or a missing root */
+export function isTransientCaptureError(err: unknown): boolean {
+  if (!(err instanceof CaptureError)) return false;
+  return /Could not open|answered with HTTP 5\d\d|did not appear within|Timeout|ERR_/i.test(err.message);
+}
 
 /** A URL of a login page: WordPress, and the usual /login, /signin and /auth paths */
 export function looksLikeLogin(url: string): boolean {
@@ -73,7 +80,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
 
   const viewport = check.viewport ?? { width: Math.round(design.frame.width), height: DEFAULT_VIEWPORT_HEIGHT };
   log.info(`Capturing ${redact(check.url)} at ${viewport.width}×${viewport.height}`);
-  const page = await (options.capture ?? capturePage)(check.url, {
+  const captureOnce = () => (options.capture ?? capturePage)(check.url, {
     viewport,
     root: check.root,
     ...withPresets(check.hidePresets, check.hide, check.remove),
@@ -92,6 +99,16 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     browser: options.browser,
     logger: log,
   });
+  let page: Awaited<ReturnType<typeof captureOnce>>;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      page = await captureOnce();
+      break;
+    } catch (err) {
+      if (attempt >= (config.retries ?? 0) || !isTransientCaptureError(err)) throw err;
+      log.warn(`${(err as Error).message} Trying again (${attempt + 1} of ${config.retries}).`);
+    }
+  }
 
   const result = compareDesign({ design: design.nodes, elements: page.elements, config: {
       ...config,
