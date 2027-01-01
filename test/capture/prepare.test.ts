@@ -37,7 +37,7 @@ describe("scrollThroughPage", () => {
 
   it("scrolls down in steps and back up, but stops at the limit on endless pages", async () => {
     const stops: number[] = [];
-    vi.stubGlobal("document", { documentElement: { scrollHeight: 1_000_000 } });
+    vi.stubGlobal("document", { documentElement: { scrollHeight: 1_000_000 }, querySelectorAll: () => [] });
     vi.stubGlobal("window", { scrollTo: (_x: number, y: number) => stops.push(y) });
     vi.useFakeTimers();
     const done = scrollThroughPage({ stepPx: 10_000, maxPx: 30_000 });
@@ -45,6 +45,22 @@ describe("scrollThroughPage", () => {
     await done;
     vi.useRealTimers();
     expect(stops).toEqual([0, 10_000, 20_000, 0]);
+  });
+
+  it("keeps going when the page grows on the way, and loads native lazy images at once", async () => {
+    const stops: number[] = [];
+    const root = { scrollHeight: 1500 };
+    const lazy = { setAttribute: vi.fn() };
+    vi.stubGlobal("document", { documentElement: root, querySelectorAll: () => [lazy] });
+    // Reaching the bottom loads another section, as infinite lists and lazy sections do
+    vi.stubGlobal("window", { scrollTo: (_x: number, y: number) => (stops.push(y), y >= 1000 && (root.scrollHeight = 2500)) });
+    vi.useFakeTimers();
+    const done = scrollThroughPage({ stepPx: 1000, maxPx: 40_000 });
+    await vi.runAllTimersAsync();
+    await done;
+    vi.useRealTimers();
+    expect(stops).toEqual([0, 1000, 2000, 0]);
+    expect(lazy.setAttribute).toHaveBeenCalledWith("loading", "eager");
   });
 });
 

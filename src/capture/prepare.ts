@@ -30,8 +30,10 @@ export const MAX_SCROLL_PX = 40_000;
 /** Trigger lazy loading */
 export async function scrollThroughPage({ stepPx, maxPx = 40_000 }: { stepPx: number; maxPx?: number }): Promise<void> {
   // Runs inside the page through page.evaluate, so it takes one argument and uses nothing from this module
-  const total = Math.min(document.documentElement.scrollHeight, maxPx);
-  for (let y = 0; y < total; y += stepPx) {
+  // Native lazy images load at once when told to; script lazy loaders still need the scroll
+  document.querySelectorAll('img[loading="lazy"], iframe[loading="lazy"]').forEach((el) => el.setAttribute("loading", "eager"));
+  // The page can grow while it scrolls (sections loaded on the way), so its height is read each step
+  for (let y = 0; y < Math.min(document.documentElement.scrollHeight, maxPx); y += stepPx) {
     window.scrollTo(0, y);
     await new Promise((r) => setTimeout(r, 50));
   }
