@@ -5,6 +5,7 @@ Usage
   pixelcheck snapshot [options]    Save a Figma frame to a file, so checks run without a token
   pixelcheck init [options]        Write a starter pixelcheck.config.json
   pixelcheck doctor                Check Node, the browser, the Figma token and the config
+  pixelcheck report [options]      Write reports again from report.json files, merging them
 
 Quick start
   export FIGMA_TOKEN=figd_...
@@ -109,3 +110,20 @@ Options:
   -c, --config <file>    Config file to check (default: pixelcheck.config.json in this folder)
       --env-file <file>  Read FIGMA_TOKEN and the config's variables from a .env file
 `;
+
+export const REPORT_HELP = `pixelcheck report: write reports again from report.json, or merge several runs
+
+  pixelcheck report --from shard-1/report.json --from shard-2/report.json --format html,md --out merged
+
+Reads each report.json with the screenshots next to it, joins their checks into one run and
+writes the reports you ask for. Use it to merge the shards of a CI job, or to make report.md
+or junit.xml from a report.json you already have. Exits like compare: 1 when a check fails.
+
+Options
+      --from <file>      A report.json from an earlier run (required; repeatable)
+  -o, --out <dir>        Report folder (default pixelcheck-report)
+      --format <list>    html, json, markdown, junit, csv (default html)
+      --fail-on <level>  error, warning, info or never (default: the first report's)
+  -q, --quiet            Print nothing
+`;
+

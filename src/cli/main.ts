@@ -4,13 +4,14 @@ import { closestMatch } from "../util/text.js";
 import { type CompareDeps, compareCommand } from "./commands/compare.js";
 import { type DoctorDeps, doctorCommand } from "./commands/doctor.js";
 import { initCommand } from "./commands/init.js";
+import { reportCommand } from "./commands/report.js";
 import { type SnapshotDeps, snapshotCommand } from "./commands/snapshot.js";
 import { MAIN_HELP } from "./help.js";
 import { type CliIO, EXIT } from "./io.js";
 
 export type MainDeps = CompareDeps & SnapshotDeps & DoctorDeps;
 
-const COMMANDS = ["compare", "snapshot", "init", "doctor"];
+const COMMANDS = ["compare", "snapshot", "init", "doctor", "report"];
 
 /** CLI entry point */
 export async function main(argv: string[], io: CliIO, deps: MainDeps = {}): Promise<number> {
@@ -33,6 +34,8 @@ export async function main(argv: string[], io: CliIO, deps: MainDeps = {}): Prom
         return await initCommand(rest, io);
       case "doctor":
         return await doctorCommand(rest, io, deps);
+      case "report":
+        return await reportCommand(rest, io);
       default:
         // Default compare command
         if (first.startsWith("-")) return await compareCommand(argv, io, deps);

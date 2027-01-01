@@ -56,6 +56,15 @@ export function normalizeUrlFlag(value: string, cwd: string): string {
   return v;
 }
 
+/** Report formats from --format, with short names such as md and xml */
+export function parseFormats(names: string[]): ReportFormat[] {
+  return names.map((f) => {
+    const known = FORMAT_ALIASES[f.toLowerCase()];
+    if (!known) throw new ConfigError(`Unknown report format "${f}".`, "Use html, json, markdown, junit or csv.");
+    return known;
+  });
+}
+
 /** Name from URL */
 export function nameFromUrl(url: string): string {
   try {
@@ -83,11 +92,7 @@ export function resolveCompareConfig(flags: CompareFlags, cwd: string, env: Node
   if (flags.out) fromFlags.outDir = resolve(cwd, flags.out);
   const formats = splitList(flags.format);
   if (formats.length > 0) {
-    fromFlags.formats = formats.map((f) => {
-      const known = FORMAT_ALIASES[f.toLowerCase()];
-      if (!known) throw new ConfigError(`Unknown report format "${f}".`, "Use html, json, markdown, junit or csv.");
-      return known;
-    });
+    fromFlags.formats = parseFormats(formats);
   }
   if (flags["fail-on"]) fromFlags.failOn = flags["fail-on"] as Severity | "never";
   if (flags["no-visual"]) fromFlags.visual = { enabled: false };

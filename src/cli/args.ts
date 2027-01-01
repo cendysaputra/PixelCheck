@@ -50,6 +50,15 @@ export const SNAPSHOT_OPTIONS = {
   help: { type: "boolean", short: "h" },
 } as const;
 
+export const REPORT_OPTIONS = {
+  from: { type: "string", multiple: true },
+  out: { type: "string", short: "o" },
+  format: { type: "string", multiple: true },
+  "fail-on": { type: "string" },
+  quiet: { type: "boolean", short: "q" },
+  help: { type: "boolean", short: "h" },
+} as const;
+
 export const INIT_OPTIONS = {
   force: { type: "boolean" },
   url: { type: "string", short: "u" },
