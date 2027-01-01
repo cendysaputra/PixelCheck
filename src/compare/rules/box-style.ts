@@ -123,13 +123,18 @@ export const paddingRule: Rule = (match, { tolerances }) => {
   const worst = Math.max(...off.map((s) => Math.abs(got[s] - want[s])));
   const severity = classify(worst, tolerances.padding) ?? "warning";
   const fmt = (p: Padding) => SIDES.map((s) => formatPx(p[s])).join(" ");
-  issues.push(
-    issueFor(match, "padding", severity, `Padding ${off.join("/")} is off: ${fmt(got)}${border ? " (with the border)" : ""} vs design ${fmt(want)}.`, {
+  // The CSS padding that gives the design's space inside the border
+  const cssPadding = border
+    ? SIDES.map((s) => formatPx(Math.max(0, want[s] - border[s]))).join(" ")
+    : fmt(want);
+  issues.push({
+    ...issueFor(match, "padding", severity, `Padding ${off.join("/")} is off: ${fmt(got)}${border ? " (with the border)" : ""} vs design ${fmt(want)}.`, {
       expected: fmt(want),
       actual: fmt(got),
       delta: worst,
     }),
-  );
+    cssFix: `padding: ${cssPadding};`,
+  });
   return issues;
 };
 

@@ -84,6 +84,8 @@ describe("paddingRule", () => {
     expect(paddingRule(pair(design, { padding: { top: 12, right: 12, bottom: 12, left: 12 }, borderSides: border }), ctx)).toEqual([]);
     const [issue] = paddingRule(pair(design, { padding: { top: 16, right: 16, bottom: 16, left: 16 }, borderSides: border }), ctx);
     expect(issue?.message).toBe("Padding top/right/bottom/left is off: 20px 20px 20px 20px (with the border) vs design 16px 16px 16px 16px.");
+    // Inside a 4px border, 12px of CSS padding leaves the 16px the design has
+    expect(issue?.cssFix).toBe("padding: 12px 12px 12px 12px;");
   });
 
   it("is silent within tolerance or without auto layout", () => {
