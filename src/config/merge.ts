@@ -45,7 +45,7 @@ export function expandVariants(check: CheckConfig): CheckConfig[] {
   return variants.map(({ name, ...own }) => ({ ...applyDefaults(own as CheckConfig, base as CheckDefaults), name: `${base.name}-${name.trim()}` }));
 }
 
-const LIST_KEYS = ["hide", "remove", "ignore", "ignoreLayers", "dynamicText", "disabledRules"] as const;
+const LIST_KEYS = ["hide", "remove", "hidePresets", "ignore", "ignoreLayers", "dynamicText", "disabledRules"] as const;
 
 /** A check on top of shared defaults: its own values win, lists are joined, headers and selectors merged */
 export function applyDefaults<T extends CheckDefaults | CheckConfig>(check: T, defaults: CheckDefaults): T {

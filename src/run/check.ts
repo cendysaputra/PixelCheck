@@ -1,5 +1,6 @@
 import type { Browser } from "playwright";
 import { capturePage } from "../capture/page.js";
+import { withPresets } from "../capture/presets.js";
 import { compareDesign } from "../compare/engine.js";
 import { summarize } from "../compare/summary.js";
 import { visualDiff, visualIssue } from "../compare/visual.js";
@@ -75,8 +76,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
   const page = await (options.capture ?? capturePage)(check.url, {
     viewport,
     root: check.root,
-    hide: check.hide,
-    remove: check.remove,
+    ...withPresets(check.hidePresets, check.hide, check.remove),
     ignore: check.ignore,
     selectors: check.selectors,
     click: check.click,

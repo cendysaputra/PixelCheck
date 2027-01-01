@@ -775,6 +775,18 @@
               }
             }
           }
+        },
+        "hidePresets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "wordpress",
+              "cookie-banners",
+              "chat-widgets"
+            ]
+          },
+          "description": "Ready-made hide lists: wordpress (removes the admin bar and its gap), cookie-banners (common consent tools), chat-widgets (chat bubbles and WhatsApp buttons). Added to hide and remove."
         }
       }
     },
@@ -1506,6 +1518,18 @@
                     }
                   }
                 }
+              },
+              "hidePresets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "wordpress",
+                    "cookie-banners",
+                    "chat-widgets"
+                  ]
+                },
+                "description": "Ready-made hide lists: wordpress (removes the admin bar and its gap), cookie-banners (common consent tools), chat-widgets (chat bubbles and WhatsApp buttons). Added to hide and remove."
               }
             }
           }
@@ -1566,6 +1590,18 @@
               }
             }
           }
+        },
+        "hidePresets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "wordpress",
+              "cookie-banners",
+              "chat-widgets"
+            ]
+          },
+          "description": "Ready-made hide lists: wordpress (removes the admin bar and its gap), cookie-banners (common consent tools), chat-widgets (chat bubbles and WhatsApp buttons). Added to hide and remove."
         }
       },
       "anyOf": [

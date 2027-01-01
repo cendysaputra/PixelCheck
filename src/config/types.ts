@@ -47,6 +47,8 @@ export interface CheckConfig {
   hide?: string[];
   /** Selectors taken out of the layout */
   remove?: string[];
+  /** Ready-made hide lists: "wordpress", "cookie-banners", "chat-widgets" */
+  hidePresets?: string[];
   /** Ignored selectors */
   ignore?: string[];
   /** Ignored layer globs */

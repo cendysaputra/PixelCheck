@@ -1,3 +1,4 @@
+import { HIDE_PRESET_NAMES } from "../capture/presets.js";
 import { ConfigError } from "../errors.js";
 import { parseFigmaUrl } from "../figma/url.js";
 import { closestMatch } from "../util/text.js";
@@ -106,6 +107,12 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     for (const p of checkToleranceProblems(check.tolerances, config.tolerances)) problems.push(`${label}: ${p}`);
     for (const p of ruleProblems(check.disabledRules)) problems.push(`${label}: ${p}`);
     for (const p of acceptProblems(check.accept)) problems.push(`${label}: ${p}`);
+    for (const name of check.hidePresets ?? []) {
+      if (typeof name !== "string" || !(HIDE_PRESET_NAMES as string[]).includes(name)) {
+        const near = typeof name === "string" ? closestMatch(name, HIDE_PRESET_NAMES) : undefined;
+        problems.push(`${label}: unknown hide preset "${String(name)}"${near ? ` (did you mean "${near}"?)` : ""}. Presets: ${HIDE_PRESET_NAMES.join(", ")}.`);
+      }
+    }
     if (check.locale !== undefined && !isLocale(check.locale)) problems.push(`${label}: locale "${check.locale}" is not a language tag like "en-US" or "id-ID".`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
@@ -160,6 +167,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "viewport",
   "hide",
   "remove",
+  "hidePresets",
   "ignore",
   "ignoreLayers",
   "dynamicText",
@@ -180,7 +188,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
 ];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
-const LIST_FIELDS = ["hide", "remove", "click", "ignore", "ignoreLayers", "dynamicText"];
+const LIST_FIELDS = ["hide", "remove", "hidePresets", "click", "ignore", "ignoreLayers", "dynamicText"];
 
 /** Every issue kind, for checking disabledRules */
 export const ISSUE_KINDS = [
