@@ -87,6 +87,13 @@ export const gapRule: Rule = (match, { tolerances }) => {
   const want = match.design.itemSpacing;
   const got = match.element.gap;
   if (want === undefined || got === undefined || match.design.type === "text") return [];
+  // A vertical stack in Figma built as a row on the page (or the other way round) has its gap on the
+  // other axis; the spacing between the items themselves is still compared
+  const direction = match.element.flexDirection;
+  if (match.design.layoutMode && match.design.layoutMode !== "none" && direction) {
+    const pageVertical = direction.startsWith("column");
+    if ((match.design.layoutMode === "vertical") !== pageVertical) return [];
+  }
   const delta = got - want;
   const severity = classify(delta, tolerances.spacing);
   if (!severity) return [];

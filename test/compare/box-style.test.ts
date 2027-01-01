@@ -69,6 +69,12 @@ describe("gapRule", () => {
     expect(gapRule(pair({ itemSpacing: 32 }, { gap: 31 }), ctx)).toEqual([]);
     expect(gapRule(pair({ itemSpacing: 32 }, {}), ctx)).toEqual([]);
   });
+
+  it("leaves the gap alone when the page lays the items out on the other axis", () => {
+    expect(gapRule(pair({ itemSpacing: 32, layoutMode: "vertical" }, { gap: 0, flexDirection: "row" }), ctx)).toEqual([]);
+    expect(gapRule(pair({ itemSpacing: 32, layoutMode: "vertical" }, { gap: 24, flexDirection: "column" }), ctx)).toHaveLength(1);
+    expect(gapRule(pair({ itemSpacing: 32, layoutMode: "horizontal" }, { gap: 24, flexDirection: "row-reverse" }), ctx)).toHaveLength(1);
+  });
 });
 
 describe("shadowRule", () => {
