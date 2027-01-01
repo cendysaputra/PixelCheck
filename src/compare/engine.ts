@@ -4,6 +4,7 @@ import type { DesignNode, Issue, Match, PageElement, RGBA } from "../types.js";
 import { flatten } from "../util/color.js";
 import { pageBox, type RuleContext } from "./rules/context.js";
 import { missingIssues, PAIR_RULES, siblingSpacingIssues } from "./rules/index.js";
+import { textOverlapIssues } from "./rules/overlap.js";
 import { severityRank } from "./severity.js";
 import { type Summary, summarize } from "./summary.js";
 
@@ -32,6 +33,7 @@ export function compareDesign(input: CompareInput): CompareResult {
   }
   issues = foldInheritedShifts(issues, matches, input.design, input.config.tolerances.position.warn);
   issues.push(...siblingSpacingIssues(matches, input.config.tolerances));
+  issues.push(...textOverlapIssues(matches, input.elements));
   issues.push(...missingIssues(unmatched));
 
   const disabled = new Set(input.config.disabledRules);
