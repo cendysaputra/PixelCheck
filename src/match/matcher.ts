@@ -61,6 +61,29 @@ function assign(candidates: Candidate[], usedDesign: Set<string>, usedElements: 
   return picked;
 }
 
+/** A data-figma value as a layer id ("12:34", or "12-34" as in a Figma link), or null when it is a name */
+function hintId(wanted: string): string | null {
+  return /^i?\d+[:-]\d+([;:-]\d+)*$/.test(wanted) ? wanted.replace(/-/g, ":").toUpperCase() : null;
+}
+
+/**
+ * data-figma values (and selectors map keys) on the page that name no layer of the frame: usually a
+ * typo or a renamed layer, which otherwise only shows as a layer that did not pair.
+ */
+export function unknownHints(design: DesignNode[], elements: PageElement[]): string[] {
+  const names = new Set(design.map((n) => n.name.trim().toLowerCase()));
+  const ids = new Set(design.map((n) => n.id.toUpperCase()));
+  const out = new Set<string>();
+  for (const el of elements) {
+    const raw = el.figmaHint?.trim();
+    if (!raw) continue;
+    const wanted = raw.toLowerCase();
+    const id = hintId(wanted);
+    if (!names.has(wanted) && !(id && ids.has(id))) out.add(raw);
+  }
+  return [...out];
+}
+
 /** Match layers to elements */
 export function matchDesignToPage(design: DesignNode[], elements: PageElement[], options: MatchOptions = {}): MatchResult {
   const layers = design.filter((n) => n.depth > 0);
@@ -75,7 +98,7 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   for (const el of hinted) {
     const wanted = el.figmaHint?.trim().toLowerCase() ?? "";
     // A node id ("12:34", or "12-34" as in a Figma link) names one layer even when names repeat
-    const wantedId = /^i?\d+[:-]\d+([;:-]\d+)*$/.test(wanted) ? wanted.replace(/-/g, ":").toUpperCase() : null;
+    const wantedId = hintId(wanted);
     for (const node of layers) {
       if (node.name.trim().toLowerCase() !== wanted && node.id.toUpperCase() !== wantedId) continue;
       const box = node.type === "text" ? textBoxOf(el) : el.box;

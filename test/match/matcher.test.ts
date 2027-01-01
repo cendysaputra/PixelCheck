@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeFrame } from "../../src/figma/normalize.js";
-import { isBoxLayer, isIconLayer, matchDesignToPage } from "../../src/match/matcher.js";
+import { isBoxLayer, isIconLayer, matchDesignToPage, unknownHints } from "../../src/match/matcher.js";
 import { landingFrame } from "../helpers/fixtures.js";
 import { designNode, element } from "../helpers/page.js";
 
@@ -145,5 +145,19 @@ describe("icons", () => {
     expect(matches.map((m) => [m.design.name, m.element.id])).toEqual([["Icon/Search", "e1"]]);
     // Icons without a match are not reported missing; a page may draw them in another way
     expect(unmatched).toEqual([]);
+  });
+});
+
+describe("unknownHints", () => {
+  it("lists data-figma values that name no layer, by name or id", () => {
+    const layers = [designNode({ id: "1:2", name: "Hero Title" }), designNode({ id: "1:3", name: "CTA" })];
+    const page = [
+      element({ figmaHint: "hero title" }),
+      element({ figmaHint: "1-3" }),
+      element({ figmaHint: "Hero Titel" }),
+      element({ figmaHint: "9:9" }),
+      element({ figmaHint: "Hero Titel" }),
+    ];
+    expect(unknownHints(layers, page)).toEqual(["Hero Titel", "9:9"]);
   });
 });

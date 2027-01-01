@@ -159,6 +159,16 @@ describe("runCheck", () => {
     expect(report.notes).toContain("2 images were still loading when the screenshot was taken, so the pixel diff may show gaps.");
   });
 
+  it("notes data-figma tags that name no layer of the frame", async () => {
+    const base = fakeCapture();
+    const capture = vi.fn(async (url: string, options?: unknown) => {
+      const result = await base(url, options);
+      return { ...result, elements: [...result.elements, { ...result.elements[0]!, id: "extra", figmaHint: "Hero Titel" }] };
+    });
+    const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(report.notes.some((n) => n.startsWith('data-figma tags or selectors name layers that are not in the frame: "Hero Titel".'))).toBe(true);
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
