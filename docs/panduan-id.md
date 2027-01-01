@@ -107,6 +107,8 @@ Mau kirim daftar masalah ke klien atau PM dalam bentuk tabel? Tambahkan `csv` ke
 - **Harga, tanggal, nama user selalu "beda":** masukkan nama layer-nya ke `"dynamicText"`; hanya gaya teksnya yang dibandingkan.
 - **Halaman masih dikerjakan, jangan bikin gagal dulu:** tulis `"failOn": "never"` di check itu saja.
 - **Satu halaman perlu toleransi lebih longgar:** isi `tolerances` atau `disabledRules` di check itu saja.
+- **Tanggal atau jam buka beda antara laptop dan CI:** tulis `"timezone": "Asia/Jakarta"` di check.
+- **Script analytics atau chat bikin halaman lambat:** blokir dengan `"block": ["*googletagmanager.com*", "*.hotjar.com/*"]`.
 - **Desain mode gelap atau situs dua bahasa:** pakai `"colorScheme": "dark"` atau `"locale": "id-ID"`.
 - **Banyak situs dengan setelan sama:** simpan setelan bersama di satu file dan tulis `"extends": "../shared/pixelcheck.base.json"` di config tiap situs.
 - **WordPress/Elementor:** lihat [wordpress.md](wordpress.md).

@@ -31,6 +31,8 @@ Most of what makes a WordPress page hard to compare is not the layout but what l
 
 **Cookie banners and pop-ups.** They cover the page and pair with nothing. Put their selectors in `hide` and PixelCheck makes them invisible before measuring. Hidden elements keep their space, which does not matter for the usual fixed banner, but a notice bar in the page flow still pushes everything down: switch it off on the staging site, or compare from `root` below it.
 
+**Analytics and chat scripts.** `"block": ["*googletagmanager.com*", "*connect.facebook.net*", "*.hotjar.com/*"]` keeps them from loading at all, which also makes the page settle sooner. A consent cookie in `cookies` keeps a cookie banner away without hiding anything.
+
 **Entrance animations.** Elementor's Motion Effects keep widgets invisible until they scroll into view. PixelCheck freezes CSS animations and scrolls through the page once before capturing, which reveals most of them. If a widget still comes out missing, add a `delay` of a few hundred milliseconds, or turn entrance animations off on the staging site.
 
 **Sliders and carousels.** Wait for the slider to finish building with `waitFor` (for Swiper, `.swiper-initialized`), and make sure the first slide matches the design.

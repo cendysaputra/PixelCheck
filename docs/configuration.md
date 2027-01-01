@@ -88,6 +88,9 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `auth` | HTTP basic auth: `{ "username": "qa", "password": "${STAGING_PASSWORD}" }` |
 | `storageState` | A Playwright storage state file with the cookies of a logged-in session; see below |
 | `colorScheme` | `"light"` (default) or `"dark"`, for checking a dark-mode frame |
+| `timezone` | Time zone the page sees, such as `"Asia/Jakarta"`, so dates and "today" come out as in the design on any machine |
+| `block` | Requests the browser does not make, by URL with `*`, e.g. `["*googletagmanager.com*", "*.hotjar.com/*"]`: analytics, chat and ad scripts |
+| `cookies` | Cookies set for the page's site before it loads, e.g. `{ "cookieyes-consent": "consent:yes" }` so a consent banner never shows |
 | `mobile` | `true` opens the page as a phone: a mobile browser name, touch, and the page's own `<meta name="viewport">`. Use it with a phone-sized `viewport` for a mobile frame |
 | `locale` | Browser language such as `"id-ID"`, for sites that pick their language from the browser |
 | `tolerances` | Tolerances for this page only, laid over the top-level ones field by field |
@@ -151,7 +154,7 @@ This runs `home-desktop` and `home-mobile`. A variant's options are laid over th
 }
 ```
 
-A check's own value wins (a check's `click` list replaces the default one, since the order matters). The lists `hide`, `remove`, `hidePresets`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
+A check's own value wins (a check's `click` list replaces the default one, since the order matters). The lists `hide`, `remove`, `hidePresets`, `block`, `ignore`, `ignoreLayers`, `dynamicText` and `disabledRules` are joined (pricing above hides all three selectors), and `headers`, `selectors`, `cookies` and `tolerances` are merged name by name. Defaults also apply to a one-off `--url` check.
 
 ## Sharing settings between sites
 
