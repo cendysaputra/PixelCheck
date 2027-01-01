@@ -148,4 +148,14 @@ describe("pngSize", () => {
     expect(html).toContain("<summary>How 1 layer was paired with the page</summary>");
     expect(html).toContain('<tr><td>Hero Copy</td><td><code>p.copy</code></td><td>by text <span class="muted">97%</span></td></tr>');
   });
+
+  it("draws the areas where pixels differ, but not a box around the whole frame", () => {
+    const whole = { kind: "visual" as const, severity: "warning" as const, message: "12% of the frame differs", box: { x: 0, y: 0, width: 1280, height: 720 } };
+    const area = { kind: "visual" as const, severity: "info" as const, message: "Pixels differ most in this area", box: { x: 64, y: 96, width: 128, height: 64 } };
+    const check = sampleCheck({ images: { page, design }, issues: [whole, area], visual: { diffPercent: 12, diffPixels: 9, width: 1280, height: 720 } });
+    const html = toHtml(buildRunReport([check], "error", "0.1.0"));
+    expect(html).not.toContain('data-issue="0" title=');
+    expect(html).toContain('<div class="box info" data-issue="1"');
+    expect(html).toContain('data-kind="visual" data-box="64,96,128,64">');
+  });
 });

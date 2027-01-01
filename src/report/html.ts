@@ -38,7 +38,7 @@ function issueBoxes(check: CheckReport, width: number, height: number): string {
   return check.issues
     .map((issue, idx) => {
       const b = issue.box;
-      if (!b || issue.kind === "visual" || b.width <= 0 || b.height <= 0) return "";
+      if (!b || isWholeFrame(issue, check) || b.width <= 0 || b.height <= 0) return "";
       return `<div class="box ${issue.severity}" data-issue="${idx}" title="${h(issue.message)}" style="left:${pct(b.x, width)};top:${pct(b.y, height)};width:${pct(b.width, width)};height:${pct(b.height, height)}"></div>`;
     })
     .join("");
@@ -61,10 +61,16 @@ function viewer(check: CheckReport): string {
   return `<div class="viewer"><div class="tabs">${tabs}</div><div class="stage"><div class="frame">${imgs}${images.design ? `<div class="swipe" hidden></div>` : ""}${size.width > 0 ? `<div class="boxes">${issueBoxes(check, size.width, size.height)}</div>` : ""}</div></div>${zoom}</div>`;
 }
 
-/** The issue's area in screenshot pixels, for the close-up the report draws when a row is opened */
-function boxAttr(issue: Issue): string {
+/** The pixel diff's own issue covers the whole frame; a box for it would only frame the screenshot */
+function isWholeFrame(issue: Issue, check: CheckReport): boolean {
   const b = issue.box;
-  if (!b || issue.kind === "visual" || b.width <= 0 || b.height <= 0) return "";
+  return issue.kind === "visual" && (!b || (b.x === 0 && b.y === 0 && (!check.visual || (b.width >= check.visual.width && b.height >= check.visual.height))));
+}
+
+/** The issue's area in screenshot pixels, for the close-up the report draws when a row is opened */
+function boxAttr(issue: Issue, check: CheckReport): string {
+  const b = issue.box;
+  if (!b || isWholeFrame(issue, check) || b.width <= 0 || b.height <= 0) return "";
   return ` data-box="${[b.x, b.y, b.width, b.height].map((n) => Math.round(n)).join(",")}"`;
 }
 
@@ -79,7 +85,7 @@ function issueTable(check: CheckReport): string {
     .join("");
   const rows = check.issues
     .map(
-      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}${boxAttr(i)}>
+      (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}${boxAttr(i, check)}>
 <td><span class="pill ${i.severity}">${i.severity}</span>${i.isNew ? ' <span class="pill new" title="Not in the baseline report">new</span>' : ""}</td>
 <td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,

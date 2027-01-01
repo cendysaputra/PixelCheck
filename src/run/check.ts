@@ -166,7 +166,16 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       visual = { diffPercent: diff.diffPercent, diffPixels: diff.diffPixels, width: diff.width, height: diff.height };
       images = { page: diff.page, design: designPng, diff: diff.diff, overlay: diff.overlay };
       const issue = visualIssue(diff, config.visual.maxDiffPercent);
-      if (issue) issues.unshift(config.severity?.visual ? { ...issue, severity: config.severity.visual } : issue);
+      if (issue) {
+        // Where the differing pixels gather, so the report can point at them
+        const where = diff.regions.map((r) => ({
+          kind: "visual" as const,
+          severity: "info" as const,
+          message: `Pixels differ most in this area: ${r.width}×${r.height} at ${r.x}, ${r.y} (${r.pixels} pixels).`,
+          box: { x: r.x, y: r.y, width: r.width, height: r.height },
+        }));
+        issues.unshift(config.severity?.visual ? { ...issue, severity: config.severity.visual } : issue, ...where);
+      }
     } else {
       notes.push("No Figma render in the design, so the pixel diff was skipped. Make the snapshot with images to get it.");
     }

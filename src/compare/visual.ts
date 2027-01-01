@@ -22,6 +22,61 @@ export interface VisualResult {
   overlay: Buffer;
   /** Cropped page screenshot */
   page: Buffer;
+  /** Areas where most of the differing pixels are, largest first */
+  regions: Array<{ x: number; y: number; width: number; height: number; pixels: number }>;
+}
+
+const DIFF_COLOR: [number, number, number] = [229, 62, 62];
+
+/**
+ * Where the differing pixels gather: the frame is cut into cells, cells with a fair share of
+ * differing pixels are joined with their neighbours, and the biggest groups come back as boxes.
+ */
+export function diffRegions(
+  diff: { data: Uint8Array | Buffer; width: number; height: number },
+  options: { cell?: number; minShare?: number; max?: number } = {},
+): VisualResult["regions"] {
+  const cell = options.cell ?? 32;
+  const cols = Math.ceil(diff.width / cell);
+  const rows = Math.ceil(diff.height / cell);
+  const counts = new Uint32Array(cols * rows);
+  for (let y = 0; y < diff.height; y++) {
+    for (let x = 0; x < diff.width; x++) {
+      const i = (y * diff.width + x) * 4;
+      if (diff.data[i] === DIFF_COLOR[0] && diff.data[i + 1] === DIFF_COLOR[1] && diff.data[i + 2] === DIFF_COLOR[2]) counts[Math.floor(y / cell) * cols + Math.floor(x / cell)]!++;
+    }
+  }
+  const hot = (c: number) => counts[c]! >= (options.minShare ?? 0.05) * cell * cell;
+  const seen = new Uint8Array(cols * rows);
+  const regions: VisualResult["regions"] = [];
+  for (let start = 0; start < counts.length; start++) {
+    if (seen[start] || !hot(start)) continue;
+    let [x0, y0, x1, y1, pixels] = [Infinity, Infinity, -Infinity, -Infinity, 0];
+    const stack = [start];
+    seen[start] = 1;
+    while (stack.length) {
+      const c = stack.pop()!;
+      const cx = c % cols;
+      const cy = Math.floor(c / cols);
+      x0 = Math.min(x0, cx);
+      y0 = Math.min(y0, cy);
+      x1 = Math.max(x1, cx);
+      y1 = Math.max(y1, cy);
+      pixels += counts[c]!;
+      for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]] as const) {
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const n = ny * cols + nx;
+        if (!seen[n] && hot(n)) {
+          seen[n] = 1;
+          stack.push(n);
+        }
+      }
+    }
+    const x = x0 * cell;
+    const y = y0 * cell;
+    regions.push({ x, y, width: Math.min(diff.width, (x1 + 1) * cell) - x, height: Math.min(diff.height, (y1 + 1) * cell) - y, pixels });
+  }
+  return regions.sort((a, b) => b.pixels - a.pixels).slice(0, options.max ?? 5);
 }
 
 /** Pixel diff */
@@ -40,7 +95,7 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
     threshold: options.threshold ?? 0.1,
     includeAA: !(options.ignoreAntialiasing ?? true),
     alpha: 0.2,
-    diffColor: [229, 62, 62],
+    diffColor: DIFF_COLOR,
   });
   const total = width * height - Math.min(width * height, countMasked(width, height, options.masks ?? []));
   return {
@@ -51,6 +106,7 @@ export function visualDiff(designPng: Buffer, pagePng: Buffer, options: VisualOp
     diff: writePng(diff),
     overlay: writePng(blend(design, page)),
     page: writePng(page),
+    regions: diffPixels > 0 ? diffRegions(diff) : [],
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blend, cropTo, readPng, solidPng, writePng } from "../../src/compare/image.js";
-import { visualDiff, visualIssue } from "../../src/compare/visual.js";
+import { diffRegions, visualDiff, visualIssue } from "../../src/compare/visual.js";
 
 describe("image helpers", () => {
   it("crops and pads with white", () => {
@@ -78,3 +78,36 @@ describe("visualIssue", () => {
     expect(err?.box).toEqual({ x: 0, y: 0, width: 100, height: 50 });
   });
 });
+
+describe("diffRegions", () => {
+  const paint = (png: ReturnType<typeof solidPng>, x0: number, y0: number, w: number, h: number) => {
+    for (let y = y0; y < y0 + h; y++) {
+      for (let x = x0; x < x0 + w; x++) {
+        const i = (y * png.width + x) * 4;
+        png.data[i] = 0;
+        png.data[i + 1] = 0;
+        png.data[i + 2] = 0;
+      }
+    }
+  };
+
+  it("finds where the differing pixels gather, biggest first", () => {
+    const design = solidPng(256, 256, [255, 255, 255]);
+    const page = solidPng(256, 256, [255, 255, 255]);
+    paint(page, 0, 0, 60, 40); // one block over two cells
+    paint(page, 200, 200, 20, 20); // a smaller one
+    paint(page, 130, 10, 1, 1); // a stray pixel, too little to count
+    const r = visualDiff(writePng(design), writePng(page));
+    expect(r.regions).toEqual([
+      { x: 0, y: 0, width: 64, height: 64, pixels: 2400 },
+      { x: 192, y: 192, width: 32, height: 32, pixels: 400 },
+    ]);
+  });
+
+  it("finds nothing in identical images", () => {
+    const same = writePng(solidPng(64, 64, [255, 255, 255]));
+    expect(visualDiff(same, same).regions).toEqual([]);
+    expect(diffRegions({ data: new Uint8Array(16), width: 2, height: 2 })).toEqual([]);
+  });
+});
+
