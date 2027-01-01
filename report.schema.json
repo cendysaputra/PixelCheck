@@ -315,6 +315,14 @@
             }
           }
         },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "firefox",
+            "webkit"
+          ],
+          "description": "Browser engine the page was checked in, when not Chromium"
+        },
         "startedAt": {
           "type": "string",
           "format": "date-time"

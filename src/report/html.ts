@@ -170,7 +170,7 @@ function checkSection(check: CheckReport, run: RunReport, id: string, files?: Im
 <div class="check-head">
 <div class="score ${scoreClass(s.score)}" title="Share of layers without errors or warnings">${s.score}</div>
 <div><h2>${failed ? "✖" : "✔"} ${h(check.name)}</h2>
-<div class="muted"><a href="${h(check.finalUrl)}" target="_blank" rel="noopener">${h(check.finalUrl)}</a> · design ${design} · ${check.viewport.width}×${check.viewport.height}</div></div>
+<div class="muted"><a href="${h(check.finalUrl)}" target="_blank" rel="noopener">${h(check.finalUrl)}</a> · design ${design} · ${check.viewport.width}×${check.viewport.height}${check.browser ? ` · ${check.browser === "webkit" ? "WebKit (Safari)" : "Firefox"}` : ""}</div></div>
 <div class="muted">${plural(s.errors, "error")} · ${plural(s.warnings, "warning")} · ${s.matched}/${s.layers} layers matched${check.visual ? ` · ${check.visual.diffPercent}% pixels differ` : ""}${check.baseline ? ` · ${check.baseline.newIssues} new, ${check.baseline.fixed} fixed` : ""}</div>
 </div>
 ${notes}

@@ -34,7 +34,7 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
     // A list, since single line breaks would run these into one line on GitHub
     `- Page: ${check.finalUrl}`,
     check.design.link ? `- Design: [${cell(check.design.frame.name)}](${check.design.link})` : `- Design: ${cell(check.design.frame.name)}`,
-    `- Viewport: ${check.viewport.width}×${check.viewport.height}`,
+    `- Viewport: ${check.viewport.width}×${check.viewport.height}${check.browser ? ` in ${check.browser === "webkit" ? "WebKit (Safari)" : "Firefox"}` : ""}`,
     `- ${plural(s.errors, "error")}, ${plural(s.warnings, "warning")}, ${s.matched} of ${s.layers} layers matched` +
       (check.visual ? `, ${check.visual.diffPercent}% pixels differ` : "") +
       (check.baseline ? `, ${check.baseline.newIssues} new, ${check.baseline.fixed} fixed` : ""),

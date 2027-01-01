@@ -169,6 +169,14 @@ describe("runCheck", () => {
     expect(report.notes).toContain('data-figma tags or selectors name layers that are not in the frame: "Hero Titel" (did you mean "Hero Title"?).');
   });
 
+  it("asks for the check's browser engine and says which it was", async () => {
+    const capture = fakeCapture();
+    const report = await runCheck({ ...check, browser: "webkit" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ engine: "webkit" });
+    expect(report.browser).toBe("webkit");
+    expect((await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture })).browser).toBeUndefined();
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

@@ -247,6 +247,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
       link: src ? figmaNodeLink(src.fileKey, src.nodeId) : undefined,
     },
     viewport,
+    ...(check.browser && check.browser !== "chromium" ? { browser: check.browser } : {}),
     startedAt: started.toISOString(),
     durationMs: Math.max(0, now().getTime() - started.getTime()),
     summary: summarize(kept, layers, result.matches.length),

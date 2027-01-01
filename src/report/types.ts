@@ -34,6 +34,8 @@ export interface CheckReport {
     link?: string;
   };
   viewport: { width: number; height: number };
+  /** Browser engine, when not Chromium */
+  browser?: "firefox" | "webkit";
   startedAt: string;
   durationMs: number;
   summary: Summary;

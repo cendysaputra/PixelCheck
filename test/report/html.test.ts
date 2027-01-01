@@ -66,6 +66,11 @@ describe("pngSize", () => {
     expect(html).toContain("Stopped early: 1 of 3 checks ran.");
   });
 
+  it("names the browser engine when it is not Chromium", () => {
+    expect(toHtml(buildRunReport([sampleCheck({ browser: "webkit" })], "error", "0.1.0"))).toContain("1280×900 · WebKit (Safari)</div>");
+    expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain("WebKit");
+  });
+
   it("offers the CSS fix of an issue to copy", () => {
     const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Font size is 16px, design says 18px.", expected: 18, actual: 16, cssFix: "font-size: 18px;" }];
     const html = toHtml(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
