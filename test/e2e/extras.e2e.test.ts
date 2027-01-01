@@ -164,6 +164,11 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const issue = sidewaysScroll(wide.documentWidth, 800, wide.elements);
     expect(issue?.message).toBe("The page is 840px wide in a 800px window, so it scrolls sideways. body > main > div reaches 840px.");
   });
+
+  it("lists config selectors that matched nothing", async () => {
+    const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, hide: [".broken", "#no-such-thing"], watchSelectors: [".broken", "#no-such-thing", "div[["] });
+    expect(result.unusedSelectors).toEqual(["#no-such-thing", "div[["]);
+  });
 });
 
 describe.skipIf(!hasChromium())("capturePage over HTTP (Chromium)", () => {

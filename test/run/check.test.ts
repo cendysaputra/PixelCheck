@@ -138,6 +138,19 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ timezone: "Asia/Jakarta" });
   });
 
+  it("watches the config's own hide, remove and ignore selectors and notes the ones that matched nothing", async () => {
+    const base = fakeCapture();
+    const capture = vi.fn(async (url: string, options?: unknown) => ({ ...(await base(url, options)), unusedSelectors: ["#cookie-bannr"] }));
+    const report = await runCheck(
+      { ...check, hide: ["#cookie-bannr"], remove: [".notice"], ignore: [".ad"], hidePresets: ["wordpress"] },
+      mergeConfig({ visual: { enabled: false } }),
+      { design: design(), capture },
+    );
+    // Preset selectors are a wide net, so they are not watched
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ watchSelectors: ["#cookie-bannr", ".notice", ".ad"] });
+    expect(report.notes).toContain("Selectors from the config matched nothing on this page: #cookie-bannr. Check for a typo, or whether the element is on this page.");
+  });
+
   it("passes the block list to the capture", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, block: ["*hotjar.com*"] }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

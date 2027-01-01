@@ -44,6 +44,8 @@ export interface CaptureOptions {
   cookies?: Record<string, string>;
   /** Open as a phone */
   mobile?: boolean;
+  /** The config's own hide, remove and ignore selectors, checked for matching something */
+  watchSelectors?: string[];
   /** Reuse open browser */
   browser?: Browser;
   logger?: Logger;
@@ -65,6 +67,8 @@ export interface CaptureResult {
   ignoredBoxes?: Rect[];
   /** Uncaught JavaScript errors while the page loaded (first few) */
   pageErrors?: string[];
+  /** Selectors from the config that matched nothing on the page */
+  unusedSelectors?: string[];
   /** Font families whose web font files failed to load */
   fontErrors?: string[];
 }
@@ -180,9 +184,28 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       });
     }
     if (options.delay) await page.waitForTimeout(options.delay);
+    const unusedSelectors: string[] = [];
     if (options.selectors && Object.keys(options.selectors).length > 0) {
       const missing = await page.evaluate(applySelectorHints, options.selectors);
       for (const sel of missing) log.warn(`Selector ${sel} from the config matched nothing on ${redact(url)}`);
+      unusedSelectors.push(...missing);
+    }
+    const watched = [...new Set((options.watchSelectors ?? []).map((s) => s.trim()).filter(Boolean))];
+    if (watched.length > 0) {
+      // A misspelt hide or ignore selector leaves the banner or ad in the screenshot without a word
+      const none = await page.evaluate(
+        (list) =>
+          list.filter((sel) => {
+            try {
+              return document.querySelectorAll(sel).length === 0;
+            } catch {
+              return true;
+            }
+          }),
+        watched,
+      );
+      for (const sel of none) log.warn(`Selector ${sel} from the config matched nothing on ${redact(url)}`);
+      unusedSelectors.push(...none.filter((sel) => !unusedSelectors.includes(sel)));
     }
 
     const extracted = await page.evaluate(extractElements, {
@@ -216,6 +239,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       ignoredBoxes: extracted.ignoredBoxes ?? [],
       pageErrors,
       fontErrors,
+      unusedSelectors,
     };
   } finally {
     await context?.close();

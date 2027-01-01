@@ -111,6 +111,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     root: check.root,
     ...withPresets(check.hidePresets, check.hide, check.remove),
     ignore: check.ignore,
+    watchSelectors: [...(check.hide ?? []), ...(check.remove ?? []), ...(check.ignore ?? [])],
     selectors: check.selectors,
     click: check.click,
     waitFor: check.waitFor,
@@ -172,6 +173,10 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     notes.push(
       `Web fonts that did not load: ${page.fontErrors.slice(0, 5).join(", ")}. Text in them shows in a fallback font, so font family and size differences there may come from that.`,
     );
+  }
+  if (page.unusedSelectors && page.unusedSelectors.length > 0) {
+    const list = page.unusedSelectors.slice(0, 5).join(", ") + (page.unusedSelectors.length > 5 ? ", …" : "");
+    notes.push(`Selectors from the config matched nothing on this page: ${list}. Check for a typo, or whether the element is on this page.`);
   }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
   const sideways = sidewaysScroll(page.documentWidth, viewport.width, page.elements);
