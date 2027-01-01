@@ -200,4 +200,4 @@ Picking checks: `--only` and `--skip` take a check name and can be given more th
 
 The terminal lists the first 20 issues of each check; `--max-issues 50` lists more (the reports always have all of them). Info notes are left out of the terminal unless you add `--show-info`.
 
-The Figma cache lives in `.pixelcheck-cache` in the folder you run from; set `PIXELCHECK_CACHE_DIR` to keep it elsewhere. The folder holds its own `.gitignore`, so it is never committed by accident. `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
+The Figma cache lives in `.pixelcheck-cache` in the folder you run from; set `PIXELCHECK_CACHE_DIR` to keep it elsewhere. The folder holds its own `.gitignore`, so it is never committed by accident. `pixelcheck cache` shows what it holds and `pixelcheck cache clear` empties it. `--url` replaces the file's checks with one check built from `--url`, `--figma` or `--design`, `--root` and `--name`.
