@@ -61,6 +61,14 @@ describe("runCheck", () => {
     expect(accepted.summary.errors).toBeLessThan(plain.summary.errors);
   });
 
+  it("notes web fonts that did not load", async () => {
+    const capture = vi.fn(async (url: string, o?: unknown) => ({ ...(await fakeCapture()(url, o)), fontErrors: ["Brand Display"] }));
+    const report = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(report.notes).toContain(
+      "Web fonts that did not load: Brand Display. Text in them shows in a fallback font, so font family and size differences there may come from that.",
+    );
+  });
+
   it("keeps a password in the page URL out of the report and the log", async () => {
     const lines: string[] = [];
     const logger = createLogger({ level: "debug", write: (line) => lines.push(line) });

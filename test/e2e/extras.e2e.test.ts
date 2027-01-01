@@ -110,4 +110,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     expect(removed.elements.some((e) => e.text === "Howdy, admin")).toBe(false);
     expect(top(removed)).toBe(top(plain) - 32);
   });
+
+  it("names web fonts whose files did not load", async () => {
+    const { fontErrors } = await capture();
+    expect(fontErrors).toEqual(["Brand Display"]);
+  });
 });

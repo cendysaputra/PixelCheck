@@ -122,6 +122,11 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     const n = page.pageErrors.length;
     notes.push(`The page threw ${n >= 5 ? "5 or more" : n} JavaScript error${n === 1 ? "" : "s"} while loading, so parts may not have rendered. First: ${page.pageErrors[0]}`);
   }
+  if (page.fontErrors && page.fontErrors.length > 0) {
+    notes.push(
+      `Web fonts that did not load: ${page.fontErrors.slice(0, 5).join(", ")}. Text in them shows in a fallback font, so font family and size differences there may come from that.`,
+    );
+  }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
   if (Math.abs(page.rootBox.width - design.frame.width) > 1) {
     notes.push(

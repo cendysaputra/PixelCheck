@@ -9,7 +9,7 @@ import { launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
 import { applySelectorHints } from "./hints.js";
 import { parseElements } from "./parse.js";
-import { buildPrepareCss, freezeMedia, MAX_SCROLL_PX, scrollThroughPage, waitForImages } from "./prepare.js";
+import { buildPrepareCss, failedFonts, freezeMedia, MAX_SCROLL_PX, scrollThroughPage, waitForImages } from "./prepare.js";
 
 export interface CaptureOptions {
   viewport: Viewport;
@@ -58,6 +58,8 @@ export interface CaptureResult {
   ignoredBoxes?: Rect[];
   /** Uncaught JavaScript errors while the page loaded (first few) */
   pageErrors?: string[];
+  /** Font families whose web font files failed to load */
+  fontErrors?: string[];
 }
 
 /** A current Android Chrome, so servers that sniff the browser name serve their phone markup */
@@ -141,6 +143,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
     const stillLoading = await page.evaluate(waitForImages, { timeoutMs: 5_000 });
     if (stillLoading > 0) log.warn(`${stillLoading} image(s) on ${redact(url)} were still loading after 5s; the screenshot may show gaps.`);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const fontErrors = await page.evaluate(failedFonts).catch(() => [] as string[]);
+    if (fontErrors.length > 0) log.warn(`Web fonts that did not load on ${redact(url)}: ${fontErrors.join(", ")}.`);
     for (const selector of options.click ?? []) {
       try {
         await page.click(selector, { timeout: 5_000 });
@@ -191,6 +195,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       truncated: extracted.truncated,
       ignoredBoxes: extracted.ignoredBoxes ?? [],
       pageErrors,
+      fontErrors,
     };
   } finally {
     await context?.close();

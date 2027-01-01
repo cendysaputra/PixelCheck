@@ -70,3 +70,14 @@ export function freezeMedia(): number {
   }
   return media.length;
 }
+
+/** Font families whose web font files failed to load; the text then shows in a fallback font */
+export function failedFonts(): string[] {
+  // Runs inside the page through page.evaluate
+  const out = new Set<string>();
+  document.fonts.forEach((face) => {
+    if (face.status === "error") out.add(face.family.replace(/^["']|["']$/g, ""));
+  });
+  return [...out];
+}
+

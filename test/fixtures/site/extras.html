@@ -19,6 +19,8 @@
       /* What WordPress prints for a logged-in visitor */
       html { margin-top: 32px !important; }
       #wpadminbar { position: fixed; top: 0; left: 0; width: 100%; height: 32px; background: #1d2327; color: #fff; }
+      @font-face { font-family: "Brand Display"; src: url("no-such-font.woff2") format("woff2"); }
+      .brand { margin: 20px; font-family: "Brand Display", sans-serif; }
       .notice { height: 40px; margin: 0; background: #fde68a; font-size: 14px; line-height: 40px; }
     </style>
   </head>
@@ -37,6 +39,7 @@
     <button id="open-tab" type="button" style="margin:20px" onclick="document.getElementById('tab').hidden = false">Details</button>
     <p id="tab" hidden style="margin:20px">Tab content</p>
     <p class="theme">Theme text</p>
+    <p class="brand">Brand line</p>
     <p id="lang" style="margin: 20px"></p>
     <p id="device" style="margin: 20px"></p>
     <product-card></product-card>
