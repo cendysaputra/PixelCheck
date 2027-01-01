@@ -104,5 +104,14 @@ describe("shadowRule", () => {
   it("notes a shadow that sits or blurs clearly differently", () => {
     expect(shadowRule(pair(card, { ...card, blur: 14 }), { tolerances: DEFAULT_TOLERANCES })).toEqual([]);
     expect(shadowRule(pair(card, { ...card, y: 12, blur: 24 }), { tolerances: DEFAULT_TOLERANCES })[0]).toMatchObject({ severity: "info", delta: 12 });
+    expect(shadowRule(pair(card, { ...card, spread: 8 }), { tolerances: DEFAULT_TOLERANCES })[0]?.message).toBe(
+      "Drop shadow is 0px 4px 12px 8px, design says 0px 4px 12px 0px (x, y, blur, spread).",
+    );
+  });
+
+  it("notes a shadow that is clearly darker or lighter", () => {
+    const [issue] = shadowRule(pair(card, { ...card, color: { ...black, a: 0.35 } }), { tolerances: DEFAULT_TOLERANCES });
+    expect(issue?.message).toBe("Drop shadow colour is #000000 at 35%, design uses #000000 at 10%.");
+    expect(shadowRule(pair(card, { ...card, color: { ...black, a: 0.12 } }), { tolerances: DEFAULT_TOLERANCES })).toEqual([]);
   });
 });

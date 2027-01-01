@@ -114,8 +114,8 @@ export const gapRule: Rule = (match, { tolerances }) => {
   ];
 };
 
-/** Drop shadow rule: one side has a shadow the other lacks, or the shadow sits or spreads differently */
-export const shadowRule: Rule = (match) => {
+/** Drop shadow rule: one side has a shadow the other lacks, or the shadow sits, spreads or shades differently */
+export const shadowRule: Rule = (match, { tolerances }) => {
   const { design, element } = match;
   if (design.type === "text") return [];
   const want = design.shadow;
@@ -124,7 +124,30 @@ export const shadowRule: Rule = (match) => {
   const fmt = (s: Shadow) => `${formatPx(s.x)} ${formatPx(s.y)} ${formatPx(s.blur)}`;
   if (want && !got) return [issueFor(match, "shadow", "warning", "Drop shadow from the design is missing.", { expected: fmt(want), actual: "none" })];
   if (got && !want) return [issueFor(match, "shadow", "warning", "Has a drop shadow the design does not have.", { expected: "none", actual: fmt(got) })];
-  const delta = Math.max(Math.abs(got!.x - want!.x), Math.abs(got!.y - want!.y), Math.abs(got!.blur - want!.blur));
-  if (delta <= 4) return [];
-  return [issueFor(match, "shadow", "info", `Drop shadow is ${fmt(got!)}, design says ${fmt(want!)} (x, y, blur).`, { expected: fmt(want!), actual: fmt(got!), delta })];
+  const issues: Issue[] = [];
+  const delta = Math.max(Math.abs(got!.x - want!.x), Math.abs(got!.y - want!.y), Math.abs(got!.blur - want!.blur), Math.abs(got!.spread - want!.spread));
+  if (delta > 4) {
+    const spread = got!.spread !== 0 || want!.spread !== 0;
+    const show = (s: Shadow) => `${fmt(s)}${spread ? ` ${formatPx(s.spread)}` : ""}`;
+    issues.push(
+      issueFor(match, "shadow", "info", `Drop shadow is ${show(got!)}, design says ${show(want!)} (x, y, blur${spread ? ", spread" : ""}).`, {
+        expected: show(want!),
+        actual: show(got!),
+        delta,
+      }),
+    );
+  }
+  // A shadow's strength is mostly its opacity: 10% black and 25% black read very differently
+  const shade = colorDistance(flatten(want!.color), flatten(got!.color));
+  if (shade > tolerances.color.error) {
+    const name = (c: Shadow["color"]) => `${toHex({ ...c, a: 1 }).toUpperCase()} at ${Math.round(c.a * 100)}%`;
+    issues.push(
+      issueFor(match, "shadow", "info", `Drop shadow colour is ${name(got!.color)}, design uses ${name(want!.color)}.`, {
+        expected: name(want!.color),
+        actual: name(got!.color),
+        delta: shade,
+      }),
+    );
+  }
+  return issues;
 };
