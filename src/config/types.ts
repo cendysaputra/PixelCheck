@@ -1,3 +1,4 @@
+import type { AcceptedIssue } from "../compare/accept.js";
 import type { IssueKind, Severity } from "../types.js";
 
 /** Warn/error thresholds */
@@ -78,6 +79,8 @@ export interface CheckConfig {
   disabledRules?: IssueKind[];
   /** Tolerances for this check, on top of the top-level ones */
   tolerances?: Partial<Record<keyof Tolerances, Partial<Tolerance>>>;
+  /** Differences kept on purpose: matching issues become info */
+  accept?: AcceptedIssue[];
   /**
    * The same page in other sizes or states, each becoming a check named "<name>-<variant name>"
    * with the variant's options laid over this check's (usually its own viewport and frame)

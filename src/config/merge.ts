@@ -55,6 +55,8 @@ export function applyDefaults<T extends CheckDefaults | CheckConfig>(check: T, d
     const b = check[key];
     if (Array.isArray(a) && Array.isArray(b)) (out as Record<string, unknown>)[key] = [...new Set<string>([...a, ...b])];
   }
+  // Accepted differences from defaults and from the check both hold
+  if (Array.isArray(defaults.accept) && Array.isArray(check.accept)) out.accept = [...defaults.accept, ...check.accept];
   for (const key of ["headers", "selectors"] as const) {
     const a = defaults[key];
     const b = check[key];

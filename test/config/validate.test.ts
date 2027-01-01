@@ -225,4 +225,16 @@ describe("assertValidConfig", () => {
     const p = findConfigProblems(mergeConfig({ checks: [{ ...check, variants: [{ name: "mobile", moble: true }] as never }] }));
     expect(p).toEqual(['Check "home-mobile": unknown option "moble" (did you mean "mobile"?).']);
   });
+
+  it("checks the accept list", () => {
+    const p = findConfigProblems(
+      mergeConfig({ checks: [{ ...check, accept: [{ layer: "Hero", kind: "colour" }, {}, { layer: "CTA", note: "x" }] as never }] }),
+    );
+    expect(p).toEqual([
+      'Check "home": accept[0]: unknown issue kind "colour" (did you mean "color"?).',
+      'Check "home": accept[1] needs a layer, a kind or both; an empty entry would accept every issue.',
+      'Check "home": accept[2]: unknown option "note"; use layer, kind and reason.',
+    ]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, accept: [{ layer: "Hero*", kind: "letter-spacing", reason: "optical" }] }] }))).toEqual([]);
+  });
 });

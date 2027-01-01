@@ -105,6 +105,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     if (check.timeout !== undefined && check.timeout < 1000) problems.push(`${label}: timeout is in milliseconds and must be at least 1000.`);
     for (const p of checkToleranceProblems(check.tolerances, config.tolerances)) problems.push(`${label}: ${p}`);
     for (const p of ruleProblems(check.disabledRules)) problems.push(`${label}: ${p}`);
+    for (const p of acceptProblems(check.accept)) problems.push(`${label}: ${p}`);
     if (check.locale !== undefined && !isLocale(check.locale)) problems.push(`${label}: locale "${check.locale}" is not a language tag like "en-US" or "id-ID".`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
   });
@@ -175,6 +176,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "mobile",
   "tolerances",
   "disabledRules",
+  "accept",
 ];
 
 const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
@@ -247,6 +249,28 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
   if (vp !== undefined && (!vp || typeof vp !== "object" || typeof vp.width !== "number" || typeof vp.height !== "number")) {
     out.push("viewport needs numeric width and height.");
   }
+  return out;
+}
+
+/** Problems in a check's accept list */
+export function acceptProblems(accept: unknown): string[] {
+  if (accept === undefined) return [];
+  if (!Array.isArray(accept)) return ['accept must be a list like [{ "layer": "Hero Title", "kind": "letter-spacing", "reason": "…" }].'];
+  const out: string[] = [];
+  accept.forEach((entry, i) => {
+    const where = `accept[${i}]`;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return void out.push(`${where} must be an object with a layer and/or kind.`);
+    const e = entry as Record<string, unknown>;
+    const unknown = Object.keys(e).filter((k) => !["layer", "kind", "reason"].includes(k));
+    if (unknown.length) out.push(`${where}: unknown option${unknown.length === 1 ? "" : "s"} ${unknown.map((k) => `"${k}"`).join(", ")}; use layer, kind and reason.`);
+    if (e.layer === undefined && e.kind === undefined) out.push(`${where} needs a layer, a kind or both; an empty entry would accept every issue.`);
+    if (e.layer !== undefined && (typeof e.layer !== "string" || !e.layer.trim())) out.push(`${where}: layer must be a layer name (* matches anything).`);
+    if (e.reason !== undefined && typeof e.reason !== "string") out.push(`${where}: reason must be text.`);
+    if (e.kind !== undefined && !(ISSUE_KINDS as readonly unknown[]).includes(e.kind)) {
+      const near = typeof e.kind === "string" ? closestMatch(e.kind, ISSUE_KINDS) : undefined;
+      out.push(`${where}: unknown issue kind "${String(e.kind)}"${near ? ` (did you mean "${near}"?)` : ""}.`);
+    }
+  });
   return out;
 }
 

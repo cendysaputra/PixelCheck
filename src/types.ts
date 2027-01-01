@@ -154,6 +154,8 @@ export interface Issue {
   box?: Rect;
   /** Set when compared with a baseline report: the earlier run did not have this issue */
   isNew?: boolean;
+  /** Matched an "accept" entry of the check: lowered to info on purpose */
+  accepted?: boolean;
 }
 
 export interface Match {

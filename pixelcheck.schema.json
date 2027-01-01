@@ -718,6 +718,63 @@
             "type": "string"
           },
           "description": "CSS selectors clicked in order after the page loads and before capture: accept a cookie banner, open a tab or an accordion. A selector that is not found is logged and skipped."
+        },
+        "accept": {
+          "type": "array",
+          "description": "Differences kept on purpose. Matching issues stay in the reports as info, with the reason, and no longer fail the run.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "layer"
+                ]
+              },
+              {
+                "required": [
+                  "kind"
+                ]
+              }
+            ],
+            "properties": {
+              "layer": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Figma layer name; * matches anything."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "color",
+                  "background",
+                  "font-family",
+                  "font-size",
+                  "font-weight",
+                  "line-height",
+                  "letter-spacing",
+                  "text-content",
+                  "text-transform",
+                  "font-style",
+                  "text-decoration",
+                  "position",
+                  "size",
+                  "spacing",
+                  "padding",
+                  "radius",
+                  "border",
+                  "shadow",
+                  "image",
+                  "missing",
+                  "visual"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why the difference is kept, shown in the reports."
+              }
+            }
+          }
         }
       }
     },
@@ -1392,6 +1449,120 @@
                 "minLength": 1,
                 "pattern": "\\S",
                 "description": "Added to the check's name: a check \"home\" with a variant \"mobile\" becomes \"home-mobile\"."
+              },
+              "accept": {
+                "type": "array",
+                "description": "Differences kept on purpose. Matching issues stay in the reports as info, with the reason, and no longer fail the run.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "anyOf": [
+                    {
+                      "required": [
+                        "layer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "layer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Figma layer name; * matches anything."
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "color",
+                        "background",
+                        "font-family",
+                        "font-size",
+                        "font-weight",
+                        "line-height",
+                        "letter-spacing",
+                        "text-content",
+                        "text-transform",
+                        "font-style",
+                        "text-decoration",
+                        "position",
+                        "size",
+                        "spacing",
+                        "padding",
+                        "radius",
+                        "border",
+                        "shadow",
+                        "image",
+                        "missing",
+                        "visual"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "description": "Why the difference is kept, shown in the reports."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "accept": {
+          "type": "array",
+          "description": "Differences kept on purpose. Matching issues stay in the reports as info, with the reason, and no longer fail the run.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "layer"
+                ]
+              },
+              {
+                "required": [
+                  "kind"
+                ]
+              }
+            ],
+            "properties": {
+              "layer": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Figma layer name; * matches anything."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "color",
+                  "background",
+                  "font-family",
+                  "font-size",
+                  "font-weight",
+                  "line-height",
+                  "letter-spacing",
+                  "text-content",
+                  "text-transform",
+                  "font-style",
+                  "text-decoration",
+                  "position",
+                  "size",
+                  "spacing",
+                  "padding",
+                  "radius",
+                  "border",
+                  "shadow",
+                  "image",
+                  "missing",
+                  "visual"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why the difference is kept, shown in the reports."
               }
             }
           }

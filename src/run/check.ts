@@ -10,6 +10,7 @@ import { figmaNodeLink } from "../figma/url.js";
 import type { DesignSnapshot } from "../figma/snapshot.js";
 import { pngSize } from "../report/html.js";
 import type { CheckImages, CheckReport } from "../report/types.js";
+import { applyAccepted } from "../compare/accept.js";
 import type { Issue } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
@@ -149,6 +150,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     }
   }
 
+  const kept = applyAccepted(issues, check.accept);
   const layers = result.matches.length + result.unmatched.length;
   const src = design.source;
   return {
@@ -164,8 +166,8 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     viewport,
     startedAt: started.toISOString(),
     durationMs: Math.max(0, now().getTime() - started.getTime()),
-    summary: summarize(issues, layers, result.matches.length),
-    issues,
+    summary: summarize(kept, layers, result.matches.length),
+    issues: kept,
     matches: result.matches.map((m) => ({
       designId: m.design.id,
       designName: m.design.name,

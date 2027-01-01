@@ -49,6 +49,18 @@ describe("runCheck", () => {
     expect(report.notes).toEqual([]);
   });
 
+  it("keeps accepted differences as info that no longer counts against the page", async () => {
+    const plain = await runCheck(check, mergeConfig({ visual: { enabled: false } }), { design: design(), capture: fakeCapture() });
+    const accepted = await runCheck({ ...check, accept: [{ layer: "Hero Copy", kind: "color", reason: "new brand colour" }] }, mergeConfig({ visual: { enabled: false } }), {
+      design: design(),
+      capture: fakeCapture(),
+    });
+    const issue = accepted.issues.find((i) => i.kind === "color" && i.designNodeName === "Hero Copy");
+    expect(issue).toMatchObject({ severity: "info", accepted: true });
+    expect(issue?.message).toMatch(/\(accepted: new brand colour\)$/);
+    expect(accepted.summary.errors).toBeLessThan(plain.summary.errors);
+  });
+
   it("keeps a password in the page URL out of the report and the log", async () => {
     const lines: string[] = [];
     const logger = createLogger({ level: "debug", write: (line) => lines.push(line) });
