@@ -90,12 +90,27 @@ Here letter spacing never fails the run (unless `failOn` is `"info"`, which fail
 | `locale` | Browser language such as `"id-ID"`, for sites that pick their language from the browser |
 | `tolerances` | Tolerances for this page only, laid over the top-level ones field by field |
 | `disabledRules` | Issue kinds to skip on this page only, added to the top-level list |
+| `accept` | Differences kept on purpose, e.g. `[{ "layer": "Hero Title", "kind": "letter-spacing", "reason": "optical spacing" }]`; see [Accepted differences](#accepted-differences) |
 | `variants` | The same page in other sizes or states, each a check of its own; see [Desktop and mobile](#desktop-and-mobile) |
 | `dynamicText` | Text layers whose words change (dates, prices, names), by name with `*`; paired by position, words not compared, style still compared |
 
 Each check needs `figma` or `design` (or variants that have them). With both, `design` wins, which is handy for running offline.
 
 `hide` keeps the space an element takes (it becomes invisible), `remove` gives the space back. Use `hide` for things that float over the page, like chat bubbles, and `remove` for bars that push it down, like a WordPress admin bar or a notice strip.
+
+## Accepted differences
+
+Some differences are decisions, not bugs. List them in a check's `accept` so they stop failing the run:
+
+```json
+"accept": [
+  { "layer": "Hero Title", "kind": "letter-spacing", "reason": "optical spacing on large text" },
+  { "layer": "Footer/*", "kind": "color", "reason": "waits for the brand refresh" },
+  { "kind": "shadow" }
+]
+```
+
+`layer` is a Figma layer name (`*` matches anything) and `kind` an [issue kind](#issue-kinds); give one or both. A matching issue stays in the reports as info with the reason after it, so it is still visible, but it no longer fails the run or lowers the score. `accept` in `defaults` and in a check are joined. To drop a kind everywhere without a trace, use `disabledRules` instead.
 
 ## Desktop and mobile
 
