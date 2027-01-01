@@ -179,6 +179,9 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     const list = page.unusedSelectors.slice(0, 5).join(", ") + (page.unusedSelectors.length > 5 ? ", …" : "");
     notes.push(`Selectors from the config matched nothing on this page: ${list}. Check for a typo, or whether the element is on this page.`);
   }
+  if (design.unusedPatterns && design.unusedPatterns.length > 0) {
+    notes.push(`ignoreLayers or dynamicText entries match no layer in the frame: ${design.unusedPatterns.map((p) => `"${p.pattern}" (did you mean "${p.suggestion}"?)`).join(", ")}.`);
+  }
   const unknown = unknownHints(design.nodes, page.elements);
   if (unknown.length > 0) {
     const list = unknown.slice(0, 5).map((n) => `"${n}"`).join(", ") + (unknown.length > 5 ? ", …" : "");

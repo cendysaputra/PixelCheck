@@ -39,6 +39,19 @@ describe("loadDesign", () => {
     expect(design.nodes.find((n) => n.name === "Hero Copy")?.dynamicText).toBeUndefined();
   });
 
+  it("lists ignoreLayers and dynamicText entries that look like a typo of a layer name", async () => {
+    const path = join(dir, "unused.json");
+    saveSnapshot(path, snapshot);
+    const design = await loadDesign(
+      { name: "landing", url: "http://x", design: path, ignoreLayers: ["Nav", "Decoraton/*"], dynamicText: ["Hero Titel", "Price"] },
+      { withImage: false },
+    );
+    // "Price" names no layer and looks like none, so it is left alone: shared lists name layers only some frames have
+    expect(design.unusedPatterns).toEqual([{ pattern: "Decoraton/*", suggestion: "Decoration/*" }, { pattern: "Hero Titel", suggestion: "Hero Title" }]);
+    const clean = await loadDesign({ name: "landing", url: "http://x", design: path, ignoreLayers: ["Decoration*"] }, { withImage: false });
+    expect(clean.unusedPatterns).toBeUndefined();
+  });
+
   it("fetches from Figma with the token", async () => {
     const fetch = vi.fn(async () => snapshot);
     const link = "https://www.figma.com/design/AbC123/Site?node-id=1-2";

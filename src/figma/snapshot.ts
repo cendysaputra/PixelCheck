@@ -20,6 +20,8 @@ export interface DesignSnapshot {
   nodes: DesignNode[];
   /** Base64 frame render */
   image?: string;
+  /** Set by loadDesign, never saved: ignoreLayers and dynamicText entries that match no layer but look like a typo of one */
+  unusedPatterns?: Array<{ pattern: string; suggestion: string }>;
 }
 
 export function saveSnapshot(path: string, snapshot: DesignSnapshot): void {
