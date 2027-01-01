@@ -85,7 +85,8 @@ function issueTable(check: CheckReport): string {
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
     )
     .join("\n");
-  return `<div class="issues"><div class="filters">${filters}</div><table><thead><tr><th>Severity</th><th>Layer</th><th>Issue</th><th>Design</th><th>Page</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const search = check.issues.length > 8 ? `<input type="search" class="search" placeholder="Find layer, selector or text" aria-label="Find issues">` : "";
+  return `<div class="issues"><div class="filters">${filters}${search}</div><table><thead><tr><th>Severity</th><th>Layer</th><th>Issue</th><th>Design</th><th>Page</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /** Unique, valid anchor ids for the checks, in order */

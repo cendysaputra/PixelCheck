@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { solidPng, writePng } from "../../src/compare/image.js";
 import { pngSize, toHtml } from "../../src/report/html.js";
 import { buildRunReport } from "../../src/report/totals.js";
-import { brokenCheck, sampleCheck } from "../helpers/report.js";
+import { brokenCheck, SAMPLE_ISSUES, sampleCheck } from "../helpers/report.js";
 
 const page = writePng(solidPng(1280, 720, [255, 255, 255]));
 const design = writePng(solidPng(1280, 720, [250, 250, 250]));
@@ -135,5 +135,11 @@ describe("pngSize", () => {
     // Each screenshot is in the file once; the swipe view copies the src in the browser
     expect(html.split("data:image/png;base64,").length - 1).toBe(2);
     expect(toHtml(buildRunReport([sampleCheck({ images: { page } })], "error", "0.1.0"))).not.toContain('data-view="swipe"');
+  });
+
+  it("offers a search box when a check has many issues", () => {
+    const many = Array.from({ length: 9 }, (_, n) => ({ ...SAMPLE_ISSUES[0]!, designNodeName: `Layer ${n}` }));
+    expect(toHtml(buildRunReport([sampleCheck({ issues: many })], "error", "0.1.0"))).toContain('<input type="search" class="search"');
+    expect(toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"))).not.toContain('class="search"');
   });
 });

@@ -49,6 +49,7 @@ section.check { background:var(--panel); border:1px solid var(--line); border-ra
 .zoom canvas { display:block; max-width:100%; border:1px solid var(--line); border-radius:6px; image-rendering:pixelated; background:#fff; }
 .issues { padding:16px; max-height:85vh; overflow:auto; }
 .filters { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.filters .search { flex:1 1 160px; min-width:0; border:1px solid var(--line); background:transparent; color:inherit; padding:4px 8px; border-radius:6px; font:inherit; }
 table { width:100%; border-collapse:collapse; }
 th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
 th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
@@ -133,12 +134,14 @@ document.querySelectorAll("section.check").forEach(function (sec) {
     });
     zoom.hidden = false;
   }
-  var severity = "all", kind = "";
+  var severity = "all", kind = "", query = "";
+  var search = sec.querySelector(".filters .search");
+  if (search) search.addEventListener("input", function () { query = search.value.trim().toLowerCase(); applyFilters(); });
   function applyFilters() {
     var shown = {};
     rows.forEach(function (r) {
       var bySeverity = severity === "all" || (severity === "new" ? r.dataset.new === "true" : r.dataset.severity === severity);
-      r.hidden = !bySeverity || (kind !== "" && r.dataset.kind !== kind);
+      r.hidden = !bySeverity || (kind !== "" && r.dataset.kind !== kind) || (query !== "" && r.textContent.toLowerCase().indexOf(query) === -1);
       if (!r.hidden) shown[r.dataset.issue] = true;
     });
     sec.querySelectorAll(".box").forEach(function (b) { b.hidden = !shown[b.dataset.issue]; });
