@@ -834,6 +834,15 @@
             "type": "string"
           },
           "description": "Cookies set for the page's site before it loads, name to value; for example the consent cookie of a cookie plugin, so its banner never shows. For a login, use storageState."
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "chromium",
+            "firefox",
+            "webkit"
+          ],
+          "description": "Browser engine to check the page in: chromium (as Chrome and Edge, the default), firefox, or webkit (as Safari). Firefox and WebKit need npx playwright install firefox / webkit."
         }
       }
     },
@@ -1610,6 +1619,15 @@
                   "type": "string"
                 },
                 "description": "Cookies set for the page's site before it loads, name to value; for example the consent cookie of a cookie plugin, so its banner never shows. For a login, use storageState."
+              },
+              "browser": {
+                "type": "string",
+                "enum": [
+                  "chromium",
+                  "firefox",
+                  "webkit"
+                ],
+                "description": "Browser engine to check the page in: chromium (as Chrome and Edge, the default), firefox, or webkit (as Safari). Firefox and WebKit need npx playwright install firefox / webkit."
               }
             }
           }
@@ -1713,6 +1731,15 @@
             "type": "string"
           },
           "description": "Cookies set for the page's site before it loads, name to value; for example the consent cookie of a cookie plugin, so its banner never shows. For a login, use storageState."
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "chromium",
+            "firefox",
+            "webkit"
+          ],
+          "description": "Browser engine to check the page in: chromium (as Chrome and Edge, the default), firefox, or webkit (as Safari). Firefox and WebKit need npx playwright install firefox / webkit."
         }
       },
       "anyOf": [

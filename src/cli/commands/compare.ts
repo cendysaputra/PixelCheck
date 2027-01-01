@@ -133,7 +133,7 @@ async function runOnce(
   const measured = await runAll(config, {
     capture: deps.capture,
     // PIXELCHECK_CHROMIUM may come from --env-file, which only this command's environment has
-    launch: deps.launch ?? (io.env.PIXELCHECK_CHROMIUM ? () => launchBrowser({ executablePath: io.env.PIXELCHECK_CHROMIUM }) : undefined),
+    launch: deps.launch ?? (io.env.PIXELCHECK_CHROMIUM ? (engine) => launchBrowser({ browser: engine, executablePath: io.env.PIXELCHECK_CHROMIUM }) : undefined),
     signal: controller.signal,
     only: splitList(values.only),
     skip: splitList(values.skip),

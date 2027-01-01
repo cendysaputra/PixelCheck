@@ -128,6 +128,7 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     cookies: check.cookies,
     mobile: check.mobile,
     browser: options.browser,
+    engine: check.browser,
     logger: log,
   });
   let page: Awaited<ReturnType<typeof captureOnce>>;

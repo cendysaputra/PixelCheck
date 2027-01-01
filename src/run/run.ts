@@ -1,5 +1,5 @@
 import type { Browser } from "playwright";
-import { launchBrowser } from "../capture/browser.js";
+import { type BrowserName, launchBrowser } from "../capture/browser.js";
 import type { PixelCheckConfig } from "../config/types.js";
 import { summarize } from "../compare/summary.js";
 import { fetchDesign } from "../figma/fetch-design.js";
@@ -21,8 +21,8 @@ export interface RunOptions extends Omit<RunCheckOptions, "design" | "browser"> 
   /** Check names to leave out; * matches anything */
   skip?: string[];
   browser?: Browser;
-  /** Fake launcher hook */
-  launch?: () => Promise<Browser>;
+  /** Fake launcher hook; gets the engine a check asks for */
+  launch?: (engine?: BrowserName) => Promise<Browser>;
   logger?: Logger;
   /** Per-check callback */
   onCheck?: (report: CheckReport, index: number, total: number) => void;
@@ -99,21 +99,28 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   if (frames.length > 1) prefetch();
 
   const needsBrowser = !options.capture || options.launch !== undefined;
-  let browser = options.browser ?? (needsBrowser ? await (options.launch ?? launchBrowser)() : undefined);
-  // A browser this run launched can crash on a huge page (out of memory); the checks after it get a new one
-  const ours = !options.browser && browser !== undefined;
+  // One browser per engine the checks ask for, started when the first check needs it. A browser this
+  // run launched can crash on a huge page (out of memory); the checks after it get a new one.
+  const ours = !options.browser && needsBrowser;
+  const start = (engine: BrowserName) => (options.launch ? options.launch(engine) : launchBrowser({ browser: engine }));
+  const browsers = new Map<BrowserName, Promise<Browser>>();
   const alive = (b: Browser | undefined) => b?.isConnected?.() !== false;
-  let relaunch: Promise<Browser> | undefined;
-  const liveBrowser = async (): Promise<Browser | undefined> => {
-    if (!ours || alive(browser)) return browser;
-    relaunch ??= (options.launch ?? launchBrowser)().then((b) => {
+  const engineOf = (check: CheckConfig): BrowserName => check.browser ?? "chromium";
+  const liveBrowser = async (engine: BrowserName): Promise<Browser | undefined> => {
+    if (options.browser || !needsBrowser) return options.browser;
+    const pending = browsers.get(engine);
+    if (pending) {
+      // A browser that could not start fails each check that needs it with the same error, without retrying
+      const current = await pending;
+      if (alive(current)) return current;
       log.warn("The browser closed unexpectedly; carrying on with a new one.");
-      browser = b;
-      relaunch = undefined;
-      return b;
-    });
-    return relaunch;
+    }
+    const fresh = start(engine);
+    browsers.set(engine, fresh);
+    return fresh;
   };
+  // Start the first check's browser now, while the designs are fetched, as before
+  if (ours && checks[0]) void liveBrowser(engineOf(checks[0])).catch(() => undefined);
   const reports: CheckReport[] = new Array(checks.length);
   const workers = Math.max(1, Math.min(checks.length, Math.floor(options.concurrency ?? config.concurrency ?? 1)));
   let next = 0;
@@ -125,9 +132,10 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
       log.info(`[${i + 1}/${checks.length}] ${check.name}`);
       let report: CheckReport;
       try {
-        report = await runCheck(check, config, { ...options, browser: await liveBrowser(), fetchDesign: sharedFetch });
+        report = await runCheck(check, config, { ...options, browser: await liveBrowser(engineOf(check)), fetchDesign: sharedFetch });
       } catch (err) {
-        if (ours && !alive(browser) && !(err instanceof ConfigError)) {
+        const used = await browsers.get(engineOf(check))?.catch(() => undefined);
+        if (ours && used && !alive(used) && !(err instanceof ConfigError)) {
           const crash = new CaptureError("The browser closed while this page was being checked, often because the page used too much memory.", "The other checks use a new browser. Try root to check one section, or a smaller viewport.");
           log.error(`${check.name}: ${crash.message}`);
           reports[i] = notRunReport(check, crash);
@@ -149,7 +157,7 @@ export async function runAll(config: PixelCheckConfig, options: RunOptions = {})
   try {
     await Promise.all(Array.from({ length: workers }, work));
   } finally {
-    if (browser && !options.browser) await browser.close().catch(() => undefined);
+    for (const pending of browsers.values()) await pending.then((b) => b.close()).catch(() => undefined);
   }
   if (failure !== undefined) throw failure;
   const done = reports.filter((r): r is CheckReport => r !== undefined);

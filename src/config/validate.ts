@@ -188,6 +188,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "block",
   "cookies",
   "mobile",
+  "browser",
   "tolerances",
   "disabledRules",
   "accept",
@@ -264,6 +265,9 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
   }
   if (check.mobile !== undefined && typeof check.mobile !== "boolean") out.push("mobile must be true or false.");
   if (check.colorScheme !== undefined && check.colorScheme !== "light" && check.colorScheme !== "dark") out.push('colorScheme must be "light" or "dark".');
+  if (check.browser !== undefined && !["chromium", "firefox", "webkit"].includes(check.browser as string)) {
+    out.push(`browser "${String(check.browser)}" is not one of chromium, firefox or webkit${/safari/i.test(String(check.browser)) ? ' (Safari is "webkit")' : ""}.`);
+  }
   const auth = check.auth as Record<string, unknown> | undefined;
   if (auth !== undefined && (!auth || typeof auth !== "object" || typeof auth.username !== "string" || typeof auth.password !== "string")) {
     out.push("auth needs a text username and password.");

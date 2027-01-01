@@ -83,6 +83,8 @@ export interface CheckConfig {
   cookies?: Record<string, string>;
   /** Open as a phone: mobile user agent, touch, meta viewport */
   mobile?: boolean;
+  /** Browser engine: "chromium" (default, as Chrome and Edge), "firefox" or "webkit" (as Safari) */
+  browser?: "chromium" | "firefox" | "webkit";
   /** Issue kinds skipped on this check, added to the top-level list */
   disabledRules?: IssueKind[];
   /** Tolerances for this check, on top of the top-level ones */

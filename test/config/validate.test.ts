@@ -264,4 +264,11 @@ describe("assertValidConfig", () => {
       'Check "home": cookie ok must not contain ; or a line break.',
     ]);
   });
+
+  it("checks the browser engine", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, browser: "webkit" }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, browser: "safari" as never }] }))).toEqual([
+      'Check "home": browser "safari" is not one of chromium, firefox or webkit (Safari is "webkit").',
+    ]);
+  });
 });

@@ -126,6 +126,40 @@ describe("runAll", () => {
     expect(browsers[1]?.close).toHaveBeenCalledOnce();
   });
 
+  it("starts one browser for each engine the checks ask for", async () => {
+    const launch = vi.fn(async (engine?: string) => ({ engine, close: vi.fn(async () => {}) }) as unknown as Browser);
+    const seen: string[] = [];
+    const capturing = vi.fn(async (url: string, options?: { browser?: { engine: string } }) => {
+      seen.push(`${url.split("/").pop()}:${options?.browser?.engine}`);
+      return capture(url);
+    });
+    const mixed = mergeConfig({
+      visual: { enabled: false },
+      checks: [
+        { name: "home", url: "http://localhost:3000/home", design: designPath },
+        { name: "safari", url: "http://localhost:3000/safari", design: designPath, browser: "webkit" },
+        { name: "about", url: "http://localhost:3000/about", design: designPath },
+      ],
+    });
+    await runAll(mixed, { capture: capturing as never, launch });
+    expect(seen).toEqual(["home:chromium", "safari:webkit", "about:chromium"]);
+    expect(launch.mock.calls.map((c) => c[0])).toEqual(["chromium", "webkit"]);
+  });
+
+  it("fails each check that needs a browser that cannot start, once", async () => {
+    const { CaptureError } = await import("../../src/errors.js");
+    const launch = vi.fn(async () => {
+      throw new CaptureError("WebKit for Playwright is not installed.", "Run: npx playwright install webkit");
+    });
+    const two = mergeConfig({
+      visual: { enabled: false },
+      checks: ["a", "b"].map((name) => ({ name, url: `http://localhost:3000/${name}`, design: designPath, browser: "webkit" as const })),
+    });
+    const run = await runAll(two, { capture, launch });
+    expect(run.checks.map((c) => c.error?.message)).toEqual(["WebKit for Playwright is not installed.", "WebKit for Playwright is not installed."]);
+    expect(launch).toHaveBeenCalledOnce();
+  });
+
   it("keeps going when one page cannot be loaded", async () => {
     const { CaptureError } = await import("../../src/errors.js");
     const flaky = vi.fn(async (url: string, options?: unknown) => {

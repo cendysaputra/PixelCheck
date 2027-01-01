@@ -16,4 +16,9 @@ describe("browserLaunchOptions", () => {
     expect(browserLaunchOptions({}, { PIXELCHECK_CHROMIUM: "/b" }).executablePath).toBe("/b");
     expect(browserLaunchOptions({}, {}).executablePath).toBeUndefined();
   });
+
+  it("keeps a Chrome path away from Firefox and WebKit", () => {
+    expect(browserLaunchOptions({ browser: "webkit" }, { PIXELCHECK_CHROMIUM: "/b" }).executablePath).toBeUndefined();
+    expect(browserLaunchOptions({ browser: "firefox", executablePath: "/a/chrome" }, {}).executablePath).toBeUndefined();
+  });
 });

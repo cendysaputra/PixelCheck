@@ -5,7 +5,7 @@ import { CaptureError, PixelCheckError } from "../errors.js";
 import type { PageElement, Rect } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
-import { launchBrowser } from "./browser.js";
+import { type BrowserName, launchBrowser } from "./browser.js";
 import { extractElements } from "./extract.js";
 import { applySelectorHints } from "./hints.js";
 import { parseElements } from "./parse.js";
@@ -48,6 +48,8 @@ export interface CaptureOptions {
   watchSelectors?: string[];
   /** Reuse open browser */
   browser?: Browser;
+  /** Engine to launch when no browser is given */
+  engine?: BrowserName;
   logger?: Logger;
 }
 
@@ -110,7 +112,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       "Save one after logging in: npx playwright codegen --save-storage=auth.json <login page>",
     );
   }
-  const browser = options.browser ?? (await launchBrowser());
+  const browser = options.browser ?? (await launchBrowser({ browser: options.engine }));
   let context: BrowserContext | undefined;
   try {
     context = await browser.newContext({
@@ -122,7 +124,8 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       colorScheme: options.colorScheme ?? "light",
       locale: options.locale,
       timezoneId: options.timezone,
-      ...(options.mobile ? { isMobile: true, hasTouch: true, userAgent: MOBILE_USER_AGENT } : {}),
+      // Firefox has no phone mode; there the phone's user agent and touch still apply
+      ...(options.mobile ? { ...(browser.browserType?.().name() === "firefox" ? {} : { isMobile: true }), hasTouch: true, userAgent: MOBILE_USER_AGENT } : {}),
       reducedMotion: "reduce",
       // Bypass strict CSP
       bypassCSP: true,
