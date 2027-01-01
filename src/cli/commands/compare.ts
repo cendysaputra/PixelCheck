@@ -203,7 +203,16 @@ export function describeChecks(config: PixelCheckConfig, only: string[], file: s
   const lines = [`Config ${file ?? "from flags"} is valid. ${checks.length} check${checks.length === 1 ? "" : "s"} would run:`];
   for (const c of checks) {
     const design = c.design ? `snapshot ${c.design}` : `Figma ${c.figma}`;
-    const extras = [c.root && `root ${c.root}`, c.viewport && `${c.viewport.width}×${c.viewport.height}`].filter(Boolean).join(", ");
+    const extras = [
+      c.root && `root ${c.root}`,
+      c.viewport && `${c.viewport.width}×${c.viewport.height}`,
+      c.mobile && "as a phone",
+      c.browser && c.browser !== "chromium" && (c.browser === "webkit" ? "WebKit (Safari)" : "Firefox"),
+      c.colorScheme === "dark" && "dark mode",
+      c.locale && `locale ${c.locale}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
     lines.push(`  ${c.name}: ${redactUrlCredentials(c.url)} vs ${design}${extras ? ` (${extras})` : ""}`);
   }
   lines.push(`Reports: ${config.formats.join(", ")} in ${config.outDir}`);

@@ -92,6 +92,9 @@ describe("main", () => {
     expect(io.out()).toContain("https://qa:***@staging.test/ vs snapshot");
     expect(io.out()).toContain("(root #hero)");
     expect(io.out()).not.toContain("pw@");
+    const safari = memoryIO(dir);
+    await main(["compare", "--url", "http://localhost:3000", "--design", "landing.json", "--browser", "webkit", "--viewport", "390x844", "--dry-run"], safari);
+    expect(safari.out()).toContain("(390×844, WebKit (Safari))");
   });
 
   it("finishes the running check on Ctrl+C, writes the report and exits with 130", async () => {
