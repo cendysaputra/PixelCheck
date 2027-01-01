@@ -16,15 +16,14 @@ describe("cssFix", () => {
     expect(fix("text-transform", "small-caps")).toBe("font-variant-caps: small-caps;");
     expect(fix("radius", 8)).toBe("border-radius: 8px;");
     expect(fix("radius", "12px 12px 0px 0px")).toBe("border-radius: 12px 12px 0px 0px;");
-    expect(fix("padding", "16px 24px 16px 24px")).toBe("padding: 16px 24px 16px 24px;");
   });
 
   it("gives none where one declaration does not fix it", () => {
     expect(fix("position", "10, 10")).toBeUndefined();
     expect(fix("spacing", 24)).toBeUndefined();
     expect(fix("background", "gradient")).toBeUndefined();
-    // Padding measured with the border: CSS padding would be that minus the border
-    expect(fix("padding", "16px 16px 16px 16px", "Padding top is off: 20px 20px 20px 20px (with the border) vs design 16px 16px 16px 16px.")).toBeUndefined();
+    // Padding has its fix from its own rule, which knows the border
+    expect(fix("padding", "16px 24px 16px 24px")).toBeUndefined();
     expect(fix("color", undefined)).toBeUndefined();
   });
 });

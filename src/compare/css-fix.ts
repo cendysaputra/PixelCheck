@@ -35,8 +35,8 @@ export function cssFix(issue: Pick<Issue, "kind" | "expected" | "message">): str
       return typeof want === "string" && /^(none|underline|line-through)$/.test(want) ? `text-decoration: ${want};` : undefined;
     case "radius":
       return `border-radius: ${px(want)};`;
-    case "padding":
-      return issue.message.includes("(with the border)") ? undefined : `padding: ${want};`;
+    // Padding, gaps, borders and shadows get their fix from their own rules, which know the border,
+    // the layout direction and the design's whole shadow
     default:
       return undefined;
   }
