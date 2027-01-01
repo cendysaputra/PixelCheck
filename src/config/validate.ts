@@ -90,6 +90,9 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
       const linkProblem = figmaLinkProblem(check.figma);
       if (linkProblem) problems.push(`${label}: ${linkProblem}`);
     }
+    if (check.mobile === true && check.viewport && check.viewport.width > 1366) {
+      problems.push(`${label}: mobile opens the page as a phone, but the viewport is ${check.viewport.width}px wide; give it a phone or tablet size such as { "width": 390, "height": 844 }.`);
+    }
     if (check.viewport && (!(check.viewport.width > 0) || !(check.viewport.height > 0))) {
       problems.push(`${label}: viewport width and height must be positive.`);
     } else if (check.viewport && (check.viewport.width > MAX_VIEWPORT || check.viewport.height > MAX_VIEWPORT)) {

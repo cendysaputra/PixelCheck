@@ -271,4 +271,12 @@ describe("assertValidConfig", () => {
       'Check "home": browser "safari" is not one of chromium, firefox or webkit (Safari is "webkit").',
     ]);
   });
+
+  it("refuses a phone check with a desktop-sized viewport", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, mobile: true, viewport: { width: 390, height: 844 } }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, mobile: true, viewport: { width: 1440, height: 900 } }] }))).toEqual([
+      'Check "home": mobile opens the page as a phone, but the viewport is 1440px wide; give it a phone or tablet size such as { "width": 390, "height": 844 }.',
+    ]);
+  });
 });
+
