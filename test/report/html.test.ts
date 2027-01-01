@@ -66,6 +66,15 @@ describe("pngSize", () => {
     expect(html).toContain("Stopped early: 1 of 3 checks ran.");
   });
 
+  it("links each layer to its place in Figma", () => {
+    const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
+    expect(html).toContain('<a href="https://www.figma.com/design/AbC123/?node-id=1-7" target="_blank" rel="noopener" title="Open this layer in Figma">Hero Copy</a>');
+    // A layer name is still escaped inside the link
+    expect(html).toContain(">CTA &lt;primary&gt;</a>");
+    const offline = toHtml(buildRunReport([sampleCheck({ design: { ...sampleCheck().design, source: null } })], "error", "0.1.0"));
+    expect(offline).not.toContain("Open this layer in Figma");
+  });
+
   it("lets issue rows be reached and opened with the keyboard", () => {
     const html = toHtml(buildRunReport([sampleCheck()], "error", "0.1.0"));
     expect(html).toContain('<tr class="issue" tabindex="0" data-issue="0"');

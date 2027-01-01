@@ -1,3 +1,4 @@
+import { figmaNodeLink } from "../figma/url.js";
 import type { ImageFiles } from "./json.js";
 import type { Issue } from "../types.js";
 import { escapeHtml as h, slugify } from "./escape.js";
@@ -78,6 +79,14 @@ function boxAttr(issue: Issue, check: CheckReport): string {
   return ` data-box="${[b.x, b.y, b.width, b.height].map((n) => Math.round(n)).join(",")}"`;
 }
 
+/** The layer's name, linked to the layer in Figma when the report knows the file */
+function layerCell(issue: Issue, check: CheckReport): string {
+  const name = h(issue.designNodeName ?? "");
+  const file = check.design.source?.fileKey;
+  if (!name || !file || !issue.designNodeId) return name;
+  return `<a href="${h(figmaNodeLink(file, issue.designNodeId))}" target="_blank" rel="noopener" title="Open this layer in Figma">${name}</a>`;
+}
+
 function issueTable(check: CheckReport): string {
   if (check.issues.length === 0) return `<div class="issues"><p>No differences found. 🎉</p></div>`;
   const counts = { error: 0, warning: 0, info: 0 };
@@ -91,7 +100,7 @@ function issueTable(check: CheckReport): string {
     .map(
       (i, idx) => `<tr class="issue" tabindex="0" data-issue="${idx}" data-severity="${i.severity}" data-kind="${h(i.kind)}"${i.isNew ? ' data-new="true"' : ""}${boxAttr(i, check)}>
 <td><span class="pill ${i.severity}">${i.severity}</span>${i.isNew ? ' <span class="pill new" title="Not in the baseline report">new</span>' : ""}</td>
-<td>${h(i.designNodeName ?? "")}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
+<td>${layerCell(i, check)}${i.elementSelector ? `<br><code class="muted">${h(i.elementSelector)}</code> <button type="button" class="copy" data-copy="${h(i.elementSelector)}" title="Copy selector" aria-label="Copy selector">Copy</button>` : ""}</td>
 <td>${h(i.message)}</td><td>${value(i.expected)}</td><td>${value(i.actual)}</td></tr>`,
     )
     .join("\n");
