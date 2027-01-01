@@ -43,6 +43,12 @@ export const radiusRule: Rule = (match, { tolerances }) => {
   ];
 };
 
+const SIDES: Array<keyof Padding> = ["top", "right", "bottom", "left"];
+
+function isUneven(sides: Padding | undefined): boolean {
+  return Boolean(sides) && new Set(SIDES.map((s) => sides![s])).size > 1;
+}
+
 /** Border rule */
 export const borderRule: Rule = (match, { tolerances }) => {
   const { design, element } = match;
@@ -50,7 +56,23 @@ export const borderRule: Rule = (match, { tolerances }) => {
   const wantWidth = design.borderWidth ?? 0;
   const gotWidth = element.borderWidth ?? 0;
   const issues: Issue[] = [];
-  if (wantWidth !== gotWidth) {
+  // A divider drawn as a bottom border only is told apart side by side
+  if (wantWidth > 0 && gotWidth > 0 && (design.borderSides || isUneven(element.borderSides))) {
+    const w = design.borderSides ?? { top: wantWidth, right: wantWidth, bottom: wantWidth, left: wantWidth };
+    const g = element.borderSides ?? { top: gotWidth, right: gotWidth, bottom: gotWidth, left: gotWidth };
+    const off = SIDES.filter((side) => Math.abs(g[side] - w[side]) >= 0.5);
+    if (off.length > 0) {
+      const fmt = (p: Padding) => SIDES.map((s) => formatPx(p[s])).join(" ");
+      const lost = off.some((side) => (g[side] === 0) !== (w[side] === 0));
+      issues.push(
+        issueFor(match, "border", lost ? "warning" : "info", `Border ${off.join("/")} is off: ${fmt(g)} vs design ${fmt(w)} (top right bottom left).`, {
+          expected: fmt(w),
+          actual: fmt(g),
+          delta: Math.max(...off.map((side) => Math.abs(g[side] - w[side]))),
+        }),
+      );
+    }
+  } else if (wantWidth !== gotWidth) {
     issues.push(
       issueFor(
         match,
@@ -77,7 +99,6 @@ export const borderRule: Rule = (match, { tolerances }) => {
   return issues;
 };
 
-const SIDES: Array<keyof Padding> = ["top", "right", "bottom", "left"];
 
 /**
  * Padding rule. Both sides are compared as the space from the outer edge to the content: on the page

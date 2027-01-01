@@ -199,6 +199,8 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       if (stroke && strokeWidth > 0) {
         design.borderColor = stroke;
         design.borderWidth = strokeWidth;
+        const sides = node.individualStrokeWeights;
+        if (sides && new Set([sides.top, sides.right, sides.bottom, sides.left]).size > 1) design.borderSides = { ...sides };
       }
       if (node.layoutMode === "HORIZONTAL" || node.layoutMode === "VERTICAL") {
         design.layoutMode = node.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";

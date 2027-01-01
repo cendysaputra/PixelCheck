@@ -55,6 +55,18 @@ describe("borderRule", () => {
   });
 });
 
+describe("borderRule per side", () => {
+  it("tells a bottom border from a border all round", () => {
+    const divider = { borderWidth: 1, borderColor: gray, borderSides: { top: 0, right: 0, bottom: 1, left: 0 } };
+    const [issue] = borderRule(pair(divider, { borderWidth: 1, borderColor: gray, borderSides: { top: 1, right: 1, bottom: 1, left: 1 } }), ctx);
+    expect(issue).toMatchObject({ kind: "border", severity: "warning" });
+    expect(issue?.message).toBe("Border top/right/left is off: 1px 1px 1px 1px vs design 0px 0px 1px 0px (top right bottom left).");
+    expect(borderRule(pair(divider, { borderWidth: 1, borderColor: gray, borderSides: { top: 0, right: 0, bottom: 1, left: 0 } }), ctx)).toEqual([]);
+    // A page border of the same width all round, against a design with even sides, needs no side by side look
+    expect(borderRule(pair({ borderWidth: 1, borderColor: gray }, { borderWidth: 1, borderColor: gray, borderSides: { top: 1, right: 1, bottom: 1, left: 1 } }), ctx)).toEqual([]);
+  });
+});
+
 describe("paddingRule", () => {
   it("names the sides that are off", () => {
     const [issue] = paddingRule(

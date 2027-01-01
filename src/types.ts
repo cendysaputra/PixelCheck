@@ -80,6 +80,8 @@ export interface DesignNode {
   dynamicText?: boolean;
   /** Corner radii top-left, top-right, bottom-right, bottom-left, when the corners differ */
   cornerRadii?: [number, number, number, number];
+  /** Stroke weight of each side, when the sides differ (a bottom border only) */
+  borderSides?: Padding;
   /** Filled with a gradient in Figma (background is then unset) */
   gradient?: boolean;
   /** Figma cuts this text with an ellipsis too */

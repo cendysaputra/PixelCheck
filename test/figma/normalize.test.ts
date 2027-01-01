@@ -177,7 +177,7 @@ describe("normalizeFrame visibility", () => {
       ]),
     );
     expect(nodes[1]?.borderColor).toBeUndefined();
-    expect(nodes[2]).toMatchObject({ borderWidth: 2, borderColor: { r: 255, g: 0, b: 0, a: 1 } });
+    expect(nodes[2]).toMatchObject({ borderWidth: 2, borderColor: { r: 255, g: 0, b: 0, a: 1 }, borderSides: { top: 0, right: 0, bottom: 2, left: 0 } });
   });
 
   it("notes a fixed-height text box and where the text sits in it", () => {
