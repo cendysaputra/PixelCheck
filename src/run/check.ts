@@ -12,7 +12,7 @@ import type { DesignSnapshot } from "../figma/snapshot.js";
 import { pngSize } from "../report/html.js";
 import type { CheckImages, CheckReport } from "../report/types.js";
 import { applyAccepted } from "../compare/accept.js";
-import type { Issue } from "../types.js";
+import type { Issue, PageElement } from "../types.js";
 import { type Logger, silentLogger } from "../util/logger.js";
 import { redactUrlCredentials as redact } from "../util/url.js";
 import { CaptureError } from "../errors.js";
@@ -59,6 +59,32 @@ export function checkTolerances(base: Tolerances, own: CheckConfig["tolerances"]
     if (k in out && value) out[k] = { ...out[k], ...value };
   }
   return out;
+}
+
+/**
+ * A page wider than the browser window scrolls sideways, which is a bug on any screen and a common one
+ * on phones. Names the outermost element that sticks out the furthest, the usual place to fix it.
+ */
+export function sidewaysScroll(documentWidth: number, windowWidth: number, elements: PageElement[]): Issue | undefined {
+  if (!(documentWidth > windowWidth + 1)) return undefined;
+  let culprit: PageElement | undefined;
+  for (const e of elements) {
+    const right = e.box.x + e.box.width;
+    if (right <= windowWidth + 1) continue;
+    if (!culprit || e.depth < culprit.depth || (e.depth === culprit.depth && right > culprit.box.x + culprit.box.width)) culprit = e;
+  }
+  return {
+    kind: "size",
+    severity: "warning",
+    message:
+      `The page is ${Math.round(documentWidth)}px wide in a ${windowWidth}px window, so it scrolls sideways.` +
+      (culprit ? ` ${culprit.selector} reaches ${Math.round(culprit.box.x + culprit.box.width)}px.` : ""),
+    elementSelector: culprit?.selector,
+    expected: `${windowWidth}px`,
+    actual: `${Math.round(documentWidth)}px`,
+    delta: Math.round(documentWidth - windowWidth),
+    ...(culprit ? { box: culprit.box } : {}),
+  };
 }
 
 /** Run one check */
@@ -148,6 +174,8 @@ export async function runCheck(check: CheckConfig, config: RunConfig, options: R
     );
   }
   if (page.truncated) notes.push("The page has more elements than PixelCheck reads; some were left out.");
+  const sideways = sidewaysScroll(page.documentWidth, viewport.width, page.elements);
+  if (sideways && !check.root) issues.push(sideways);
   if (Math.abs(page.rootBox.width - design.frame.width) > 1) {
     notes.push(
       `The ${check.root ? "root element" : "page"} is ${Math.round(page.rootBox.width)}px wide but the frame is ${Math.round(design.frame.width)}px; positions may drift.`,

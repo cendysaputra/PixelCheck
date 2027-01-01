@@ -5,10 +5,11 @@ import { solidPng, writePng } from "../../src/compare/image.js";
 import { mergeConfig } from "../../src/config/merge.js";
 import { normalizeFrame } from "../../src/figma/normalize.js";
 import type { DesignSnapshot } from "../../src/figma/snapshot.js";
-import { looksLikeLogin, runCheck } from "../../src/run/check.js";
+import { looksLikeLogin, runCheck, sidewaysScroll } from "../../src/run/check.js";
 import { createLogger } from "../../src/util/logger.js";
 import { landingFrame } from "../helpers/fixtures.js";
 import { landingPage } from "../helpers/landing-page.js";
+import { element } from "../helpers/page.js";
 
 function fakeCapture(width = 1280, screenshot = writePng(solidPng(1280, 900, [255, 255, 255]))) {
   return vi.fn(async (url: string, _options?: unknown): Promise<CaptureResult> => ({
@@ -266,5 +267,20 @@ describe("runCheck", () => {
     const render = writePng(solidPng(1280, 720, [0, 0, 0]));
     const report = await runCheck(check, mergeConfig({ disabledRules: ["visual"] }), { design: design(render), capture: fakeCapture() });
     expect(report.visual).toBeUndefined();
+  });
+});
+
+describe("sidewaysScroll", () => {
+  const el = (id: string, depth: number, x: number, width: number) => element({ id, depth, selector: `#${id}`, box: { x, y: 0, width, height: 10 } });
+
+  it("names the outermost element that sticks out", () => {
+    const issue = sidewaysScroll(900, 800, [el("page", 0, 0, 800), el("row", 1, 0, 900), el("img", 2, 100, 800)]);
+    expect(issue).toMatchObject({ kind: "size", severity: "warning", elementSelector: "#row", expected: "800px", actual: "900px", delta: 100 });
+    expect(issue?.message).toBe("The page is 900px wide in a 800px window, so it scrolls sideways. #row reaches 900px.");
+  });
+
+  it("is silent when the page fits", () => {
+    expect(sidewaysScroll(800, 800, [el("page", 0, 0, 800)])).toBeUndefined();
+    expect(sidewaysScroll(801, 800, [])).toBeUndefined();
   });
 });

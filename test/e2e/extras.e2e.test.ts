@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { capturePage } from "../../src/capture/page.js";
+import { sidewaysScroll } from "../../src/run/check.js";
 import { hasChromium } from "../helpers/browser.js";
 import { FIXTURES } from "../helpers/fixtures.js";
 
@@ -155,6 +156,13 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const { elements } = await capture();
     expect(elements.find((e) => e.text === "A product name far too long for its card")?.clipped).toBe(true);
     expect(elements.find((e) => e.text === "Short enough to fit")?.clipped).toBeUndefined();
+  });
+
+  it("measures a page that is wider than the window and finds what sticks out", async () => {
+    const wide = await capturePage(pathToFileURL(join(FIXTURES, "site", "wide.html")).href, { viewport: { width: 800, height: 600 } });
+    expect(wide.documentWidth).toBe(840);
+    const issue = sidewaysScroll(wide.documentWidth, 800, wide.elements);
+    expect(issue?.message).toBe("The page is 840px wide in a 800px window, so it scrolls sideways. body > main > div reaches 840px.");
   });
 });
 
