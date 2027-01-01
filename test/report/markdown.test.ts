@@ -96,4 +96,13 @@ describe("toMarkdown", () => {
     expect(md).toContain("| 🟡 warning | CTA &lt;primary> |");
     expect(md).toContain(", 1 new, 0 fixed");
   });
+
+  it("shows the CSS fix under the expected value", () => {
+    const issues = [{ kind: "font-size" as const, severity: "error" as const, message: "Font size is 16px, design says 18px.", expected: 18, actual: 16, cssFix: "font-size: 18px;" }];
+    const md = toMarkdown(buildRunReport([sampleCheck({ issues })], "error", "0.1.0"));
+    expect(md).toContain("| 18<br>`font-size: 18px;` | 16 |");
+    const sneaky = [{ ...issues[0]!, cssFix: "font-family: A|B`;" }];
+    expect(toMarkdown(buildRunReport([sampleCheck({ issues: sneaky })], "error", "0.1.0"))).toContain("<br>`font-family: AB;`");
+  });
 });
+

@@ -55,12 +55,18 @@ function checkSection(check: CheckReport, run: RunReport, options: MarkdownOptio
   lines.push("", "| Severity | Layer | Issue | Expected | Actual |", "| --- | --- | --- | --- | --- |");
   for (const i of issues.slice(0, max)) {
     lines.push(
-      `| ${LABEL[i.severity]}${i.isNew ? " 🆕" : ""} | ${cell(i.designNodeName ?? "")} | ${cell(i.message)} | ${cell(i.expected ?? "")} | ${cell(i.actual ?? "")} |`,
+      `| ${LABEL[i.severity]}${i.isNew ? " 🆕" : ""} | ${cell(i.designNodeName ?? "")} | ${cell(i.message)} | ${cell(i.expected ?? "")}${fixCode(i.cssFix)} | ${cell(i.actual ?? "")} |`,
     );
   }
   if (issues.length > max) lines.push("", `…and ${issues.length - max} more.`);
   if (fold) lines.push("", "</details>");
   return lines.join("\n");
+}
+
+/** The CSS fix as inline code; anything that could end the code span or the table cell is dropped */
+function fixCode(fix: string | undefined): string {
+  const safe = fix?.replace(/[`|<>\r\n\\]/g, "").trim();
+  return safe ? `<br>\`${safe}\`` : "";
 }
 
 /** Markdown report, cut to fit maxLength */
