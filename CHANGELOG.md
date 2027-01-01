@@ -43,6 +43,7 @@ Fixes from the review on 1 January 2027:
 - Carousel slides hidden by their container's overflow are not read as on the page; `snapshot --all` fetches a few frames at a time and each shared file once.
 - Logs and reports also hide the signature and credentials of signed S3, Google Cloud Storage and Azure URLs, and OAuth tokens in a URL's query or fragment.
 - Every kind of dash (non-breaking hyphen, figure dash, horizontal bar) and the minus sign match a plain hyphen in copy.
+- Colours written as `color()` in a98-rgb, prophoto-rgb, rec2020, xyz, xyz-d65 and xyz-d50 are read, not skipped.
 
 Fixes from the review on 21 December 2026:
 

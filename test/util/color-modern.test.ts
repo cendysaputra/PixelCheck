@@ -37,8 +37,33 @@ describe("parseColor modern spaces", () => {
   });
 
   it("rejects unknown spaces and broken input", () => {
-    expect(parseColor("color(rec2020 1 0 0)")).toBeNull();
+    expect(parseColor("color(cmyk 1 0 0)")).toBeNull();
     expect(parseColor("oklch(foo bar baz)")).toBeNull();
     expect(parseColor("color(srgb 1 0)")).toBeNull();
+  });
+});
+
+describe("parseColor color() in the other CSS colour spaces", () => {
+  it("reads a98-rgb, prophoto-rgb and rec2020", () => {
+    for (const space of ["a98-rgb", "prophoto-rgb", "rec2020"]) near(`color(${space} 1 1 1)`, [255, 255, 255]);
+    near("color(a98-rgb 0.5 0.5 0.5)", [129, 129, 129]);
+    near("color(prophoto-rgb 0.5 0.5 0.5)", [146, 146, 146]);
+    near("color(rec2020 0.5 0.5 0.5)", [139, 139, 139]);
+    near("color(rec2020 0 0 0 / 50%)", [0, 0, 0, 0.5]);
+  });
+
+  it("reads xyz, xyz-d65 and xyz-d50", () => {
+    near("color(xyz 0.9505 1 1.089)", [255, 255, 255]);
+    near("color(xyz-d65 0.9505 1 1.089)", [255, 255, 255]);
+    near("color(xyz-d50 0.9642 1 0.8251)", [255, 255, 255]);
+    near("color(xyz-d65 0 0 0)", [0, 0, 0]);
+  });
+
+  it("clips colours outside sRGB", () => {
+    near("color(a98-rgb 1 0 0)", [255, 0, 0]);
+  });
+
+  it("still refuses a colour space it does not know", () => {
+    expect(parseColor("color(--brand 1 0 0)")).toBeNull();
   });
 });
