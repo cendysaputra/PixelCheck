@@ -128,6 +128,16 @@ describe("shadowRule", () => {
   });
   const card = { x: 0, y: 4, blur: 12, spread: 0, color: black };
 
+  it("gives the design's shadow and border as CSS", () => {
+    expect(shadowRule(pair(card, undefined), { tolerances: DEFAULT_TOLERANCES })[0]?.cssFix).toBe("box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.1);");
+    expect(shadowRule(pair(undefined, card), { tolerances: DEFAULT_TOLERANCES })[0]?.cssFix).toBe("box-shadow: none;");
+    const gray = { r: 229, g: 231, b: 235, a: 1 };
+    const boxPair = (d: object, e: object): Match => ({ design: designNode({ type: "frame", ...d }), element: element(e), score: 1, method: "geometry" });
+    expect(borderRule(boxPair({ borderWidth: 1, borderColor: gray }, {}), { tolerances: DEFAULT_TOLERANCES })[0]?.cssFix).toBe("border: 1px solid #E5E7EB;");
+    expect(borderRule(boxPair({}, { borderWidth: 1, borderColor: gray }), { tolerances: DEFAULT_TOLERANCES })[0]?.cssFix).toBe("border: none;");
+    expect(borderRule(boxPair({ borderWidth: 2, borderColor: gray }, { borderWidth: 2, borderColor: { r: 0, g: 0, b: 0, a: 1 } }), { tolerances: DEFAULT_TOLERANCES })[0]?.cssFix).toBe("border-color: #E5E7EB;");
+  });
+
   it("flags a shadow on one side only", () => {
     expect(shadowRule(pair(card, undefined), { tolerances: DEFAULT_TOLERANCES })[0]).toMatchObject({ kind: "shadow", severity: "warning", actual: "none" });
     expect(shadowRule(pair(undefined, card), { tolerances: DEFAULT_TOLERANCES })[0]).toMatchObject({ kind: "shadow", expected: "none" });

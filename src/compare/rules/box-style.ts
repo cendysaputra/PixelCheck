@@ -64,17 +64,20 @@ export const borderRule: Rule = (match, { tolerances }) => {
     if (off.length > 0) {
       const fmt = (p: Padding) => SIDES.map((s) => formatPx(p[s])).join(" ");
       const lost = off.some((side) => (g[side] === 0) !== (w[side] === 0));
-      issues.push(
-        issueFor(match, "border", lost ? "warning" : "info", `Border ${off.join("/")} is off: ${fmt(g)} vs design ${fmt(w)} (top right bottom left).`, {
+      issues.push({
+        ...issueFor(match, "border", lost ? "warning" : "info", `Border ${off.join("/")} is off: ${fmt(g)} vs design ${fmt(w)} (top right bottom left).`, {
           expected: fmt(w),
           actual: fmt(g),
           delta: Math.max(...off.map((side) => Math.abs(g[side] - w[side]))),
         }),
-      );
+        cssFix: `border-width: ${fmt(w)};`,
+      });
     }
   } else if (wantWidth !== gotWidth) {
-    issues.push(
-      issueFor(
+    const colour = design.borderColor ? toHex(flatten(design.borderColor)).toUpperCase() : undefined;
+    const fix = wantWidth === 0 ? "border: none;" : gotWidth === 0 && colour ? `border: ${formatPx(wantWidth)} solid ${colour};` : `border-width: ${formatPx(wantWidth)};`;
+    issues.push({
+      ...issueFor(
         match,
         "border",
         wantWidth === 0 || gotWidth === 0 ? "warning" : "info",
@@ -85,7 +88,8 @@ export const borderRule: Rule = (match, { tolerances }) => {
             : `Border is ${formatPx(gotWidth)}, design says ${formatPx(wantWidth)}.`,
         { expected: wantWidth, actual: gotWidth, delta: gotWidth - wantWidth },
       ),
-    );
+      cssFix: fix,
+    });
   }
   if (wantWidth > 0 && gotWidth > 0 && design.borderColor && element.borderColor) {
     const delta = colorDistance(design.borderColor, element.borderColor);
@@ -93,7 +97,7 @@ export const borderRule: Rule = (match, { tolerances }) => {
     if (severity) {
       const want = toHex(flatten(design.borderColor)).toUpperCase();
       const got = toHex(flatten(element.borderColor)).toUpperCase();
-      issues.push(issueFor(match, "border", severity, `Border color is ${got}, design uses ${want}.`, { expected: want, actual: got, delta }));
+      issues.push({ ...issueFor(match, "border", severity, `Border color is ${got}, design uses ${want}.`, { expected: want, actual: got, delta }), cssFix: `border-color: ${want};` });
     }
   }
   return issues;
@@ -184,19 +188,25 @@ export const shadowRule: Rule = (match, { tolerances }) => {
   const got = element.shadow;
   if (!want && !got) return [];
   const fmt = (s: Shadow) => `${formatPx(s.x)} ${formatPx(s.y)} ${formatPx(s.blur)}`;
-  if (want && !got) return [issueFor(match, "shadow", "warning", "Drop shadow from the design is missing.", { expected: fmt(want), actual: "none" })];
-  if (got && !want) return [issueFor(match, "shadow", "warning", "Has a drop shadow the design does not have.", { expected: "none", actual: fmt(got) })];
+  // The whole shadow as CSS, from the design's effect: offset, blur, spread and colour with its opacity
+  const css = (s: Shadow) =>
+    `box-shadow: ${formatPx(s.x)} ${formatPx(s.y)} ${formatPx(s.blur)} ${formatPx(s.spread)} rgba(${s.color.r}, ${s.color.g}, ${s.color.b}, ${Math.round(s.color.a * 100) / 100});`;
+  if (want && !got) return [{ ...issueFor(match, "shadow", "warning", "Drop shadow from the design is missing.", { expected: fmt(want), actual: "none" }), cssFix: css(want) }];
+  if (got && !want) return [{ ...issueFor(match, "shadow", "warning", "Has a drop shadow the design does not have.", { expected: "none", actual: fmt(got) }), cssFix: "box-shadow: none;" }];
   const issues: Issue[] = [];
   const delta = Math.max(Math.abs(got!.x - want!.x), Math.abs(got!.y - want!.y), Math.abs(got!.blur - want!.blur), Math.abs(got!.spread - want!.spread));
   if (delta > 4) {
     const spread = got!.spread !== 0 || want!.spread !== 0;
     const show = (s: Shadow) => `${fmt(s)}${spread ? ` ${formatPx(s.spread)}` : ""}`;
     issues.push(
-      issueFor(match, "shadow", "info", `Drop shadow is ${show(got!)}, design says ${show(want!)} (x, y, blur${spread ? ", spread" : ""}).`, {
-        expected: show(want!),
-        actual: show(got!),
-        delta,
-      }),
+      {
+        ...issueFor(match, "shadow", "info", `Drop shadow is ${show(got!)}, design says ${show(want!)} (x, y, blur${spread ? ", spread" : ""}).`, {
+          expected: show(want!),
+          actual: show(got!),
+          delta,
+        }),
+        cssFix: css(want!),
+      },
     );
   }
   // A shadow's strength is mostly its opacity: 10% black and 25% black read very differently
@@ -204,11 +214,14 @@ export const shadowRule: Rule = (match, { tolerances }) => {
   if (shade > tolerances.color.error) {
     const name = (c: Shadow["color"]) => `${toHex({ ...c, a: 1 }).toUpperCase()} at ${Math.round(c.a * 100)}%`;
     issues.push(
-      issueFor(match, "shadow", "info", `Drop shadow colour is ${name(got!.color)}, design uses ${name(want!.color)}.`, {
-        expected: name(want!.color),
-        actual: name(got!.color),
-        delta: shade,
-      }),
+      {
+        ...issueFor(match, "shadow", "info", `Drop shadow colour is ${name(got!.color)}, design uses ${name(want!.color)}.`, {
+          expected: name(want!.color),
+          actual: name(got!.color),
+          delta: shade,
+        }),
+        cssFix: css(want!),
+      },
     );
   }
   return issues;
