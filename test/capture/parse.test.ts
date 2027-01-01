@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseBoxShadow, parseElement, parseElements, parseTextStyle } from "../../src/capture/parse.js";
+import { parseBoxShadow, parseElement, parseElements, parseTextStyle, textAlignOf } from "../../src/capture/parse.js";
 import { BASE_STYLES, rawElement } from "../helpers/raw.js";
 
 describe("parseTextStyle", () => {
@@ -167,5 +167,33 @@ describe("parseBoxShadow", () => {
     expect(parseBoxShadow(undefined)).toBeUndefined();
     expect(parseBoxShadow("rgb(0, 0, 0) 0px 1px 2px 0px inset")).toBeUndefined();
     expect(parseBoxShadow("rgba(0, 0, 0, 0) 0px 4px 6px 0px")).toBeUndefined();
+  });
+});
+
+describe("text-align and writing direction", () => {
+  it("puts start and end on the side the writing direction gives", () => {
+    expect(textAlignOf("start", "ltr")).toBe("left");
+    expect(textAlignOf("end", "ltr")).toBe("right");
+    expect(textAlignOf("start", "rtl")).toBe("right");
+    expect(textAlignOf("end", "rtl")).toBe("left");
+    expect(textAlignOf("start", undefined)).toBe("left");
+  });
+
+  it("keeps left and right as they are on a right-to-left page", () => {
+    expect(textAlignOf("left", "rtl")).toBe("left");
+    expect(textAlignOf("right", "rtl")).toBe("right");
+    expect(textAlignOf("center", "rtl")).toBe("center");
+  });
+
+  it("reads the browser-prefixed values of <center> and <th>", () => {
+    expect(textAlignOf("-webkit-center", "ltr")).toBe("center");
+    expect(textAlignOf("-moz-center", "ltr")).toBe("center");
+    expect(textAlignOf("-webkit-right", "ltr")).toBe("right");
+    expect(textAlignOf("-webkit-left", "rtl")).toBe("left");
+  });
+
+  it("reads an Arabic paragraph as right aligned", () => {
+    const el = parseElement(rawElement({ text: "مرحبا", styles: { textAlign: "start", direction: "rtl" } }));
+    expect(el.textStyle?.textAlign).toBe("right");
   });
 });

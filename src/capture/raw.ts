@@ -23,6 +23,8 @@ export interface RawStyles {
   textDecorationLine?: string;
   fontVariantCaps?: string;
   textAlign: string;
+  /** direction ("ltr" or "rtl"), which decides where text-align start and end are; optional for older captures */
+  direction?: string;
   borderTopLeftRadius: string;
   /** Other corners; optional for older captures */
   borderTopRightRadius?: string;

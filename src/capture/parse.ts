@@ -5,12 +5,25 @@ import type { RawElement, RawStyles } from "./raw.js";
 
 const TEXT_ALIGN: Record<string, TextStyle["textAlign"]> = {
   left: "left",
-  start: "left",
   center: "center",
   right: "right",
-  end: "right",
   justify: "justify",
+  // Chromium and WebKit give these for <center>, <th> and align="…"; Firefox the -moz- ones
+  "-webkit-left": "left",
+  "-webkit-center": "center",
+  "-webkit-right": "right",
+  "-moz-left": "left",
+  "-moz-center": "center",
+  "-moz-right": "right",
 };
+
+/** Computed text-align as the side the text sits on; start and end follow the writing direction (right to left for Arabic, Hebrew) */
+export function textAlignOf(value: string, direction: string | undefined): TextStyle["textAlign"] {
+  const rtl = direction === "rtl";
+  const v = value.trim().toLowerCase();
+  if (v === "end") return rtl ? "left" : "right";
+  return TEXT_ALIGN[v] ?? (rtl ? "right" : "left");
+}
 
 const TRANSFORMS = new Set(["none", "uppercase", "lowercase", "capitalize"]);
 
@@ -22,7 +35,7 @@ export function parseTextStyle(s: RawStyles): TextStyle {
     fontWeight: parseFontWeight(s.fontWeight),
     lineHeight: resolveLineHeight(s.lineHeight, fontSize),
     letterSpacing: resolveLetterSpacing(s.letterSpacing, fontSize),
-    textAlign: TEXT_ALIGN[s.textAlign] ?? "left",
+    textAlign: textAlignOf(s.textAlign, s.direction),
     textTransform: (TRANSFORMS.has(s.textTransform) ? s.textTransform : "none") as TextStyle["textTransform"],
     italic: s.fontStyle === "italic" || s.fontStyle.startsWith("oblique"),
     textDecoration: s.textDecorationLine?.includes("underline") ? "underline" : s.textDecorationLine?.includes("line-through") ? "line-through" : "none",

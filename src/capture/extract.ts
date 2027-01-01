@@ -288,6 +288,7 @@ export function extractElements(options: ExtractOptions): ExtractResult {
           textDecorationLine: style.textDecorationLine,
           fontVariantCaps: style.fontVariantCaps,
           textAlign: style.textAlign,
+          direction: style.direction,
           borderTopLeftRadius: style.borderTopLeftRadius,
           borderTopRightRadius: style.borderTopRightRadius,
           borderBottomRightRadius: style.borderBottomRightRadius,
