@@ -90,6 +90,42 @@ const LINEAR_P3_TO_LINEAR_SRGB = [
   -0.07863604555063189, 1.0982736001409663,
 ];
 
+const XYZ_D65_TO_LINEAR_SRGB = [
+  3.2409699419045226, -1.537383177570094, -0.4986107602930034, -0.9692436362808796, 1.8759675015077202,
+  0.04155505740717559, 0.05563007969699366, -0.20397695888897652, 1.0569715142428786,
+];
+const LINEAR_A98_TO_XYZ_D65 = [
+  0.5766690429101305, 0.1855582379065463, 0.1882286462349947, 0.29734497525053605, 0.6273635662554661,
+  0.07529145849399788, 0.02703136138641234, 0.07068885253582723, 0.9913375368376388,
+];
+const LINEAR_PROPHOTO_TO_XYZ_D50 = [
+  0.7977666449006423, 0.13518129740053308, 0.0313477341283922, 0.2880748288194013, 0.711835234241873,
+  0.00008993693872564, 0, 0, 0.8251046025104602,
+];
+const LINEAR_REC2020_TO_XYZ_D65 = [
+  0.6369580483012914, 0.14461690358620832, 0.1688809751641721, 0.2627002120112671, 0.6779980715188708,
+  0.05930171646986196, 0, 0.028072693049087428, 1.060985057710791,
+];
+
+/** Applies a transfer function to the size of each channel, keeping its sign (CSS Color 4 extends them this way) */
+function signed(v: Vec3, f: (abs: number) => number): Vec3 {
+  return v.map((c) => (c < 0 ? -f(-c) : f(c))) as Vec3;
+}
+
+function a98Decode(abs: number): number {
+  return abs ** (563 / 256);
+}
+
+function prophotoDecode(abs: number): number {
+  return abs <= 16 / 512 ? abs / 16 : abs ** 1.8;
+}
+
+function rec2020Decode(abs: number): number {
+  const alpha = 1.09929682680944;
+  const beta = 0.018053968510807;
+  return abs < beta * 4.5 ? abs / 4.5 : ((abs + alpha - 1) / alpha) ** (1 / 0.45);
+}
+
 function gammaEncode(c: number): number {
   const sign = c < 0 ? -1 : 1;
   const abs = Math.abs(c);
@@ -173,6 +209,11 @@ function parseColorFunction(args: string[]): RGBA | null {
   if (space === "display-p3") {
     return fromLinear(mul(LINEAR_P3_TO_LINEAR_SRGB, [gammaDecode(v[0]), gammaDecode(v[1]), gammaDecode(v[2])]), alpha);
   }
+  if (space === "a98-rgb") return fromLinear(mul(XYZ_D65_TO_LINEAR_SRGB, mul(LINEAR_A98_TO_XYZ_D65, signed(v, a98Decode))), alpha);
+  if (space === "prophoto-rgb") return fromLinear(mul(XYZ_D50_TO_LINEAR_SRGB, mul(LINEAR_PROPHOTO_TO_XYZ_D50, signed(v, prophotoDecode))), alpha);
+  if (space === "rec2020") return fromLinear(mul(XYZ_D65_TO_LINEAR_SRGB, mul(LINEAR_REC2020_TO_XYZ_D65, signed(v, rec2020Decode))), alpha);
+  if (space === "xyz" || space === "xyz-d65") return fromLinear(mul(XYZ_D65_TO_LINEAR_SRGB, v), alpha);
+  if (space === "xyz-d50") return fromLinear(mul(XYZ_D50_TO_LINEAR_SRGB, v), alpha);
   return null;
 }
 
