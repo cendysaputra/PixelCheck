@@ -164,6 +164,11 @@ export function normalizeFrame(frame: FigmaNode, options: NormalizeOptions = {})
       if (type === "text") {
         design.text = node.characters ?? "";
         if (node.textTruncation === "ENDING") design.truncated = true;
+        const resize = node.style?.textAutoResize;
+        if (resize !== "HEIGHT" && resize !== "WIDTH_AND_HEIGHT") {
+          const v = node.style?.textAlignVertical;
+          design.fixedTextHeight = v === "CENTER" ? "center" : v === "BOTTOM" ? "bottom" : "top";
+        }
         const styled = resolveTextOverrides(node);
         if (styled.style) design.textStyle = toTextStyle(styled.style);
         const color = solidColor(styled.fills);

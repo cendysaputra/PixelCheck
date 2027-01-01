@@ -44,6 +44,23 @@ describe("positionRule", () => {
   });
 });
 
+describe("fixed-height text boxes", () => {
+  const fixed = (sits: "top" | "center" | "bottom", page: ReturnType<typeof box>) =>
+    pair({ type: "text", text: "Buy now", box: box(0, 0, 120, 48), fixedTextHeight: sits }, { text: "Buy now", box: page, textBox: page });
+
+  it("compares the text where it sits in the box", () => {
+    // One 24px line in the middle of a 48px box sits at y 12
+    expect(positionRule(fixed("center", box(0, 12, 120, 24)), ctx)).toEqual([]);
+    expect(positionRule(fixed("bottom", box(0, 24, 120, 24)), ctx)).toEqual([]);
+    expect(positionRule(fixed("top", box(0, 0, 120, 24)), ctx)).toEqual([]);
+  });
+
+  it("only reports text taller than the box", () => {
+    expect(sizeRule(fixed("top", box(0, 0, 120, 24)), ctx)).toEqual([]);
+    expect(sizeRule(fixed("top", box(0, 0, 120, 72)), ctx)).toHaveLength(1);
+  });
+});
+
 describe("sizeRule", () => {
   it("flags width and height separately for boxes", () => {
     const issues = sizeRule(pair({ box: box(0, 0, 180, 52) }, { box: box(0, 0, 170, 48) }), ctx);

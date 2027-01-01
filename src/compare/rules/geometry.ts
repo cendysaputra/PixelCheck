@@ -25,12 +25,24 @@ function horizontalOffset(match: Parameters<Rule>[0], got: { x: number; width: n
   return got.x - want.x;
 }
 
+/**
+ * Vertical offset of a pair. A fixed-height Figma text box can be taller than its lines, with the text
+ * at its top, middle or bottom; the page measures the lines. So such text is compared where it sits.
+ */
+function verticalOffset(match: Parameters<Rule>[0], got: { y: number; height: number }): number {
+  const want = match.design.box;
+  const sits = match.design.type === "text" ? match.design.fixedTextHeight : undefined;
+  if (sits === "center") return got.y + got.height / 2 - (want.y + want.height / 2);
+  if (sits === "bottom") return got.y + got.height - (want.y + want.height);
+  return got.y - want.y;
+}
+
 /** Position rule */
 export const positionRule: Rule = (match, { tolerances }) => {
   const want = match.design.box;
   const got = pageBox(match);
   const dx = horizontalOffset(match, got);
-  const dy = got.y - want.y;
+  const dy = verticalOffset(match, got);
   const delta = Math.max(Math.abs(dx), Math.abs(dy));
   const severity = classify(delta, tolerances.position);
   if (!severity) return [];
@@ -52,6 +64,8 @@ export const sizeRule: Rule = (match, { tolerances }) => {
   const dims: Array<"width" | "height"> = match.design.type === "text" ? ["height"] : ["width", "height"];
   for (const dim of dims) {
     const delta = got[dim] - want[dim];
+    // Lines shorter than a fixed-height Figma text box are fine; only text taller than the box is off
+    if (match.design.type === "text" && match.design.fixedTextHeight && delta < 0) continue;
     const severity = classify(delta, tolerances.size);
     if (!severity) continue;
     const hint = match.design.type === "text" && dim === "height" && Math.abs(delta) > want.height / 3 ? " The text probably wraps differently." : "";

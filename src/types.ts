@@ -80,6 +80,8 @@ export interface DesignNode {
   dynamicText?: boolean;
   /** Figma cuts this text with an ellipsis too */
   truncated?: boolean;
+  /** The text box has a fixed height in Figma; where in it the text sits */
+  fixedTextHeight?: "top" | "center" | "bottom";
   /** Text style properties that change within the layer (one bold word, a coloured link); not compared */
   mixedStyle?: MixedStyleProperty[];
   shadow?: Shadow;

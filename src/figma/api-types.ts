@@ -34,6 +34,9 @@ export interface FigmaTypeStyle {
   lineHeightUnit?: "PIXELS" | "FONT_SIZE_%" | "INTRINSIC_%";
   textCase?: "ORIGINAL" | "UPPER" | "LOWER" | "TITLE" | "SMALL_CAPS" | "SMALL_CAPS_FORCED";
   textDecoration?: "NONE" | "STRIKETHROUGH" | "UNDERLINE";
+  /** Left out when the box has a fixed size */
+  textAutoResize?: "NONE" | "HEIGHT" | "WIDTH_AND_HEIGHT" | "TRUNCATE";
+  textAlignVertical?: "TOP" | "CENTER" | "BOTTOM";
 }
 
 export interface FigmaBox {
