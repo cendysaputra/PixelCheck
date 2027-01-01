@@ -50,6 +50,8 @@ export interface CaptureOptions {
   browser?: Browser;
   /** Engine to launch when no browser is given */
   engine?: BrowserName;
+  /** Longest a whole capture may take before its tab is closed (default 4× timeoutMs, at least 2 minutes) */
+  captureLimitMs?: number;
   logger?: Logger;
 }
 
@@ -114,6 +116,14 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
   }
   const browser = options.browser ?? (await launchBrowser({ browser: options.engine }));
   let context: BrowserContext | undefined;
+  // A page whose scripts never stop (an endless loop) would hang the run: past this, its tab is closed,
+  // which ends whatever was waiting on it, and the check is reported as could not run
+  const limitMs = options.captureLimitMs ?? Math.max(120_000, timeout * 4);
+  let overLimit = false;
+  const watchdog = setTimeout(() => {
+    overLimit = true;
+    void context?.close().catch(() => undefined);
+  }, limitMs);
   try {
     context = await browser.newContext({
       viewport: options.viewport,
@@ -255,10 +265,14 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
   } catch (err) {
     // Anything else the browser throws (the page crashed, a frame went away, a Playwright timeout) is
     // a problem with this page: report it as this check's, so the other checks still run
+    if (overLimit) {
+      throw new CaptureError(redact(`${url} did not finish loading and settling within ${Math.max(1, Math.round(limitMs / 1000))}s.`), "The page may run a script that never ends. Try waitFor, or hide or block what keeps it busy.");
+    }
     if (err instanceof PixelCheckError) throw err;
     const message = (err as Error)?.message?.split("\n")[0] ?? String(err);
     throw new CaptureError(redact(`Capturing ${url} failed: ${message}`), /crash/i.test(message) ? "The page crashed the browser tab, often from running out of memory. Try root or a smaller viewport." : undefined);
   } finally {
+    clearTimeout(watchdog);
     await context?.close().catch(() => undefined);
     if (!options.browser) await browser.close();
   }
