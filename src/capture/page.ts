@@ -35,6 +35,8 @@ export interface CaptureOptions {
   colorScheme?: "light" | "dark";
   /** Browser locale */
   locale?: string;
+  /** IANA time zone the page sees */
+  timezone?: string;
   /** Open as a phone */
   mobile?: boolean;
   /** Reuse open browser */
@@ -106,6 +108,7 @@ export async function capturePage(url: string, options: CaptureOptions): Promise
       storageState: options.storageState,
       colorScheme: options.colorScheme ?? "light",
       locale: options.locale,
+      timezoneId: options.timezone,
       ...(options.mobile ? { isMobile: true, hasTouch: true, userAgent: MOBILE_USER_AGENT } : {}),
       reducedMotion: "reduce",
       // Bypass strict CSP

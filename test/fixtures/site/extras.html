@@ -42,11 +42,13 @@
     <p class="brand">Brand line</p>
     <p id="lang" style="margin: 20px"></p>
     <p id="device" style="margin: 20px"></p>
+    <p id="zone" style="margin: 20px"></p>
     <section><div><div><div><div><div><span style="display:block;margin:20px">Deep one</span></div></div></div></div></div></section>
     <section><div><div><div><div><div><span style="display:block;margin:20px">Deep two</span></div></div></div></div></div></section>
     <product-card></product-card>
     <script>
       document.getElementById("lang").textContent = "Language " + navigator.language;
+      document.getElementById("zone").textContent = "Zone " + Intl.DateTimeFormat().resolvedOptions().timeZone;
       document.getElementById("device").textContent =
         (/Mobile/.test(navigator.userAgent) ? "Phone" : "Desktop") + " with " + (navigator.maxTouchPoints > 0 ? "touch" : "mouse");
     </script>

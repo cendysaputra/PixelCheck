@@ -75,6 +75,8 @@ export interface CheckConfig {
   colorScheme?: "light" | "dark";
   /** Browser locale, e.g. id-ID */
   locale?: string;
+  /** Time zone the page sees, e.g. Asia/Jakarta, so dates and "today" match the design */
+  timezone?: string;
   /** Open as a phone: mobile user agent, touch, meta viewport */
   mobile?: boolean;
   /** Issue kinds skipped on this check, added to the top-level list */

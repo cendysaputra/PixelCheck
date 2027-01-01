@@ -117,6 +117,7 @@ export function findConfigProblems(config: PixelCheckConfig): string[] {
     }
     if (check.locale !== undefined && !isLocale(check.locale)) problems.push(`${label}: locale "${check.locale}" is not a language tag like "en-US" or "id-ID".`);
     if (check.root !== undefined && !check.root.trim()) problems.push(`${label}: root must be a CSS selector, not empty.`);
+    if (check.timezone !== undefined && !isTimeZone(check.timezone)) problems.push(`${label}: timezone "${check.timezone}" is not a time zone like "Asia/Jakarta" or "UTC".`);
   });
 
   return problems;
@@ -183,6 +184,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "storageState",
   "colorScheme",
   "locale",
+  "timezone",
   "mobile",
   "tolerances",
   "disabledRules",
@@ -190,7 +192,7 @@ export const CHECK_KEYS: Array<keyof CheckConfig> = [
   "failOn",
 ];
 
-const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale"];
+const STRING_FIELDS = ["name", "url", "figma", "design", "root", "waitFor", "storageState", "locale", "timezone"];
 const LIST_FIELDS = ["hide", "remove", "hidePresets", "click", "ignore", "ignoreLayers", "dynamicText"];
 
 /** Every issue kind, for checking disabledRules */
@@ -262,6 +264,16 @@ function checkFieldTypes(check: Record<string, unknown>): string[] {
     out.push("viewport needs numeric width and height.");
   }
   return out;
+}
+
+/** An IANA time zone the browser knows */
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return value.trim().length > 0;
+  } catch {
+    return false;
+  }
 }
 
 /** Problems in a check's accept list */

@@ -814,6 +814,11 @@
             "never"
           ],
           "description": "failOn for this check only, e.g. \"never\" for a page that is still being built. --fail-on on the command line replaces it."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Time zone the page sees, such as \"Asia/Jakarta\", so dates and \"today\" come out as in the design wherever the check runs."
         }
       }
     },
@@ -1570,6 +1575,11 @@
                   "never"
                 ],
                 "description": "failOn for this check only, e.g. \"never\" for a page that is still being built. --fail-on on the command line replaces it."
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Time zone the page sees, such as \"Asia/Jakarta\", so dates and \"today\" come out as in the design wherever the check runs."
               }
             }
           }
@@ -1653,6 +1663,11 @@
             "never"
           ],
           "description": "failOn for this check only, e.g. \"never\" for a page that is still being built. --fail-on on the command line replaces it."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Time zone the page sees, such as \"Asia/Jakarta\", so dates and \"today\" come out as in the design wherever the check runs."
         }
       },
       "anyOf": [

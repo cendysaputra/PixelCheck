@@ -125,4 +125,9 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     // The five closest levels are the same for both; the path has to reach the sections
     expect(one).toMatch(/section(:nth-of-type\(\d+\))? > div/);
   });
+
+  it("gives the page the time zone set with timezone", async () => {
+    const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, timezone: "Asia/Jakarta" });
+    expect(result.elements.some((e) => e.text === "Zone Asia/Jakarta")).toBe(true);
+  });
 });

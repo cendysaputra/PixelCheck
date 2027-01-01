@@ -131,6 +131,12 @@ describe("runCheck", () => {
     expect(capture.mock.calls[0]?.[1]).toMatchObject({ colorScheme: "dark" });
   });
 
+  it("gives the page the check's time zone", async () => {
+    const capture = fakeCapture();
+    await runCheck({ ...check, timezone: "Asia/Jakarta" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });
+    expect(capture.mock.calls[0]?.[1]).toMatchObject({ timezone: "Asia/Jakarta" });
+  });
+
   it("opens the page in the check's language", async () => {
     const capture = fakeCapture();
     await runCheck({ ...check, locale: "id-ID" }, mergeConfig({ visual: { enabled: false } }), { design: design(), capture });

@@ -249,4 +249,11 @@ describe("assertValidConfig", () => {
     expect(findConfigProblems(mergeConfig({ retries: 2, checks: [check] }))).toEqual([]);
     expect(findConfigProblems(mergeConfig({ retries: 9, checks: [check] }))).toEqual(["retries must be a whole number from 0 to 5."]);
   });
+
+  it("checks the time zone", () => {
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, timezone: "Asia/Jakarta" }] }))).toEqual([]);
+    expect(findConfigProblems(mergeConfig({ checks: [{ ...check, timezone: "Jakarta" }] }))).toEqual([
+      'Check "home": timezone "Jakarta" is not a time zone like "Asia/Jakarta" or "UTC".',
+    ]);
+  });
 });
