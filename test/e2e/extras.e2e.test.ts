@@ -101,4 +101,13 @@ describe.skipIf(!hasChromium())("capturePage extras (Chromium)", () => {
     const result = await capturePage(extras, { viewport: { width: 800, height: 600 }, locale: "id-ID" });
     expect(result.elements.some((e) => e.text === "Language id-ID")).toBe(true);
   });
+
+  it("gives back the room the WordPress admin bar keeps when it is removed", async () => {
+    const top = (r: Awaited<ReturnType<typeof capture>>) => r.elements.find((e) => e.tag === "h1")?.box.y ?? NaN;
+    const plain = await capture();
+    const removed = await capturePage(extras, { viewport: { width: 800, height: 600 }, remove: ["#wpadminbar"] });
+    expect(plain.elements.some((e) => e.text === "Howdy, admin")).toBe(true);
+    expect(removed.elements.some((e) => e.text === "Howdy, admin")).toBe(false);
+    expect(top(removed)).toBe(top(plain) - 32);
+  });
 });
