@@ -105,3 +105,23 @@ describe("matchDesignToPage", () => {
     expect(matches.filter((m) => m.element.id === `e${m.design.id.slice(1)}`).length).toBeGreaterThan(290);
   });
 });
+
+describe("data-figma with a node id", () => {
+  it("pairs by layer id, in either form, when layer names repeat", () => {
+    const cards = [
+      designNode({ id: "1:1", name: "Frame", depth: 0 }),
+      designNode({ id: "2:10", name: "Card", depth: 1, background: { r: 255, g: 255, b: 255, a: 1 }, box: box(0, 0, 300, 200) }),
+      designNode({ id: "2:11", name: "Card", depth: 1, background: { r: 255, g: 255, b: 255, a: 1 }, box: box(320, 0, 300, 200) }),
+    ];
+    const page = [
+      element({ id: "a", box: box(0, 300, 300, 200), figmaHint: "2-11" }),
+      element({ id: "b", box: box(320, 300, 300, 200), figmaHint: "2:10" }),
+    ];
+    const { matches } = matchDesignToPage(cards, page);
+    expect(matches.map((m) => [m.design.id, m.element.id, m.method])).toEqual([
+      ["2:10", "b", "hint"],
+      ["2:11", "a", "hint"],
+    ]);
+  });
+});
+

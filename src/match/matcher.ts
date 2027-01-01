@@ -54,9 +54,11 @@ export function matchDesignToPage(design: DesignNode[], elements: PageElement[],
   const hinted = elements.filter((e) => e.figmaHint);
   const hintCandidates: Candidate[] = [];
   for (const el of hinted) {
-    const wanted = el.figmaHint?.trim().toLowerCase();
+    const wanted = el.figmaHint?.trim().toLowerCase() ?? "";
+    // A node id ("12:34", or "12-34" as in a Figma link) names one layer even when names repeat
+    const wantedId = /^i?\d+[:-]\d+([;:-]\d+)*$/.test(wanted) ? wanted.replace(/-/g, ":").toUpperCase() : null;
     for (const node of layers) {
-      if (node.name.trim().toLowerCase() !== wanted) continue;
+      if (node.name.trim().toLowerCase() !== wanted && node.id.toUpperCase() !== wantedId) continue;
       const box = node.type === "text" ? textBoxOf(el) : el.box;
       hintCandidates.push({ design: node, element: el, score: 0.9 + 0.1 * proximity(node.box, box), method: "hint" });
     }
