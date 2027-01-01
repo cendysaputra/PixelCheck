@@ -21,6 +21,6 @@ saveSnapshot(design, {
 
 const page = pathToFileURL(join(fixtures, "site", "landing.html")).href;
 process.exitCode = await main(
-  ["compare", "--url", page, "--design", design, "--name", "demo", "--viewport", "1280x720", "--out", join(root, "demo-report"), "--format", "html,json,markdown", "--fail-on", "never"],
+  ["compare", "--url", page, "--design", design, "--name", "demo", "--viewport", "1280x720", "--out", join(root, "demo-report"), "--format", "html,json,markdown,css", "--fail-on", "never"],
   processIO(),
 );
