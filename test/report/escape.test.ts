@@ -11,6 +11,7 @@ describe("escape helpers", () => {
   it("escapes XML and drops control characters", () => {
     expect(escapeXml("it's\u0007 <ok>")).toBe("it&apos;s &lt;ok&gt;");
     expect(escapeXml("a\uFFFEb\uFFFFc")).toBe("abc");
+    expect(escapeXml("half \uD83C emoji \uDF89 whole 🎉")).toBe("half  emoji  whole 🎉");
   });
 
   it("escapes Markdown table cells", () => {

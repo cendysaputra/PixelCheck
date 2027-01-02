@@ -138,10 +138,17 @@ export function applyTextTransform(text: string, transform: string | undefined):
   }
 }
 
-/** Truncate for display */
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/**
+ * Truncate for display, counting what a reader sees as one character (an emoji, a flag, a letter with its
+ * accent), so a cut never splits one in half and leaves a broken character in the report
+ */
 export function truncate(text: string, max = 40): string {
   const clean = text.replace(/\s+/g, " ").trim();
-  return clean.length <= max ? clean : clean.slice(0, max - 1) + "…";
+  if (clean.length <= max) return clean;
+  const parts = Array.from(graphemes.segment(clean), (s) => s.segment);
+  return parts.length <= max ? clean : parts.slice(0, max - 1).join("") + "…";
 }
 
 /** Closest known word for a typo, case-insensitive, or undefined when nothing is close (at most 2 edits, or 3 for long words) */

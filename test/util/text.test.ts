@@ -41,6 +41,14 @@ describe("truncate", () => {
     expect(truncate("short")).toBe("short");
     expect(truncate("a".repeat(50), 10)).toBe("aaaaaaaaa…");
   });
+
+  it("never cuts an emoji, a flag or a letter with its accent in half", () => {
+    const out = truncate("Sale 🎉🎉🎉🎉🎉🎉🎉🎉", 8);
+    expect(out).toBe("Sale 🎉🎉…");
+    expect(/[\uD800-\uDFFF]/u.test(out.replace(/\p{Extended_Pictographic}/gu, ""))).toBe(false);
+    expect(truncate("🇮🇩🇮🇩🇮🇩🇮🇩", 3)).toBe("🇮🇩🇮🇩…");
+    expect(truncate("e\u0301e\u0301e\u0301e\u0301", 3)).toBe("e\u0301e\u0301…");
+  });
 });
 
 describe("closestMatch", () => {
