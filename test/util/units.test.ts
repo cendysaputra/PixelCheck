@@ -57,6 +57,14 @@ describe("font family helpers", () => {
     expect(primaryFontFamily('"Open Sans", Arial, sans-serif')).toBe("Open Sans");
   });
 
+  it("keeps commas and escaped quotes inside a quoted family", () => {
+    expect(primaryFontFamily('"Acme, Inc Sans", serif')).toBe("Acme, Inc Sans");
+    expect(primaryFontFamily("'Ed\\'s Grotesk', sans-serif")).toBe("Ed's Grotesk");
+    expect(primaryFontFamily("Open   Sans, Arial")).toBe("Open Sans");
+    expect(primaryFontFamily("  Inter  ")).toBe("Inter");
+    expect(primaryFontFamily('"Unclosed')).toBe("Unclosed");
+  });
+
   it("compares names loosely", () => {
     expect(sameFontFamily("Inter", "inter, sans-serif")).toBe(true);
     expect(sameFontFamily("Open Sans", "OpenSans")).toBe(true);
