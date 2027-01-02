@@ -48,6 +48,7 @@ Fixes from the review on 1 January 2027:
 - A Figma Community link says the file has to be duplicated to your drafts first, instead of failing with "not found".
 - Lengths the browser writes with an exponent ("1e-06px") are read, in sizes, spacing, radii and shadows.
 - `--viewport` also takes "1440 x 900", "390 × 844", "1440x900px" and "768*1024".
+- Report folders keep the letters of non-Latin check names (Japanese, Arabic, Cyrillic), are cut to 60 characters, and avoid names Windows reserves (con, nul, com1).
 
 Fixes from the review on 21 December 2026:
 
