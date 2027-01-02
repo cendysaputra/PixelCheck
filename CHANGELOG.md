@@ -50,6 +50,7 @@ Fixes from the review on 1 January 2027:
 - `--viewport` also takes "1440 x 900", "390 × 844", "1440x900px" and "768*1024".
 - Report folders keep the letters of non-Latin check names (Japanese, Arabic, Cyrillic), are cut to 60 characters, and avoid names Windows reserves (con, nul, com1).
 - `--env-file` reads quoted values that run over several lines, back-quoted values, and `\r`, `\t` and `\\` in double quotes.
+- Copy typed with an acute accent as apostrophe ("don´t"), the modifier apostrophe (ʼ) or primes (5′ 10″) matches the same copy with plain quotes.
 
 Fixes from the review on 21 December 2026:
 

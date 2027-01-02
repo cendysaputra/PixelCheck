@@ -65,3 +65,15 @@ describe("normalizeText dashes", () => {
     expect(textSimilarity("Open 9\u201317", "Open 9\u201417")).toBe(1);
   });
 });
+
+describe("normalizeText apostrophes and primes", () => {
+  it("reads the acute accent, modifier apostrophe and prime as an apostrophe", () => {
+    expect(normalizeText("Don\u00B4t miss it")).toBe("don't miss it");
+    expect(normalizeText("Mykola\u02BCs shop")).toBe("mykola's shop");
+    expect(normalizeText("Height 5\u2032 10\u2033")).toBe("height 5' 10\"");
+  });
+
+  it("still leaves real accents alone", () => {
+    expect(normalizeText("Café")).toBe("café");
+  });
+});

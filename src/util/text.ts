@@ -8,8 +8,13 @@ export function normalizeTextKeepCase(input: string): string {
   return input
     // Soft hyphens, zero-width spaces and joiners, word joiner, BOM: invisible on screen
     .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, "")
+    // Acute accent typed as an apostrophe ("don´t"); NFKC would turn it into a space and a combining mark
+    .replace(/\u00B4/g, "'")
     .normalize("NFKC")
-    .replace(/[‘’‚‛]/g, "'")
+    // Double prime (NFKC writes it as two primes) reads as a double quote, as in 5″
+    .replace(/\u2032\u2032/g, '"')
+    // Curly quotes, the modifier letter apostrophe (ʼ) and the prime (′)
+    .replace(/[‘’‚‛\u02BC\u2032]/g, "'")
     .replace(/[“”„‟]/g, '"')
     // Hyphen, non-breaking hyphen, figure dash, en and em dash, horizontal bar, minus sign
     .replace(/[\u2010-\u2015\u2212]/g, "-")
