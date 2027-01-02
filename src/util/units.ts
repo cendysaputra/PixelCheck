@@ -35,10 +35,24 @@ export function parseFontWeight(value: string | number): number {
   return Number.isFinite(n) ? n : 400;
 }
 
-/** Primary font family */
+/**
+ * First family of a CSS font-family list. A quoted name may hold a comma or an escaped quote
+ * ('"Acme, Inc Sans", serif'); an unquoted name's spaces collapse to one.
+ */
 export function primaryFontFamily(value: string): string {
-  const first = value.split(",")[0] ?? "";
-  return first.trim().replace(/^["']|["']$/g, "");
+  const v = value.trim();
+  const quote = v[0];
+  if (quote === '"' || quote === "'") {
+    let name = "";
+    for (let i = 1; i < v.length; i++) {
+      const ch = v[i]!;
+      if (ch === "\\" && i + 1 < v.length) name += v[++i];
+      else if (ch === quote) return name.trim();
+      else name += ch;
+    }
+    return name.trim();
+  }
+  return (v.split(",")[0] ?? "").trim().replace(/\s+/g, " ");
 }
 
 /**
