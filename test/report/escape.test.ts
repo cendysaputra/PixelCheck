@@ -58,4 +58,25 @@ describe("escape helpers", () => {
     expect(slugify("Café Menu")).toBe("cafe-menu");
     expect(slugify("***")).toBe("check");
   });
+
+  it("keeps the letters of other scripts so each check gets a readable folder", () => {
+    expect(slugify("ホーム (モバイル)")).toBe("ホーム-モバイル");
+    expect(slugify("Главная страница")).toBe("главная-страница");
+    expect(slugify("الصفحة الرئيسية")).toBe("الصفحة-الرئيسية");
+    expect(slugify("नमस्ते")).toBe("नमस्ते");
+  });
+
+  it("cuts a long name at a word boundary", () => {
+    const slug = slugify("Landing page hero section with the pricing table and the footer on a wide desktop screen");
+    expect(slug.length).toBeLessThanOrEqual(60);
+    expect(slug).toBe("landing-page-hero-section-with-the-pricing-table-and-the");
+    expect(slugify("x".repeat(200))).toHaveLength(60);
+  });
+
+  it("avoids folder names that Windows reserves", () => {
+    expect(slugify("CON")).toBe("con-check");
+    expect(slugify("Nul")).toBe("nul-check");
+    expect(slugify("COM1")).toBe("com1-check");
+    expect(slugify("Contact")).toBe("contact");
+  });
 });

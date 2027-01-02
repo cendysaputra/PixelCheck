@@ -47,13 +47,27 @@ export function stripControl(value: unknown): string {
   return String(value ?? "").replace(/[\u0000-\u0008\u000A-\u001F\u007F-\u009F]/g, (c) => (c === "\n" || c === "\r" ? " " : ""));
 }
 
-/** Safe file name */
+/** Longest slug, in characters; keeps folder and file names well under the 255-byte limit of most file systems */
+const MAX_SLUG = 60;
+
+/**
+ * Safe file name: accents dropped from Latin letters, other scripts (Japanese, Arabic, Cyrillic…) kept as they are,
+ * everything else a hyphen, and cut at a word boundary when long
+ */
 export function slugify(name: string): string {
-  const slug = name
+  let slug = name
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
     .replace(/^-+|-+$/g, "");
+  if (slug.length > MAX_SLUG) {
+    const cut = [...slug].slice(0, MAX_SLUG).join("");
+    const lastHyphen = cut.lastIndexOf("-");
+    slug = (lastHyphen >= MAX_SLUG / 2 ? cut.slice(0, lastHyphen) : cut).replace(/-+$/, "");
+  }
+  // Windows cannot create a folder called con, nul, com1…
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug)) slug = `${slug}-check`;
   return slug || "check";
 }
