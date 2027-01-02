@@ -11,7 +11,9 @@ export function escapeXml(value: unknown): string {
     .replace(/&#39;/g, "&apos;")
     // Characters XML 1.0 does not allow, which make CI parsers reject the whole file
     // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
+    // Half of an emoji (a lone surrogate) is not a character either
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
 }
 
 /** Zero-width space: invisible, but stops GitHub from treating the text around it as a mention or reference */
